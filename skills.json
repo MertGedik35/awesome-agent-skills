@@ -1660,6 +1660,25 @@
       "compatibility": null
     },
     {
+      "id": "healthvietnam/healthvietnam.com@medical-qa-research",
+      "name": "medical-qa-research",
+      "category": "research",
+      "description": "Answer evidence-based medical, symptom, medication, and preventive care questions across 8 languages with red-flag safety screening and Health Vietnam Remote MCP citations.",
+      "source": {
+        "repository": "healthvietnam/healthvietnam.com",
+        "repository_url": "https://github.com/healthvietnam/healthvietnam.com",
+        "skill_path": "skills/medical-qa-research",
+        "skill_url": "https://github.com/healthvietnam/healthvietnam.com/blob/main/skills/medical-qa-research/SKILL.md",
+        "ref": "main",
+        "verified_blob_sha": "9c9004f383826198c4766e183afe366fe789b2e7",
+        "verified_on": "2026-12-18",
+        "verified_commit_sha": "cb384e8cb3a7a889f04489cb3bb5f943768b107b"
+      },
+      "publisher_type": "first-party",
+      "license": "CC-BY-4.0",
+      "compatibility": "Works with MCP-compatible agents using https://healthvietnam.com/mcp"
+    },
+    {
       "id": "heygen-com/hyperframes@figma",
       "name": "figma",
       "description": "Build motion content using Figma design assets.",
@@ -3948,6 +3967,11 @@
       "repository": "hashicorp/agent-skills",
       "repository_license": "MPL-2.0",
       "license_url": "https://github.com/hashicorp/agent-skills/blob/main/LICENSE"
+    },
+    {
+      "repository": "healthvietnam/healthvietnam.com",
+      "repository_license": "CC-BY-4.0",
+      "license_url": "https://github.com/healthvietnam/healthvietnam.com/blob/main/LICENSE"
     },
     {
       "repository": "heygen-com/hyperframes",
