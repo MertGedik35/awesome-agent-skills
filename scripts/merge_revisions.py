@@ -27,6 +27,7 @@ def main():
     parser.add_argument("--existing", type=Path, default=ROOT/"evidence/revisions.json")
     parser.add_argument("--catalog", type=Path, default=ROOT/"skills.json")
     parser.add_argument("--evaluations", type=Path, default=ROOT/"evidence/evaluations.json")
+    parser.add_argument("--output", type=Path, help="Write JSON to a new UTF-8 file instead of stdout")
     args = parser.parse_args()
     try:
         from jsonschema.exceptions import ValidationError
@@ -36,7 +37,15 @@ def main():
         result = merge(*map(read_json,(args.catalog,args.existing,args.incoming,args.evaluations)))
     except (ValueError,KeyError,TypeError,OSError,ValidationError) as exc:
         parser.exit(1,"Revision merge failed: "+str(exc)+"\n")
-    print(json.dumps(result,indent=2))
+    if args.output:
+        try:
+            with args.output.open("x", encoding="utf-8", newline="\n") as target:
+                json.dump(result, target, indent=2)
+                target.write("\n")
+        except OSError as exc:
+            parser.exit(1, "Cannot write new output file: " + str(exc) + "\n")
+    else:
+        print(json.dumps(result, indent=2))
 
 
 if __name__ == "__main__":
