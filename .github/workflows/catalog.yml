@@ -35,3 +35,8 @@ jobs:
           printf '%s\n' '{"schema_version":"1.0.0","records":[]}' > "$RUNNER_TEMP/evaluations.json"
           python scripts/validate_evidence.py --revisions "$RUNNER_TEMP/revisions.json" --evaluations "$RUNNER_TEMP/evaluations.json"
           cat "$RUNNER_TEMP/revisions.json"
+      - name: Live upstream drift pilot
+        if: matrix.python == '3.12'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python scripts/check_revision_drift.py --skill obra/superpowers@test-driven-development --skill wshobson/agents@architecture-decision-records
