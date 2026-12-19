@@ -1,5 +1,9 @@
 name: Revision collection
 on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/revision-collection.yml'
   workflow_dispatch:
   schedule:
     - cron: '23 4 * * 1'
@@ -28,6 +32,7 @@ jobs:
           python scripts/merge_revisions.py --incoming "$out/observations.json" > "$out/candidate.json"
           python scripts/validate_evidence.py --revisions "$out/candidate.json" --evaluations evidence/evaluations.json
           python -c 'import json,sys; print("Collected observations:",len(json.load(open(sys.argv[1]))["records"]))' "$out/observations.json"
+          if [ ! -s "$out/failures.json" ]; then printf '[]\n' > "$out/failures.json"; fi
           echo "Collection exit status: $status"
           exit "$status"
       - name: Publish candidate and diagnostics
