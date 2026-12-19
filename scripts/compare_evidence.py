@@ -33,6 +33,9 @@ def main():
                 if key in runs:
                     raise ValueError("Duplicate run ID: " + key)
                 runs[key] = record
+        superseded = {r["supersedes"] for r in evaluations["records"] if "supersedes" in r}
+        if args.before in superseded or args.after in superseded:
+            raise ValueError("Superseded observation cannot be used for regression comparison")
         axis, signal = compare_runs(runs[args.before], runs[args.after])
     except (ValueError, KeyError, TypeError, OSError, ValidationError) as exc:
         parser.exit(1, "Comparison failed: " + str(exc) + "\n")
