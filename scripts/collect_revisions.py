@@ -35,11 +35,13 @@ def collect(skills, request, observed_on):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--catalog", type=Path, default=Path("skills.json"))
-    parser.add_argument("--skill", action="append", required=True, help="Exact catalog skill ID; repeat for multiple skills")
+    scope = parser.add_mutually_exclusive_group(required=True)
+    scope.add_argument("--skill", action="append", help="Exact catalog skill ID; repeat for multiple skills")
+    scope.add_argument("--all", action="store_true", help="Collect all catalog skills")
     args = parser.parse_args()
     skills = json.loads(args.catalog.read_text(encoding="utf-8"))["skills"]
-    selected = [s for s in skills if s["id"] in args.skill]
-    if {s["id"] for s in selected} != set(args.skill):
+    selected = skills if args.all else [s for s in skills if s["id"] in args.skill]
+    if not args.all and {s["id"] for s in selected} != set(args.skill):
         parser.error("Unknown skill ID")
     result, failures = collect(selected, github_json, datetime.datetime.now(datetime.timezone.utc).date().isoformat())
     if failures:
