@@ -1,5 +1,5 @@
 import unittest
-from scripts.revision_source import resolve_revision
+from scripts.revision_source import resolve_revision, resolve_current
 
 class RevisionSourceTests(unittest.TestCase):
     def setUp(self):
@@ -31,3 +31,20 @@ class RevisionSourceTests(unittest.TestCase):
         entry = self.responses["/repos/owner/repo/git/trees/"+self.sub]["tree"][0]
         entry.update(type="tree",mode="040000")
         with self.assertRaises(ValueError): self.resolve()
+    def test_current_ref_resolved_to_immutable_commit(self):
+        self.source["ref"] = "feature/branch"
+        self.responses["/repos/owner/repo/commits/feature%2Fbranch"] = {"sha": self.commit}
+        self.source["verified_blob_sha"] = "e"*40
+        self.assertEqual(resolve_current(self.source, self.responses.__getitem__),
+                         (self.commit, self.blob, self.sub))
+
+    def test_current_ref_rejects_traversal(self):
+        self.source["ref"] = "../main"
+        with self.assertRaises(ValueError):
+            resolve_current(self.source, self.responses.__getitem__)
+
+    def test_current_ref_rejects_invalid_commit(self):
+        self.source["ref"] = "main"
+        self.responses["/repos/owner/repo/commits/main"] = {"sha": "main"}
+        with self.assertRaises(ValueError):
+            resolve_current(self.source, self.responses.__getitem__)
