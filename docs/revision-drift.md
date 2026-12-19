@@ -4,7 +4,7 @@ This is an optional maintainer operation. Catalog consumers still discover via t
 
 The drift monitor compares observed moving refs against reviewed exact repository/path/commit/blob bindings in the pinned revision registry. Each distinct repository/ref is resolved once in a batch; if it resolves to the recorded immutable commit, the previously bound tree and blob are reused (no fresh tree availability check is implied). Changed commits are traversed by exact case-sensitive directory path, rejecting malformed/truncated objects, symlinks and inconsistent identity. Requests, including failures, are cached only within an invocation. Moving refs are never reused between invocations.
 
-With the optional development dependencies installed, run:
+With the optional development dependencies installed, run in Bash (including Git Bash on Windows). Windows PowerShell 5.1 uses different paths and continuation syntax and writes UTF-16 with `>`; do not use that redirection for JSON artifacts.
 
 ```bash
 mkdir -p /tmp/skill-drift
