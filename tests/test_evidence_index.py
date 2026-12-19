@@ -154,3 +154,31 @@ class RequirementsIndexContractTests(unittest.TestCase):
         self.assertEqual(entry["revisions"], [])
         self.assertEqual(entry["evaluations"], [])
         self.assertIsNone(entry.get("requirements"))
+
+
+    def test_sparse_requirements_preserve_unrelated_buckets(self):
+        import json
+        from scripts.evidence_index import render_files
+        a, b = "example/repo@alpha", "example/repo@beta"
+        catalog = {"skills": [{"id": a}, {"id": b}]}
+        empty = {"records": []}
+        records = {"records": [{"skill_id": a, "commit": "a" * 40},
+                               {"skill_id": a, "commit": "b" * 40}]}
+        old = render_files(catalog, empty, empty)
+        new = render_files(catalog, empty, empty, records)
+        routes = json.loads(new["routes.json"])
+        entry = json.loads(new[routes["skills"][a]])["skills"][a]
+        self.assertEqual(entry["requirements"], records["records"])
+        self.assertNotIn("requirements", json.loads(new[routes["skills"][b]])["skills"][b])
+        if routes["skills"][a] != routes["skills"][b]:
+            self.assertEqual(old[routes["skills"][b]], new[routes["skills"][b]])
+        for name, digest in routes["bucket_sha256"].items():
+            self.assertEqual(hashlib.sha256(new[name]).hexdigest(), digest)
+        self.assertEqual(new, render_files(catalog, empty, empty,
+                         {"records": list(reversed(records["records"]))}))
+
+    def test_unknown_requirements_skill_rejected(self):
+        from scripts.evidence_index import build
+        with self.assertRaises(KeyError):
+            build({"skills": []}, {"records": []}, {"records": []},
+                  {"records": [{"skill_id": "unknown/repo@skill"}]})
