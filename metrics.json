@@ -308,6 +308,15 @@
       "observed_on": "2026-12-18",
       "pushed_at": "2026-12-14T17:34:46Z",
       "archived": false
+    },
+    "GoogleChrome/modern-web-guidance": {
+      "stars": 31200,
+      "forks": 1400,
+      "stars_display": "31.2k",
+      "forks_display": "1.4k",
+      "precision": "display-rounded",
+      "source": "https://github.com/GoogleChrome/modern-web-guidance",
+      "observed_on": "2026-12-20"
     }
   },
   "skills": {
