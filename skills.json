@@ -3281,6 +3281,26 @@
       "compatibility": null
     },
     {
+      "id": "tubeagentkit/youtube-transcript-skills@youtube-transcript",
+      "name": "youtube-transcript",
+      "category": "media",
+      "description": "Fetch YouTube transcripts, search results and channel or playlist data through the GetYouTubeTranscript API.",
+      "source": {
+        "repository": "tubeagentkit/youtube-transcript-skills",
+        "repository_url": "https://github.com/tubeagentkit/youtube-transcript-skills",
+        "skill_path": "skills/youtube-transcript",
+        "skill_url": "https://github.com/tubeagentkit/youtube-transcript-skills/blob/main/skills/youtube-transcript/SKILL.md",
+        "ref": "main",
+        "verified_blob_sha": "71a6a66c387ed5282b4cce582da1c90e4f40c8e5",
+        "verified_on": "2026-12-19",
+        "verified_commit_sha": "d2dd4268fa5c951d69857ad010904a88a418274e"
+      },
+      "publisher_type": "first-party",
+      "license": "MIT",
+      "compatibility": "Requires curl, internet access and a getyoutubetranscript.com API key",
+      "notes": "Metered paid API; the scripts send requests only to getyoutubetranscript.com endpoints."
+    },
+    {
       "id": "vercel-labs/agent-browser@agent-browser",
       "name": "agent-browser",
       "description": "Guide CLI-driven browsing and web automation.",
@@ -4077,6 +4097,11 @@
       "repository": "wshobson/agents",
       "repository_license": "MIT",
       "license_url": "https://github.com/wshobson/agents/blob/main/LICENSE"
+    },
+    {
+      "repository": "tubeagentkit/youtube-transcript-skills",
+      "repository_license": "MIT",
+      "license_url": "https://github.com/tubeagentkit/youtube-transcript-skills/blob/main/LICENSE"
     }
   ]
 }
