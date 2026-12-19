@@ -31,3 +31,11 @@ class EvidenceIndexTests(unittest.TestCase):
     def test_unknown_record_rejected(self):
         with self.assertRaises(KeyError):
             build({"skills": []}, {"records": [{"skill_id": "unknown/repo@skill"}]}, {"records": []})
+
+    def test_record_order_independent(self):
+        sid = "example/repo@alpha"
+        catalog = {"skills": [{"id": sid}]}
+        rows = [{"skill_id": sid, "commit": c * 40} for c in "ba"]
+        empty = {"records": []}
+        self.assertEqual(build(catalog, {"records": rows}, empty),
+                         build(catalog, {"records": list(reversed(rows))}, empty))
