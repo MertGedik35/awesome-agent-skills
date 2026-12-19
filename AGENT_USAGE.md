@@ -15,6 +15,12 @@ The manifest has a stable qualified ID, a category and an upstream directory. A 
 
 For optional evidence comparison after shortlisting, resolve the catalog to one immutable commit, read [evidence/index/routes.json](evidence/index/routes.json) at that commit, and fetch only the bucket files named for your qualified IDs. See the [URL lookup guide](docs/evidence-index.md). This requires only public JSON access; no installer, hashing code, CLI or account is required by the catalog. If a consistent snapshot is unavailable, report evidence as unavailable rather than mixing versions.
 
+## Check host capabilities before installation
+
+Keep publisher-declared compatibility, observed source requirements and host-specific evaluation outcomes separate. Missing compatibility data means unknown. Inspect the pinned manifest and relevant supporting files for tools, subagents, other skills, invocation restrictions, runtime and permissions. Distinguish conditional requirements from unconditional ones, and compare them with the actual host capabilities rather than assuming support from the host name.
+
+If a required capability is unavailable, explain the blocked step and offer an alternative candidate or limited manual consultation. Manual consultation is not native activation or functional verification. Do not install additional dependencies or execute upstream scripts automatically. These checks work with ordinary URL-based discovery and introduce no required installer or client.
+
 ## Install only after selection
 
 1. Read the exact upstream file and the publisher's installation guidance. Confirm that the skill fits the agent host, project, approved tools, runtime and user requirements.
