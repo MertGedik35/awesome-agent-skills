@@ -184,6 +184,37 @@
       ],
       "application_mode": "not_applicable",
       "run_id": "cursor-install-20261219-obra/superpowers@verification-before-completion"
+    },
+    {
+      "skill_id": "wshobson/agents@architecture-decision-records",
+      "commit": "ec7a90c03fcb6a453bf79e14de611b23d04c1c53",
+      "directory_tree": "619375ea076c7770f3675cc5db25cf6a8d7a04f8",
+      "kind": "functional",
+      "environment": {
+        "host": "Cursor",
+        "host_version": null,
+        "model": "Composer / Auto",
+        "model_version": null,
+        "os": null,
+        "tools": [
+          "GitHub access",
+          "Project-local manual skill consultation"
+        ]
+      },
+      "method": "ADR-001 synthetic writing task; maintainer reviewed output against six predeclared criteria, all satisfied.",
+      "outcome": "pass",
+      "observed_on": "2026-12-20",
+      "reporter": "Repository owner (Cursor session report)",
+      "affiliation": "maintainer",
+      "evidence_url": "https://github.com/MertGedik35/awesome-agent-skills/blob/f871f071a152bc8f15f0068cc8b8a8659efbcb80/evaluation/reports/adr-001-cursor.md",
+      "limitations": [
+        "Not independently reproduced; native activation unverified",
+        "Baseline also passed all six criteria; language and exact model uncontrolled",
+        "Supplementary LICENSE byte mismatch; installation integrity not established",
+        "No storage runtime tests; task timing invalid"
+      ],
+      "application_mode": "manual",
+      "run_id": "adr-001-cursor-20261220-assisted"
     }
   ]
 }
