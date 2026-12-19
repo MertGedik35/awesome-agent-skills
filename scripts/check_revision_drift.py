@@ -126,7 +126,10 @@ def main():
     parser.add_argument("--report", type=Path, help="Write summary to a new file")
     parser.add_argument("--fail-on-change", action="store_true",
                         help="Exit nonzero also for manifest or supporting-directory changes")
+    parser.add_argument("--output", type=Path, help="Write JSON to a new UTF-8 file instead of stdout")
     args = parser.parse_args()
+    if args.output and (args.output.exists() or args.output.is_symlink() or not args.output.parent.is_dir() or (args.report and args.output.resolve() == args.report.resolve())):
+        parser.error("Output must be a new file distinct from the report in an existing directory")
     try:
         from jsonschema.exceptions import ValidationError
     except ImportError:
@@ -154,7 +157,15 @@ def main():
                 target.write("\n")
     except (ValueError, KeyError, TypeError, OSError, ValidationError) as exc:
         parser.exit(1, "Drift audit input or output error: " + type(exc).__name__ + "\n")
-    print(json.dumps(results, indent=2))
+    if args.output:
+        try:
+            with args.output.open("x", encoding="utf-8", newline="\n") as target:
+                json.dump(results, target, indent=2)
+                target.write("\n")
+        except OSError as exc:
+            parser.exit(1, "Cannot write new output file: " + str(exc) + "\n")
+    else:
+        print(json.dumps(results, indent=2))
     if not args.report and not report["complete"]:
         print(json.dumps({"pause_reason": report["pause_reason"], "counts": report["counts"]}),
               file=sys.stderr)
