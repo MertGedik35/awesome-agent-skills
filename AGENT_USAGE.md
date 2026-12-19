@@ -71,3 +71,7 @@ See [validation scope](VALIDATION.md) for what has and has not actually been tes
 | GitHub Copilot in VS Code | `.github/skills/` | [Agent Skills reference](https://code.visualstudio.com/docs/agents/reference/agent-skills-reference) |
 
 Check the actual host version, supported directory and precedence rules before copying anything. Other hosts may choose different locations or require plugin packaging. No host is required for using the catalog.
+
+## Resource-aware execution
+
+Use the smallest meaningful checks for the task first. Before potentially expensive operations, inspect available disk space, expected runtime and relevant resource constraints. Respect user-defined budgets and seek approval before unexpectedly expensive or expanded work. Stop safely on resource exhaustion and report incomplete results without claiming success. These are execution safeguards, not limits on catalog size, categories or skill count.
