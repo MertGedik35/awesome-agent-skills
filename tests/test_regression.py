@@ -10,7 +10,7 @@ class RegressionTests(unittest.TestCase):
                       task_fixture={"sha256":"c"*64}, rubric={"sha256":"d"*64},
                       environment=dict(host="host", host_version="1", model="model",
                                        model_version="1", os="linux", tools=["python 3.12"]),
-                      outcome="pass")
+                      method="fixed protocol", outcome="pass")
         self.b = copy.deepcopy(self.a)
         self.b.update(run_id="b", commit="e"*40, directory_tree="f"*40, outcome="fail")
 
@@ -51,3 +51,11 @@ class RegressionTests(unittest.TestCase):
     def test_null_and_absent_optional_metadata_equivalent(self):
         self.b["environment"]["runtime"]=None
         self.assertEqual(compare_runs(self.a,self.b),("revision","regression"))
+
+    def test_changed_method_incomparable(self):
+        self.b["method"]="different protocol"
+        self.assertEqual(compare_runs(self.a,self.b)[0],"incomparable")
+
+    def test_missing_method_incomparable(self):
+        del self.b["method"]
+        self.assertEqual(compare_runs(self.a,self.b)[0],"incomparable")
