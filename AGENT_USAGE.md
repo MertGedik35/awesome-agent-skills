@@ -6,7 +6,7 @@ No hosting platform, model, framework, programming language, MCP server or insta
 
 Give your agent the repository URL and ask it to inspect the project and identify relevant skills before implementation. It can read [skills.json](skills.json) and [metrics.json](metrics.json) directly, or use the provided [discover-agent-skills](skills/discover-agent-skills/SKILL.md) skill.
 
-Machine-readable entry points:
+Machine-readable entry points for the default branch (examples only). If the user supplies a branch, tag or commit URL, resolve that reference and read all catalog and evidence files at that same immutable commit instead of following the default-branch examples:
 
 - https://raw.githubusercontent.com/MertGedik35/awesome-agent-skills/main/skills.json
 - https://raw.githubusercontent.com/MertGedik35/awesome-agent-skills/main/metrics.json
