@@ -12,7 +12,13 @@ def validate_links(skill_ids, revisions, evaluations):
         if key in known and known[key] != identity:
             raise ValueError(f'Conflicting revision: {key}')
         known[key] = identity
+    run_ids = set()
     for record in evaluations:
+        if 'run_id' in record:
+            run_id = record['run_id']
+            if run_id in run_ids:
+                raise ValueError(f'Duplicate run ID: {run_id}')
+            run_ids.add(run_id)
         key = (record['skill_id'], record['commit'])
         if key not in known or known[key][0] != record['directory_tree']:
             raise ValueError(f'Unmatched evaluation revision: {key}')
