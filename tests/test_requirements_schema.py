@@ -60,3 +60,37 @@ class RequirementsSchemaTests(unittest.TestCase):
     def test_no_unverified_compatibility_claim(self):
         self.record["compatible"] = True
         self.assertFalse(self.valid(self.record))
+
+
+    def test_committed_requirements_match_pinned_registry(self):
+        from scripts.validate_requirements import validate_requirements
+        from scripts.validate_evidence import read_json
+        root = Path(__file__).resolve().parents[1]
+        validate_requirements(read_json(root / "skills.json"),
+                              read_json(root / "evidence/revisions.json"),
+                              read_json(root / "evidence/requirements.json"))
+
+    def test_revision_link_validation(self):
+        from scripts.validate_requirements import validate_requirements
+        catalog = {"skills": [{"id": self.record["skill_id"]}]}
+        revision = {"skill_id": self.record["skill_id"], "commit": "a" * 40,
+                    "directory_tree": "b" * 40, "manifest_blob": "c" * 40,
+                    "source": {"repository": "owner/repo", "skill_path": "skill"}}
+        def validate(record, revisions):
+            validate_requirements(catalog, {"records": revisions},
+                                  {"schema_version": "0.1.0", "records": [record]})
+        validate(self.record, [revision])
+        for field in ("skill_id", "commit", "directory_tree"):
+            with self.subTest(field=field):
+                record = copy.deepcopy(self.record)
+                record[field] = "other/repo@skill" if field == "skill_id" else "d" * 40
+                with self.assertRaises(ValueError):
+                    validate(record, [revision])
+        record = copy.deepcopy(self.record)
+        record["requirements"][0]["source_blob"] = "d" * 40
+        with self.assertRaisesRegex(ValueError, "blob mismatch"):
+            validate(record, [revision])
+        unbound = dict(revision)
+        del unbound["source"]
+        with self.assertRaisesRegex(ValueError, "path-bound"):
+            validate(self.record, [unbound])
