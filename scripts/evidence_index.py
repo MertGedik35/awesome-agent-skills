@@ -22,6 +22,10 @@ def build(catalog, revisions, evaluations):
             sid = record["skill_id"]
             key = hashlib.sha256(sid.encode("utf-8")).hexdigest()[:2]
             buckets[key][sid][name].append(record)
+    for bucket in buckets.values():
+        for entry in bucket.values():
+            for records in entry.values():
+                records.sort(key=lambda record: json.dumps(record, sort_keys=True, separators=(",", ":")))
     return {key: {"schema_version": "1.0.0", "skills": value}
             for key, value in sorted(buckets.items())}
 
