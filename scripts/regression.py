@@ -12,6 +12,9 @@ def compare_runs(a, b):
         return incompatible
     if a.get("application_mode") not in ("manual","native") or a.get("application_mode") != b.get("application_mode"):
         return incompatible
+    method = a.get("method")
+    if not isinstance(method, str) or not method.strip() or method != b.get("method"):
+        return incompatible
     for key in ("task_fixture","rubric"):
         x, y = (r.get(key, {}).get("sha256") for r in (a,b))
         if not isinstance(x,str) or not re.fullmatch("[a-f0-9]{64}",x) or x != y:
