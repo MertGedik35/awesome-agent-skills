@@ -38,7 +38,8 @@ Replace the placeholders with verified values and select the intended project-lo
 
 5. Do not overwrite user files, edit global configuration, install unrelated dependencies, enable hooks, run third-party scripts or send data externally without the necessary user authorization.
 6. Record the qualified ID, resolved commit, installed path and reviewed permissions in the project's chosen tracking mechanism. Prefer a lockfile if supported.
-7. Refresh the skill inventory or restart the agent if its documented workflow requires it. Invoke the skill only when relevant and verify outputs through normal project checks.
+7. For Cursor, the Windows maintainer trial observed project-local recognition at `.cursor/skills/<name>/SKILL.md` after reloading the window and starting a fresh conversation. Recognition and manual reading are distinct from verified native invocation. Follow current host documentation; other hosts need not use this layout.
+8. Refresh the skill inventory or restart the agent if its documented workflow requires it. Invoke the skill only when relevant and verify outputs through normal project checks.
 
 When no installer is available or an installation cannot be authorized, present the exact upstream links and use the index only for discovery. Do not pretend a skill is active.
 
