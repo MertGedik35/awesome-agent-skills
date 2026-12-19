@@ -11,3 +11,11 @@ A passing observation applies only to the recorded revision, environment, method
 For exact revision evidence, use scripts/query_evidence.py. Compare runs with scripts/compare_evidence.py only when the recorded conditions support comparison. Additional environment fields may make previously comparable runs incomparable; missing details must not be interpreted as proof of equivalence.
 
 Structured publisher declarations and automated host compatibility certification are not yet implemented. No particular provider or runtime is required.
+
+## Source-observed requirements: proposed data contract
+
+Keep source inspection separate from both publisher declarations and execution outcomes. A future optional requirements record should identify the qualified skill ID, pinned upstream commit and directory tree, observation date, reporter and affiliation. Each observation should identify a capability or dependency using an extensible string identifier, whether it is required or conditional, the condition when applicable, and the exact source-relative path and blob identity supporting the observation. Unknown requirements must not be represented as an empty verified set. Source observations must not be carried forward to a changed revision without review.
+
+A consumer can compare observed requirements with its actual available capabilities and report satisfied, blocked or unknown for each requirement. This is a preflight result, not a functional evaluation. Conditional requirements only apply when their conditions are met; unknown conditions remain unknown. No provider allowlist, installer, dependency resolver or automatic execution is required. The existing catalog compatibility string and evaluation registry remain unchanged until a reviewed schema and validation/index integration are available.
+
+The maintainer dogfooding trial in [PR #16](https://github.com/MertGedik35/awesome-agent-skills/pull/16#issuecomment-7871726967) provides concrete examples: parallel subagents for code review, bundled reference files and conditional skill dependencies for TDD, and invocation restrictions and local output capabilities for architecture review. These observations are not native activation evidence.
