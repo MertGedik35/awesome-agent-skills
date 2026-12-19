@@ -36,3 +36,18 @@ class RegressionTests(unittest.TestCase):
     def test_unknown_outcome_inconclusive(self):
         self.b["outcome"]="unknown"
         self.assertEqual(compare_runs(self.a,self.b), ("revision","inconclusive"))
+
+    def test_optional_environment_asymmetry_incomparable(self):
+        self.b["directory_tree"]=self.a["directory_tree"]
+        self.b["environment"]["os_version"]="2"
+        self.assertEqual(compare_runs(self.a,self.b)[0],"incomparable")
+
+    def test_known_environment_change(self):
+        self.b["directory_tree"]=self.a["directory_tree"]
+        self.a["environment"]["os_version"]="1"
+        self.b["environment"]["os_version"]="2"
+        self.assertEqual(compare_runs(self.a,self.b),("environment","regression"))
+
+    def test_null_and_absent_optional_metadata_equivalent(self):
+        self.b["environment"]["runtime"]=None
+        self.assertEqual(compare_runs(self.a,self.b),("revision","regression"))
