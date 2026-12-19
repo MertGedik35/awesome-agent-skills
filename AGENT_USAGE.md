@@ -15,6 +15,8 @@ The manifest has a stable qualified ID, a category and an upstream directory. A 
 
 For optional evidence comparison after shortlisting, resolve the catalog to one immutable commit, read [evidence/index/routes.json](evidence/index/routes.json) at that commit, and fetch only the bucket files named for your qualified IDs. See the [URL lookup guide](docs/evidence-index.md). This requires only public JSON access; no installer, hashing code, CLI or account is required by the catalog. If a consistent snapshot is unavailable, report evidence as unavailable rather than mixing versions.
 
+For a successful selective lookup, do not also fetch the full evidence registries or unrelated documentation. Read metrics only when adoption comparison is relevant. Reuse the resolved snapshot and already retrieved files throughout the task; fall back to another available public GitHub access method if raw access is blocked. These are retrieval optimizations, not limits on the shortlist or catalog.
+
 ## Check host capabilities before installation
 
 Keep publisher-declared compatibility, observed source requirements and host-specific evaluation outcomes separate. Missing compatibility data means unknown. Inspect the pinned manifest and relevant supporting files for tools, subagents, other skills, invocation restrictions, runtime and permissions. Distinguish conditional requirements from unconditional ones, and compare them with the actual host capabilities rather than assuming support from the host name.
