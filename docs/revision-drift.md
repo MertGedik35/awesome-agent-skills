@@ -4,14 +4,11 @@ This is an optional maintainer operation. Catalog consumers still discover via t
 
 The drift monitor compares observed moving refs against reviewed exact repository/path/commit/blob bindings in the pinned revision registry. Each distinct repository/ref is resolved once in a batch; if it resolves to the recorded immutable commit, the previously bound tree and blob are reused (no fresh tree availability check is implied). Changed commits are traversed by exact case-sensitive directory path, rejecting malformed/truncated objects, symlinks and inconsistent identity. Requests, including failures, are cached only within an invocation. Moving refs are never reused between invocations.
 
-With the optional development dependencies installed, run in Bash (including Git Bash on Windows). Windows PowerShell 5.1 uses different paths and continuation syntax and writes UTF-16 with `>`; do not use that redirection for JSON artifacts.
+With the optional development dependencies installed, run the following commands from the repository root.
 
 ```bash
-mkdir -p /tmp/skill-drift
-python scripts/check_revision_drift.py --all \
-  --request-budget 800 --time-budget-seconds 1200 \
-  --report /tmp/skill-drift/report.json --fail-on-change \
-  > /tmp/skill-drift/findings.json
+python -c "from pathlib import Path; Path('skill-drift').mkdir()"
+python scripts/check_revision_drift.py --all --request-budget 800 --time-budget-seconds 1200 --report skill-drift/report.json --fail-on-change --output skill-drift/findings.json
 ```
 
 `--skill ID` is still supported and repeatable. The output remains an array of per-skill findings; the optional separate report contains UTC batch times, counts, request/cache metrics, pause reason and deferred IDs. Report paths must be new files.
@@ -31,10 +28,7 @@ python scripts/check_revision_drift.py --all \
 If the budget is reached, retain both outputs and select the deferred IDs in a subsequent batch:
 
 ```bash
-python scripts/check_revision_drift.py --resume-from /tmp/skill-drift/report.json \
-  --request-budget 800 --time-budget-seconds 1200 \
-  --report /tmp/skill-drift/next-report.json --fail-on-change \
-  > /tmp/skill-drift/next-findings.json
+python scripts/check_revision_drift.py --resume-from skill-drift/report.json --request-budget 800 --time-budget-seconds 1200 --report skill-drift/next-report.json --fail-on-change --output skill-drift/next-findings.json
 ```
 
 A resume report selects IDs only; it does not supply trusted identity evidence or reuse old moving refs. Batches may observe different ref states at different times; do not present them as an atomic global snapshot. Retry unavailable entries explicitly with `--skill`; missing baselines require reviewed pinned collection. The time budget is soft, checked before new requests, and cannot interrupt an in-flight read.
