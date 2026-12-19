@@ -206,6 +206,15 @@
               "sha256"
             ],
             "additionalProperties": false
+          },
+          "supersedes": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "correction_reason": {
+            "type": "string",
+            "minLength": 1
           }
         },
         "required": [
@@ -250,7 +259,16 @@
               }
             }
           }
-        ]
+        ],
+        "dependentRequired": {
+          "supersedes": [
+            "run_id",
+            "correction_reason"
+          ],
+          "correction_reason": [
+            "supersedes"
+          ]
+        }
       },
       "uniqueItems": true
     }
