@@ -34,6 +34,12 @@ For local checkouts with the optional development dependencies installed, `pytho
 
 For local checkouts, scripts/check_revision_drift.py --skill ID compares a recorded reviewed revision with the current upstream ref without installing or modifying skills. Treat changed or unavailable sources as requiring review. Never execute third-party code merely to obtain evaluation evidence. The evidence registry is experimental and may be incomplete. Prefer selective indexes when available, cache immutable catalog revisions within the session, and avoid repeatedly fetching unchanged files. Never fetch every upstream skill merely to discover candidates.
 
+## Host capability preflight
+
+For shortlisted skills, distinguish three independent signals: publisher-declared compatibility, requirements observed in the pinned source, and actual host-specific evaluation outcomes. A null compatibility field means unknown, not incompatible or universally supported.
+
+Inspect the selected manifest and relevant bundled references for required tools, subagents, other skills, invocation restrictions, runtime, filesystem and network access. Distinguish unconditional requirements from conditional steps. Compare these with capabilities actually available in the current host; do not infer capabilities from its brand name. If a required capability is absent, explain the blocked step and offer another candidate or explicitly limited manual consultation. Do not label manual consultation as native activation or functional success. Do not automatically install dependencies or execute scripts to resolve a missing capability.
+
 ## Output
 
 For each discovered skill, include the qualified ID, reason it fits, upstream link, relevant observed metrics, revision/evaluation evidence when available, and compatibility or permission caveats. For installations additionally report the resolved commit, installed location and verification status. If no good match exists, say so.
