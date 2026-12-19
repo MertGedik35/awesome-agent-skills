@@ -1,5 +1,6 @@
 """Resolve a skill subtree at an explicit immutable GitHub commit."""
 import re
+from urllib.parse import quote
 
 SHA = re.compile(r"[0-9a-f]{40}")
 REPO = re.compile(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+")
@@ -12,11 +13,26 @@ def checked_sha(value):
 
 
 def resolve_revision(source, github_json):
+    return _resolve(source, github_json, source['verified_commit_sha'], source['verified_blob_sha'])
+
+
+def resolve_current(source, github_json):
+    repo = source['repository']
+    if not REPO.fullmatch(repo) or any(p in ('.', '..') for p in repo.split('/')):
+        raise ValueError('Invalid repository')
+    ref = source['ref']
+    if not isinstance(ref, str) or not ref or any(p in ('', '.', '..') for p in ref.split('/')):
+        raise ValueError('Invalid ref')
+    obj = github_json('/repos/' + repo + '/commits/' + quote(ref, safe=''))
+    return _resolve(source, github_json, checked_sha(obj['sha']), None)
+
+
+def _resolve(source, github_json, commit, expected_blob):
     repo = source["repository"]
     path = source["skill_path"].split("/")
     if not REPO.fullmatch(repo) or any(p in ("", ".", "..") for p in repo.split("/") + path):
         raise ValueError("Invalid repository or skill path")
-    commit = checked_sha(source["verified_commit_sha"])
+    commit = checked_sha(commit)
     base = "/repos/" + repo
     obj = github_json(base + "/git/commits/" + commit)
     if obj["sha"] != commit:
@@ -34,7 +50,7 @@ def resolve_revision(source, github_json):
             tree = checked_sha(entry["sha"])
         elif index == len(path) and entry["type"] == "blob" and entry["mode"] in ("100644", "100755"):
             blob = checked_sha(entry["sha"])
-            if blob != source["verified_blob_sha"]:
+            if expected_blob is not None and blob != expected_blob:
                 raise ValueError("Manifest identity mismatch")
             return commit, blob, tree
         else:
