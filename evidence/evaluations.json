@@ -1,0 +1,189 @@
+{
+  "schema_version": "1.0.0",
+  "records": [
+    {
+      "skill_id": "obra/superpowers@test-driven-development",
+      "commit": "522986dabe61efd8bee711a6ffe30df679cf6195",
+      "directory_tree": "847144cf0824095922c0d4875648b9fa74877e1a",
+      "kind": "static",
+      "environment": {
+        "host": "ChatGPT",
+        "host_version": null,
+        "model": "GPT-6.2",
+        "model_version": null,
+        "os": null,
+        "tools": [
+          "GitHub repository contents connector"
+        ]
+      },
+      "method": "Retrieve pinned SKILL.md and compare GitHub-returned blob SHA with catalog verified_blob_sha",
+      "outcome": "pass",
+      "observed_on": "2026-12-19",
+      "reporter": "Repository development assistant",
+      "affiliation": "maintainer",
+      "evidence_url": "https://github.com/MertGedik35/awesome-agent-skills/blob/181fba5d2a8499f61c2e954c20f96d4327e89c45/evidence/pilots/static-manifest-20261219.md",
+      "limitations": [
+        "Manifest identity only; subtree not reverified in this observation",
+        "No independent byte hashing or reproduction",
+        "No native activation or functional test",
+        "Exact model build and OS unknown"
+      ],
+      "application_mode": "not_applicable",
+      "run_id": "static-manifest-20261219-obra/superpowers@test-driven-development"
+    },
+    {
+      "skill_id": "wshobson/agents@architecture-decision-records",
+      "commit": "ec7a90c03fcb6a453bf79e14de611b23d04c1c53",
+      "directory_tree": "619375ea076c7770f3675cc5db25cf6a8d7a04f8",
+      "kind": "static",
+      "environment": {
+        "host": "ChatGPT",
+        "host_version": null,
+        "model": "GPT-6.2",
+        "model_version": null,
+        "os": null,
+        "tools": [
+          "GitHub repository contents connector"
+        ]
+      },
+      "method": "Retrieve pinned SKILL.md and compare GitHub-returned blob SHA with catalog verified_blob_sha",
+      "outcome": "pass",
+      "observed_on": "2026-12-19",
+      "reporter": "Repository development assistant",
+      "affiliation": "maintainer",
+      "evidence_url": "https://github.com/MertGedik35/awesome-agent-skills/blob/181fba5d2a8499f61c2e954c20f96d4327e89c45/evidence/pilots/static-manifest-20261219.md",
+      "limitations": [
+        "Manifest identity only; subtree not reverified in this observation",
+        "No independent byte hashing or reproduction",
+        "No native activation or functional test",
+        "Exact model build and OS unknown"
+      ],
+      "application_mode": "not_applicable",
+      "run_id": "static-manifest-20261219-wshobson/agents@architecture-decision-records"
+    },
+    {
+      "skill_id": "getsentry/skills@find-bugs",
+      "commit": "c6bfe453920f579a497019f3b03e8adbf182c32d",
+      "directory_tree": "511ece7796877f203c57a2c45a9068ee82587c88",
+      "kind": "installation",
+      "environment": {
+        "host": "Cursor",
+        "host_version": null,
+        "model": null,
+        "model_version": null,
+        "os": "Windows",
+        "tools": [
+          "Git",
+          "Cursor project-local skill inventory"
+        ]
+      },
+      "method": "Owner-reported pinned project-local directory copy, manifest and tree checks, followed by inventory recognition after window reload.",
+      "outcome": "pass",
+      "observed_on": "2026-12-19",
+      "reporter": "Repository owner (Cursor session report)",
+      "affiliation": "maintainer",
+      "evidence_url": "https://github.com/MertGedik35/awesome-agent-skills/blob/6771b89c6302f56d75df378edb4689ff8343993d/docs/cursor-dogfooding.md",
+      "limitations": [
+        "Owner-reported, not independently reproduced",
+        "Local catalog checkout, not external URL-only discovery",
+        "Native invocation and functional outcome not verified",
+        "Exact host and model versions unknown"
+      ],
+      "application_mode": "not_applicable",
+      "run_id": "cursor-install-20261219-getsentry/skills@find-bugs"
+    },
+    {
+      "skill_id": "getsentry/skills@code-review",
+      "commit": "c6bfe453920f579a497019f3b03e8adbf182c32d",
+      "directory_tree": "b7760b1d61900ceaa93362ef677c55f01523ef05",
+      "kind": "installation",
+      "environment": {
+        "host": "Cursor",
+        "host_version": null,
+        "model": null,
+        "model_version": null,
+        "os": "Windows",
+        "tools": [
+          "Git",
+          "Cursor project-local skill inventory"
+        ]
+      },
+      "method": "Owner-reported pinned project-local directory copy, manifest and tree checks, followed by inventory recognition after window reload.",
+      "outcome": "pass",
+      "observed_on": "2026-12-19",
+      "reporter": "Repository owner (Cursor session report)",
+      "affiliation": "maintainer",
+      "evidence_url": "https://github.com/MertGedik35/awesome-agent-skills/blob/6771b89c6302f56d75df378edb4689ff8343993d/docs/cursor-dogfooding.md",
+      "limitations": [
+        "Owner-reported, not independently reproduced",
+        "Local catalog checkout, not external URL-only discovery",
+        "Native invocation and functional outcome not verified",
+        "Exact host and model versions unknown"
+      ],
+      "application_mode": "not_applicable",
+      "run_id": "cursor-install-20261219-getsentry/skills@code-review"
+    },
+    {
+      "skill_id": "getsentry/skills@security-review",
+      "commit": "c6bfe453920f579a497019f3b03e8adbf182c32d",
+      "directory_tree": "7806c573500d4d254edb421542307b5b33b6a804",
+      "kind": "installation",
+      "environment": {
+        "host": "Cursor",
+        "host_version": null,
+        "model": null,
+        "model_version": null,
+        "os": "Windows",
+        "tools": [
+          "Git",
+          "Cursor project-local skill inventory"
+        ]
+      },
+      "method": "Owner-reported pinned project-local directory copy, manifest and tree checks, followed by inventory recognition after window reload.",
+      "outcome": "pass",
+      "observed_on": "2026-12-19",
+      "reporter": "Repository owner (Cursor session report)",
+      "affiliation": "maintainer",
+      "evidence_url": "https://github.com/MertGedik35/awesome-agent-skills/blob/6771b89c6302f56d75df378edb4689ff8343993d/docs/cursor-dogfooding.md",
+      "limitations": [
+        "Owner-reported, not independently reproduced",
+        "Local catalog checkout, not external URL-only discovery",
+        "Native invocation and functional outcome not verified",
+        "Exact host and model versions unknown"
+      ],
+      "application_mode": "not_applicable",
+      "run_id": "cursor-install-20261219-getsentry/skills@security-review"
+    },
+    {
+      "skill_id": "obra/superpowers@verification-before-completion",
+      "commit": "522986dabe61efd8bee711a6ffe30df679cf6195",
+      "directory_tree": "a4cb0b69aaefeab540947a7f1642bdaad810e37a",
+      "kind": "installation",
+      "environment": {
+        "host": "Cursor",
+        "host_version": null,
+        "model": null,
+        "model_version": null,
+        "os": "Windows",
+        "tools": [
+          "Git",
+          "Cursor project-local skill inventory"
+        ]
+      },
+      "method": "Owner-reported pinned project-local directory copy, manifest and tree checks, followed by inventory recognition after window reload.",
+      "outcome": "pass",
+      "observed_on": "2026-12-19",
+      "reporter": "Repository owner (Cursor session report)",
+      "affiliation": "maintainer",
+      "evidence_url": "https://github.com/MertGedik35/awesome-agent-skills/blob/6771b89c6302f56d75df378edb4689ff8343993d/docs/cursor-dogfooding.md",
+      "limitations": [
+        "Owner-reported, not independently reproduced",
+        "Local catalog checkout, not external URL-only discovery",
+        "Native invocation and functional outcome not verified",
+        "Exact host and model versions unknown"
+      ],
+      "application_mode": "not_applicable",
+      "run_id": "cursor-install-20261219-obra/superpowers@verification-before-completion"
+    }
+  ]
+}

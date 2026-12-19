@@ -13,6 +13,16 @@ Machine-readable entry points:
 
 The manifest has a stable qualified ID, a category and an upstream directory. A repository can contain many unrelated skills; do not install the entire collection just because one skill is relevant.
 
+For optional evidence comparison after shortlisting, resolve the catalog to one immutable commit, read [evidence/index/routes.json](evidence/index/routes.json) at that commit, and fetch only the bucket files named for your qualified IDs. See the [URL lookup guide](docs/evidence-index.md). This requires only public JSON access; no installer, hashing code, CLI or account is required by the catalog. If a consistent snapshot is unavailable, report evidence as unavailable rather than mixing versions.
+
+## Check host capabilities before installation
+
+Keep publisher-declared compatibility, observed source requirements and host-specific evaluation outcomes separate. Missing compatibility data means unknown. Inspect the pinned manifest and relevant supporting files for tools, subagents, other skills, invocation restrictions, runtime and permissions. Distinguish conditional requirements from unconditional ones, and compare them with the actual host capabilities rather than assuming support from the host name.
+
+When a selected evidence bucket contains `requirements`, use those observations as a preflight aid only after matching the selected commit and directory tree. Missing records mean unknown, and recorded observations may be incomplete. Verify the original source before installation; a satisfied preflight is not a functional evaluation. Read `evidence/requirements.json` at the same catalog commit only if selective lookup is unavailable.
+
+If a required capability is unavailable, explain the blocked step and offer an alternative candidate or limited manual consultation. Manual consultation is not native activation or functional verification. Do not install additional dependencies or execute upstream scripts automatically. These checks work with ordinary URL-based discovery and introduce no required installer or client.
+
 ## Install only after selection
 
 1. Read the exact upstream file and the publisher's installation guidance. Confirm that the skill fits the agent host, project, approved tools, runtime and user requirements.
@@ -28,7 +38,8 @@ Replace the placeholders with verified values and select the intended project-lo
 
 5. Do not overwrite user files, edit global configuration, install unrelated dependencies, enable hooks, run third-party scripts or send data externally without the necessary user authorization.
 6. Record the qualified ID, resolved commit, installed path and reviewed permissions in the project's chosen tracking mechanism. Prefer a lockfile if supported.
-7. Refresh the skill inventory or restart the agent if its documented workflow requires it. Invoke the skill only when relevant and verify outputs through normal project checks.
+7. For Cursor, the Windows maintainer trial observed project-local recognition at `.cursor/skills/<name>/SKILL.md` after reloading the window and starting a fresh conversation. Recognition and manual reading are distinct from verified native invocation. Follow current host documentation; other hosts need not use this layout.
+8. Refresh the skill inventory or restart the agent if its documented workflow requires it. Invoke the skill only when relevant and verify outputs through normal project checks.
 
 When no installer is available or an installation cannot be authorized, present the exact upstream links and use the index only for discovery. Do not pretend a skill is active.
 
