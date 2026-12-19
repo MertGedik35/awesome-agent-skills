@@ -15,4 +15,8 @@ Verified prior CI baseline: commit 56b8fa735b71109afe50ffb29fc013b4dce036c7, run
 
 Do not close issues solely because code exists. The current registry contains 400 pinned revision observations covering 200 distinct skills (200 path-bound observations; all previous records preserved) and two static manifest identity checks; those are not functional evaluations. No native activation or independent functional certification has been established.
 
+Additional verified baseline: commit e7c207ad4f875214382240b57431d4c29e857662, [CI run 50522377124](https://github.com/MertGedik35/awesome-agent-skills/actions/runs/50522377124), success. Experimental requirements schema, path-bound validation, sparse index and consumer instructions are implemented. Three skills have 13 source requirement observations; these are partial maintainer observations, not host compatibility results. See [requirements benchmark](requirements-benchmark.md) for measured offline scale results.
+
+Native dogfooding remains blocked in the current connector-only review environment: no verified native skill loader, project-local activation or independent fresh-context execution is available. Read-only catalog discovery and pinned source inspection were exercised, but installation, activation and functional outcomes remain unverified. Do not substitute a manual prompt for native activation or mark #14 complete.
+
 Before merge: verify exact candidate CI, review source and dependency risks, run live pinned and drift checks in an authorized context, document unresolved scope, and obtain review. Keep follow-up work open. No automatic execution of contributed skill code or evidence artifacts.
