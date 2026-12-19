@@ -17,3 +17,9 @@ class EvidenceTests(unittest.TestCase):
     def test_conflicting_revision(self):
         with self.assertRaises(ValueError):
             validate_links({self.skill}, [self.rev,dict(self.rev,manifest_blob='d'*40)], [])
+
+    def test_duplicate_run_id_rejected(self):
+        with self.assertRaisesRegex(ValueError, "Duplicate run ID"):
+            validate_links({self.skill}, [self.rev], [dict(self.ev,run_id="run-1"),dict(self.ev,run_id="run-1")])
+    def test_distinct_run_ids_accepted(self):
+        validate_links({self.skill}, [self.rev], [dict(self.ev,run_id="run-1"),dict(self.ev,run_id="run-2")])
