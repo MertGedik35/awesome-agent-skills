@@ -4,7 +4,7 @@ description: Discover and compare suitable public Agent Skills for a task or pro
 license: MIT
 metadata:
   author: MertGedik35
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # Discover Agent Skills
@@ -20,9 +20,15 @@ Use this directory as an independent discovery index, not an automatic trust aut
 5. Report a compact selection with rationale and source. If the user has authorized project-local skill installation, choose the host's supported installation flow, resolve a full upstream commit, and acquire only the selected skill directory without overwriting conflicts. Ask before privileged/global installation, unrelated dependencies, credential requests, risky execution, external transmissions, or other material scope expansion. The catalog itself requires no particular installer.
 6. Record the exact source commit and installed location; refresh the host's skill inventory when required. Actually use the installed skill only when it becomes relevant. If installation or activation cannot be verified, report that limitation instead of claiming success.
 
+## Revision and evaluation evidence
+
+When available, read evidence/revisions.json and evidence/evaluations.json from the same catalog checkout or immutable catalog commit as skills.json. If absent, report evidence as unavailable. Match the qualified skill ID, exact upstream commit and directory tree; do not transfer results to a different revision or environment. A recorded revision is not a functional test. Compare host, model, tools, OS, method, observation date, reporter affiliation, outcome and limitations before using an evaluation. Unknown or missing evidence is not failure or success. Do not invent a universal quality score.
+
+For local checkouts, scripts/check_revision_drift.py --skill ID compares a recorded reviewed revision with the current upstream ref without installing or modifying skills. Treat changed or unavailable sources as requiring review. Never execute third-party code merely to obtain evaluation evidence. The evidence registry is experimental and may be incomplete.
+
 ## Output
 
-For each discovered skill, include the qualified ID, reason it fits, upstream link, relevant observed metrics and compatibility or permission caveats. For installations additionally report the resolved commit, installed location and verification status. If no good match exists, say so.
+For each discovered skill, include the qualified ID, reason it fits, upstream link, relevant observed metrics, revision/evaluation evidence when available, and compatibility or permission caveats. For installations additionally report the resolved commit, installed location and verification status. If no good match exists, say so.
 
 ## Conflict and provenance checks
 
