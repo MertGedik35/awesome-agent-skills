@@ -23,7 +23,14 @@ def compare_runs(a, b):
             return incompatible
         if not isinstance(env.get("tools"),list):
             return incompatible
-    env_changed = dict(envs[0],tools=sorted(envs[0]["tools"])) != dict(envs[1],tools=sorted(envs[1]["tools"]))
+    optional = ("os_version", "architecture", "runtime", "runtime_version", "permission_profile")
+    for key in optional:
+        known = [isinstance(env.get(key), str) and bool(env[key].strip()) for env in envs]
+        if known[0] != known[1]:
+            return incompatible
+    normalized = [{k:v for k,v in env.items() if k not in optional or v}
+                  for env in envs]
+    env_changed = dict(normalized[0],tools=sorted(envs[0]["tools"])) != dict(normalized[1],tools=sorted(envs[1]["tools"]))
     if any(not isinstance(r.get("directory_tree"),str) or not re.fullmatch("[a-f0-9]{40}",r["directory_tree"]) for r in (a,b)):
         return incompatible
     revision_changed = a["directory_tree"] != b["directory_tree"]
