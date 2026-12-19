@@ -23,3 +23,12 @@ jobs:
         run: python -m pip install -r requirements-dev.txt
       - run: python scripts/catalog.py check
       - run: python -m unittest discover -s tests -v
+      - name: Pinned revision smoke test
+        if: matrix.python == '3.12'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python scripts/collect_revisions.py --skill obra/superpowers@test-driven-development --skill wshobson/agents@architecture-decision-records > "$RUNNER_TEMP/revisions.json"
+          printf '%s\n' '{"schema_version":"1.0.0","records":[]}' > "$RUNNER_TEMP/evaluations.json"
+          python scripts/validate_evidence.py --revisions "$RUNNER_TEMP/revisions.json" --evaluations "$RUNNER_TEMP/evaluations.json"
+          cat "$RUNNER_TEMP/revisions.json"
