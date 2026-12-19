@@ -11,10 +11,8 @@ Select an exact skill ID from skills.json. Inspect the upstream manifest and sup
 From the repository root:
 
 ```sh
-python scripts/collect_revisions.py --skill owner/repo@skill > revisions.json
+python scripts/collect_revisions.py --skill owner/repo@skill --output revisions.json
 ```
-
-Run this example in Bash (including Git Bash on Windows). Windows PowerShell 5.1 writes UTF-16 with `>`; do not use that redirection for UTF-8 JSON artifacts.
 
 Replace the example ID with an actual catalog ID. A failed collection exits nonzero; do not submit its output. The collector observes the catalog's pinned revision, not the latest upstream release. New observations record the exact source repository and directory path; reviewed immutable path bindings can be reused without changing their observation date. See [incremental collection](revision-collection.md) for bounded and resumable maintenance runs.
 
