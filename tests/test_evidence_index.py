@@ -141,3 +141,16 @@ class PublicEvidenceIndexTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "Unexpected"):
                 write_files(output, {"ab.json": b"new"})
             self.assertEqual(outside.read_text(), "keep")
+
+
+class RequirementsIndexContractTests(unittest.TestCase):
+    def test_existing_index_remains_legacy_readable(self):
+        from scripts.evidence_index import render_files
+        import json
+        sid = "example/repo@alpha"
+        files = render_files({"skills": [{"id": sid}]}, {"records": []}, {"records": []})
+        route = json.loads(files["routes.json"])["skills"][sid]
+        entry = json.loads(files[route])["skills"][sid]
+        self.assertEqual(entry["revisions"], [])
+        self.assertEqual(entry["evaluations"], [])
+        self.assertIsNone(entry.get("requirements"))
