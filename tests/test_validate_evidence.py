@@ -51,3 +51,23 @@ class EvidenceSchemaTests(unittest.TestCase):
         self.evaluation["quality_score"] = 100
         with self.assertRaises(ValidationError):
             self.validate()
+
+    def test_manual_activation_pass_rejected(self):
+        from jsonschema.exceptions import ValidationError
+        self.evaluation.update(kind="activation", outcome="pass", application_mode="manual")
+        with self.assertRaises(ValidationError):
+            self.validate()
+
+    def test_activation_pass_without_mode_rejected(self):
+        from jsonschema.exceptions import ValidationError
+        self.evaluation.update(kind="activation", outcome="pass")
+        with self.assertRaises(ValidationError):
+            self.validate()
+
+    def test_native_activation_pass_structurally_valid(self):
+        self.evaluation.update(kind="activation", outcome="pass", application_mode="native")
+        self.validate()
+
+    def test_manual_functional_observation_valid(self):
+        self.evaluation.update(kind="functional", outcome="unknown", application_mode="manual")
+        self.validate()
