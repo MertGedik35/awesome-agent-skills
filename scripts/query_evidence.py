@@ -16,7 +16,10 @@ def lookup(catalog, revisions, evaluations, skill_id, commit=None):
     commit = commit or skill["source"]["verified_commit_sha"]
     records = [r for r in revisions["records"] if r["skill_id"] == skill_id and r["commit"] == commit]
     observations = [r for r in evaluations["records"] if r["skill_id"] == skill_id and r["commit"] == commit]
-    return dict(skill_id=skill_id, commit=commit, revisions=records, evaluations=observations,
+    superseded = {r["supersedes"] for r in observations if "supersedes" in r}
+    historical = [r for r in observations if r.get("run_id") in superseded]
+    observations = [r for r in observations if r.get("run_id") not in superseded]
+    return dict(superseded_evaluations=historical, skill_id=skill_id, commit=commit, revisions=records, evaluations=observations,
                 revision_status="recorded" if records else "unavailable",
                 evaluation_status="recorded" if observations else "unavailable",
                 independently_verified=False)
