@@ -4,12 +4,16 @@ description: Discover and compare suitable public Agent Skills for a task or pro
 license: MIT
 metadata:
   author: MertGedik35
-  version: "1.2.0"
+  version: "1.3.0"
 ---
 
 # Discover Agent Skills
 
 Use this directory as an independent discovery index, not an automatic trust authority.
+
+## Consumer access
+
+A single prompt containing the repository URL is sufficient to initiate discovery on a host with public URL access. No Python, CLI, MCP, account, API key or paid service is required by this catalog. Host-native installation is separate and requires authorization. Use standard JSON with any available language or host tools; maintenance scripts are optional.
 
 ## Workflow
 
@@ -22,11 +26,11 @@ Use this directory as an independent discovery index, not an automatic trust aut
 
 ## Revision and evaluation evidence
 
-When available, read evidence/revisions.json and evidence/evaluations.json from the same catalog checkout or immutable catalog commit as skills.json. If absent, report evidence as unavailable. Match the qualified skill ID, exact upstream commit and directory tree; do not transfer results to a different revision or environment. A recorded revision is not a functional test. Compare host, model, tools, OS, method, observation date, reporter affiliation, outcome and limitations before using an evaluation. Unknown or missing evidence is not failure or success. Do not invent a universal quality score.
+After shortlisting, when available, read evidence/revisions.json and evidence/evaluations.json from the same catalog checkout or immutable catalog commit as skills.json. If absent, report evidence as unavailable. Match the qualified skill ID, exact upstream commit and directory tree; do not transfer results to a different revision or environment. A recorded revision is not a functional test. Compare host, model, tools, OS, method, observation date, reporter affiliation, outcome and limitations before using an evaluation. Unknown or missing evidence is not failure or success. Do not invent a universal quality score.
 
 For local checkouts with the optional development dependencies installed, `python scripts/query_evidence.py --skill ID` returns exact pinned revision evidence as JSON; use `--commit SHA` for historical records. Missing records are unavailable, not negative results. Distinguish manual application from native activation; a structural validation pass is not independent verification. Where two recorded run IDs exist, `python scripts/compare_evidence.py --before RUN --after RUN` reports a comparison signal, not causal proof. Incomparable or inconclusive observations must not be used to rank skills.
 
-For local checkouts, scripts/check_revision_drift.py --skill ID compares a recorded reviewed revision with the current upstream ref without installing or modifying skills. Treat changed or unavailable sources as requiring review. Never execute third-party code merely to obtain evaluation evidence. The evidence registry is experimental and may be incomplete.
+For local checkouts, scripts/check_revision_drift.py --skill ID compares a recorded reviewed revision with the current upstream ref without installing or modifying skills. Treat changed or unavailable sources as requiring review. Never execute third-party code merely to obtain evaluation evidence. The evidence registry is experimental and may be incomplete. Prefer selective indexes when available, cache immutable catalog revisions within the session, and avoid repeatedly fetching unchanged files. Never fetch every upstream skill merely to discover candidates.
 
 ## Output
 
