@@ -3052,6 +3052,26 @@
       "notes": "Published for Codex; check host-specific tooling and bundled license before use."
     },
     {
+      "id": "orkas-ai/orkas-videostudio@video-studio",
+      "name": "video-studio",
+      "description": "Guide a coding agent from an editing brief and source footage to a checked local video, including trimming, captions and MP4 rendering.",
+      "category": "media",
+      "source": {
+        "repository": "Orkas-AI/Orkas-VideoStudio",
+        "repository_url": "https://github.com/Orkas-AI/Orkas-VideoStudio",
+        "skill_path": "packages/skills/video-studio",
+        "skill_url": "https://github.com/Orkas-AI/Orkas-VideoStudio/blob/main/packages/skills/video-studio/SKILL.md",
+        "ref": "main",
+        "verified_blob_sha": "535568dd1a1d1a39ba8ce4479aa4dd8de27e37c9",
+        "verified_on": "2026-12-19",
+        "verified_commit_sha": "3bedf938fa23e3cbaa62791accc55853d61dbf7e"
+      },
+      "publisher_type": "first-party",
+      "license": "MIT",
+      "compatibility": "Requires the OrkasVideoStudio CLI (Node.js 22+, FFmpeg and ffprobe) and sibling skills from the upstream skill pack; the video-studio directory alone is insufficient. Native skill installation supports Claude Code and Codex. Optional media generation requires separately configured providers and explicit spending approval.",
+      "notes": "Review the required sibling skills before installation. The upstream installer copies the entire pack, defaults to user scope and may overwrite existing skills. Prefer an explicitly approved project-local install after checking for conflicts; do not run the installer automatically."
+    },
+    {
       "id": "remotion-dev/skills@remotion-best-practices",
       "name": "remotion-best-practices",
       "description": "Apply Remotion video composition and rendering practices.",
@@ -4012,6 +4032,11 @@
       "repository": "openai/skills",
       "repository_license": null,
       "license_url": null
+    },
+    {
+      "repository": "Orkas-AI/Orkas-VideoStudio",
+      "repository_license": "MIT",
+      "license_url": "https://github.com/Orkas-AI/Orkas-VideoStudio/blob/3bedf938fa23e3cbaa62791accc55853d61dbf7e/LICENSE"
     },
     {
       "repository": "remotion-dev/skills",
