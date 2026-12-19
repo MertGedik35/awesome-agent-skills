@@ -33,3 +33,29 @@ class CollectorTests(unittest.TestCase):
         result, failures = collect([self.skill("missing"), self.skill("one")], self.request, "2026-12-19")
         self.assertEqual(len(result["records"]), 1)
         self.assertEqual(failures, [{"skill_id": "owner/repo@missing", "error_type": "ValueError"}])
+
+
+class CollectorCliTests(CollectorTests):
+    def test_all_and_partial_failure(self):
+        import contextlib
+        import io
+        import json
+        import tempfile
+        from pathlib import Path
+        from unittest.mock import patch
+        from scripts.collect_revisions import main
+        with tempfile.TemporaryDirectory() as directory:
+            catalog = Path(directory)/"skills.json"
+            catalog.write_text(json.dumps({"skills":[self.skill("one"),self.skill("missing")]}),encoding="utf-8")
+            for partial in (False,True):
+                args = ["collect_revisions","--catalog",str(catalog),"--all"]
+                if partial:
+                    args.append("--allow-partial")
+                out, err = io.StringIO(),io.StringIO()
+                with patch("sys.argv",args), patch("scripts.collect_revisions.github_json",self.request), contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                    self.assertEqual(main(),1)
+                self.assertEqual(json.loads(err.getvalue())[0]["skill_id"],"owner/repo@missing")
+                if partial:
+                    self.assertEqual(len(json.loads(out.getvalue())["records"]),1)
+                else:
+                    self.assertEqual(out.getvalue(),"")
