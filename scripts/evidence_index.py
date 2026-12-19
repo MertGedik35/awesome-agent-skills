@@ -12,7 +12,7 @@ else:
     from validate_evidence import ROOT, read_json, validate_documents
 
 
-def build(catalog, revisions, evaluations):
+def build(catalog, revisions, evaluations, requirements=None):
     buckets = defaultdict(dict)
     for skill in catalog["skills"]:
         sid = skill["id"]
@@ -23,6 +23,11 @@ def build(catalog, revisions, evaluations):
             sid = record["skill_id"]
             key = hashlib.sha256(sid.encode("utf-8")).hexdigest()[:2]
             buckets[key][sid][name].append(record)
+    if requirements is not None:
+        for record in requirements["records"]:
+            sid = record["skill_id"]
+            key = hashlib.sha256(sid.encode("utf-8")).hexdigest()[:2]
+            buckets[key][sid].setdefault("requirements", []).append(record)
     for bucket in buckets.values():
         for entry in bucket.values():
             for records in entry.values():
@@ -39,9 +44,9 @@ def encode(document):
     return (json.dumps(document, sort_keys=True, separators=(",", ":")) + "\n").encode("utf-8")
 
 
-def render_files(catalog, revisions, evaluations):
+def render_files(catalog, revisions, evaluations, requirements=None):
     """Return the complete public index, derived only from source registries."""
-    buckets = build(catalog, revisions, evaluations)
+    buckets = build(catalog, revisions, evaluations, requirements)
     files = {key + ".json": encode(bucket) for key, bucket in buckets.items()}
     routes = {
         "schema_version": "1.0.0",
