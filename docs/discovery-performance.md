@@ -54,7 +54,7 @@ The published static index now includes one optional routing map for agents with
 | Median local decode + lookup | 0.253 ms | 2.349 ms |
 | Peak Python allocations | 282,393 B | 2,140,941 B |
 
-At 10k skills, the no-hash path still avoids about 92.0% of full evidence payload, but the route map introduces one request and 469,803 bytes. Hash-capable hosts can skip the map. For the actual 200-entry catalog, the route map is 20,353 bytes; the complete generated index is 97,129 bytes across 134 files (133 buckets and one map).
+At 10k skills, the no-hash path still avoids about 92.0% of full evidence payload, but the route map introduces one request and 469,803 bytes. Hash-capable hosts can skip the map. For the 200-entry catalog at this historical measurement, the route map was 20,353 bytes; the complete generated index was 97,129 bytes across 134 files (133 buckets and one map).
 
 ## Incremental collection (follow-up measurement)
 
@@ -69,7 +69,7 @@ A repeated offline synthetic run used path-bound reviewed fixtures for 90% of sk
 | Cold cached local collection median | 12.223 ms | 143.448 ms |
 | Cold cached collection peak Python allocations | 609,561 B | 6,148,305 B |
 
-Only new records are emitted, with the original observation dates preserved. This benchmark does not time schema validation, actual network transfer, scheduled workflow execution, or current-ref drift checks. Results vary with the distribution of pending skills across repositories and subtrees. The [retrieved-object pilot](revision-collection.md#observed-verification-pilot-2026-12-19) separately verifies three real pinned entries.
+Only new records are emitted, with the original observation dates preserved. This benchmark does not time schema validation, actual network transfer, scheduled workflow execution, or current-ref drift checks. Results vary with the distribution of pending skills across repositories and subtrees. The [retrieved-object pilot](revision-collection.md#observed-verification-pilot-2026-12-19) separately verifies three real pinned entries; the subsequent [full pinned-source backfill](revision-collection.md#full-pinned-source-backfill-2026-12-19) covers all 200 catalog skills.
 
 ## Limits and next steps
 

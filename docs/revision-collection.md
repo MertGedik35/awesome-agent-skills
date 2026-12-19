@@ -51,6 +51,24 @@ A maintainer-side GitHub connector read the pinned commit and each directory Git
 
 - Initial collection: 15 GitHub object reads, 3 exact manifest/subtree matches, 3 appended path-bound records. All existing observations were preserved.
 - Repeated local invocation with the newly observed records: 3 reused, 0 requests and 0 new records. The injected request callback rejected any attempt to fetch; no upstream instructions were executed.
-- The remaining 197 skills have historical unbound observations and must be re-collected once before becoming eligible for cross-run reuse. The scheduled workflow's live execution and actual rate-limit behavior remain unverified.
+## Full pinned-source backfill (2026-12-19)
+
+A follow-up maintainer-side GitHub connector run resolved the remaining 197 skills across 29 repository/commit groups. It checked each pinned commit, traversed case-sensitive Git tree paths, and verified the regular SKILL.md blob against the catalog. The actual retrieved object projections were replayed through the Python collector.
+
+| Observation | Result |
+| --- | ---: |
+| Newly collected path bindings | 197 |
+| Actual GitHub object reads | 335 |
+| In-run cache hits | 568 |
+| Failed or deferred skills | 0 |
+| Prior observations preserved | 203 |
+| Total observations after append-only merge | 400 |
+| Distinct catalog skills with exact path-bound observations | 200 |
+| Warm replay reused skills | 200 |
+| Warm replay requests / new records | 0 / 0 |
+
+The warm replay rejected any attempted network call. The 400 records are historical observations, not 400 different skills. This establishes pinned source identity for the current catalog, not safety, functional testing, official publisher endorsement, or current availability at moving refs. No third-party skill was executed. The scheduled workflow's live execution and actual rate-limit behavior remain unverified.
 
 See the [performance baseline](discovery-performance.md) for synthetic 1k/10k results.
+
+A separate [current-ref audit](current-ref-audit.md) observed 198 unchanged skill directories/manifests and two changed skill sources; pins were not advanced.

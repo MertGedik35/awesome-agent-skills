@@ -244,3 +244,34 @@ class IncrementalCollectorTests(unittest.TestCase):
         self.assertEqual(report["deferred_skill_ids"], ["owner/repo@two"])
         self.assertEqual(report["pause_details"]["retry_after_seconds"], 30)
         self.assertEqual(report["requests"], 4)
+
+
+class CommittedRegistryReuseTests(unittest.TestCase):
+    def test_all_exact_current_registry_bindings_reuse_without_network(self):
+        import json
+        from pathlib import Path
+        from scripts.collect_revisions import binding, reusable_bindings
+
+        root = Path(__file__).resolve().parents[1]
+        catalog = json.loads((root / "skills.json").read_text(encoding="utf-8"))
+        registry = json.loads((root / "evidence/revisions.json").read_text(encoding="utf-8"))
+        known = reusable_bindings(registry["records"])
+        eligible = []
+        for skill in catalog["skills"]:
+            source = skill["source"]
+            key = binding(skill["id"], source["repository"], source["skill_path"],
+                          source["verified_commit_sha"], source["verified_blob_sha"])
+            if key in known:
+                eligible.append(skill)
+        # New entries need not have revision evidence yet.
+        self.assertTrue(eligible)
+        def reject_network(path):
+            self.fail("Unexpected request for a reviewed pinned source: " + path)
+        report = {}
+        result, failures = collect(eligible, reject_network, "2026-12-19",
+                                   reviewed_records=registry["records"], report=report)
+        self.assertEqual(failures, [])
+        self.assertEqual(result["records"], [])
+        self.assertEqual(report["reused"], len(eligible))
+        self.assertEqual(report["requests"], 0)
+        self.assertTrue(report["complete"])
