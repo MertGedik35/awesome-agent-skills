@@ -20,15 +20,18 @@ Do not submit copied skill files, executable upstream scripts, hidden affiliate 
 5. Record the checked date and Git blob SHA for the actual upstream manifest (not a claim about the entire directory).
 6. For a new repository, add its source license reference to `sources`. Root license terms may differ from individual skill terms.
 7. If adding adoption metrics, cite the source, date, granularity and precision exactly. Unknown values should be absent rather than zero.
-8. Regenerate the README and run the checks:
+8. Regenerate the README and derived evidence index, and run the checks (contributors who cannot run the optional maintenance utilities may ask a maintainer to regenerate them):
 
 ```bash
+python -m pip install -r requirements-dev.txt
 python scripts/catalog.py generate
+python scripts/evidence_index.py
 python scripts/catalog.py check
+python scripts/evidence_index.py --check
 python -m unittest discover -s tests
 ```
 
-Keep changes focused. The README is generated from source data; do not edit its tables manually.
+Keep changes focused. The README and evidence/index files are generated from source data; do not edit them manually. New skill IDs get an empty evidence entry until actual observations exist. This does not imply a negative rating or require contributors to produce functional evidence.
 
 ## Review policy
 

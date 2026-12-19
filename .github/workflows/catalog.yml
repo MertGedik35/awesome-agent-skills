@@ -27,13 +27,13 @@ jobs:
       - run: python -m unittest discover -s tests -v
       - name: Validate committed evidence registry
         run: python scripts/validate_evidence.py --revisions evidence/revisions.json --evaluations evidence/evaluations.json
-      - name: Generate and verify selective evidence index
+      - name: Verify committed selective evidence index
+        run: python scripts/evidence_index.py --check
+      - name: Regenerate index in isolated temporary directory
         if: matrix.python == '3.12'
         run: |
-          python scripts/evidence_index.py --output "$RUNNER_TEMP/index-a"
-          python scripts/evidence_index.py --output "$RUNNER_TEMP/index-b"
-          diff -r "$RUNNER_TEMP/index-a" "$RUNNER_TEMP/index-b"
-          python -c 'import json,pathlib,sys; p=pathlib.Path(sys.argv[1]); rows=[v for f in p.glob("*.json") for v in json.loads(f.read_text())["skills"].values()]; assert len(rows)==len(json.load(open("skills.json"))["skills"]); assert sum(len(v["revisions"]) for v in rows)==len(json.load(open("evidence/revisions.json"))["records"]); assert sum(len(v["evaluations"]) for v in rows)==len(json.load(open("evidence/evaluations.json"))["records"]); print("Index buckets:",len(list(p.glob("*.json"))),"skills:",len(rows))' "$RUNNER_TEMP/index-a"
+          python scripts/evidence_index.py --output "$RUNNER_TEMP/index"
+          diff -r evidence/index "$RUNNER_TEMP/index"
       - name: Preserve evidence history against PR base
         if: github.event_name == 'pull_request' && matrix.python == '3.12'
         env:

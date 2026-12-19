@@ -115,7 +115,7 @@ python scripts/catalog.py search --query rust --json
 
 ## Revision and evaluation evidence (experimental)
 
-Explore [recorded revisions](evidence/revisions.json) and [evaluation observations](evidence/evaluations.json). Evidence is tied to exact skill revisions and environments; missing evidence is unknown, not a negative rating. No universal quality score or independent certification is implied.
+After shortlisting, use the [selective evidence index](evidence/index/routes.json) to fetch only the relevant evidence files from the same immutable catalog commit. No installation or hashing tool is required; see the [URL lookup guide](docs/evidence-index.md). The complete [revision registry](evidence/revisions.json) and [evaluation registry](evidence/evaluations.json) remain available. Missing evidence is unknown, not a negative rating; no universal quality score or independent certification is implied.
 
 Optional local evidence tools (install `requirements-dev.txt` first):
 

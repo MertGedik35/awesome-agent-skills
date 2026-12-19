@@ -1,0 +1,1 @@
+{"schema_version":"1.0.0","skills":{"cloudflare/skills@cloudflare":{"evaluations":[],"revisions":[{"commit":"632f781b4a1f889050af7dbf70e83375135ba1ad","declared_version":null,"directory_tree":"da230a3aaaa8e60d0c263495fe5a7179bb806377","manifest_blob":"36e1fcef09dfd77bd084865e91c2b728f26b97fb","observed_on":"2026-12-19","skill_id":"cloudflare/skills@cloudflare"}]}}}

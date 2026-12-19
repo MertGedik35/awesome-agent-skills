@@ -42,10 +42,24 @@ For this workload, selective retrieval reduced evidence payload by 97.9% and 97.
 
 Git object caching avoids repeated requests for shared commits and root trees within a run. The remaining per-directory requests are significant; these results do not establish that a live 10,000-entry collection fits API quotas. Incremental across-run reuse, rate-limit-aware batching and resumable collection remain release work. Any reuse must bind the exact repository, commit, path and manifest, preserve the original observation date, and never skip current-ref drift checks.
 
+## No-hash routing map (follow-up measurement)
+
+The published static index now includes one optional routing map for agents without hashing tools. The same synthetic fixture was rerun on Linux x86_64 with Python 3.12.16 and three timing iterations. This measures local map decoding plus lookup in the selected buckets.
+
+| Route-map retrieval | 1,000 skills | 10,000 skills |
+| --- | ---: | ---: |
+| Routing map payload | 64,341 B | 469,803 B |
+| Combined map + 5 buckets | 81,688 B | 667,750 B |
+| File requests | 6 | 6 |
+| Median local decode + lookup | 0.253 ms | 2.349 ms |
+| Peak Python allocations | 282,393 B | 2,140,941 B |
+
+At 10k skills, the no-hash path still avoids about 92.0% of full evidence payload, but the route map introduces one request and 469,803 bytes. Hash-capable hosts can skip the map. For the actual 200-entry catalog, the route map is 20,353 bytes; the complete generated index is 97,129 bytes across 134 files (133 buckets and one map).
+
 ## Limits and next steps
 
 - The baseline measures only the post-shortlist evidence reads, not initial catalog discovery, metrics lookup, upstream network latency or agent/model processing. Token footprint was **not measured**; bytes are not tokens.
-- The existing deterministic hash index is generated in CI but is not yet served as a public static index. Public, immutable-version access and an accessible lookup route for hosts without hashing tools must be implemented and validated before claiming a zero-setup selective retrieval experience.
+- The deterministic index and no-hash routing map are now committed together with source data on the draft branch and checked byte-for-byte in CI. A public URL lookup is possible at a pinned catalog commit; main release and actual supported-agent-host end-to-end verification remain pending.
 - The current 256 buckets are a partitioning choice, not a cap on skills, categories or sources. Bucket size can grow; change the partition scheme only after measuring distribution and preserving a versioned lookup contract.
 - Keep the original single URL/prompt workflow and v1 catalog compatible. Python remains an optional maintenance and reproduction tool, not a consumer requirement.
 - Measure actual host retrieval, requests, elapsed time and token usage where exposed, and run a supported agent host end-to-end before release. Results vary with repository structure, history depth, shortlist size, network and host.

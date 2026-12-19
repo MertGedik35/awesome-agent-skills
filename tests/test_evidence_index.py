@@ -39,3 +39,105 @@ class EvidenceIndexTests(unittest.TestCase):
         empty = {"records": []}
         self.assertEqual(build(catalog, {"records": rows}, empty),
                          build(catalog, {"records": list(reversed(rows))}, empty))
+
+
+class PublicEvidenceIndexTests(unittest.TestCase):
+    def setUp(self):
+        import json
+        from pathlib import Path
+        self.root = Path(__file__).resolve().parents[1]
+        self.catalog, self.revisions, self.evaluations = (
+            json.loads((self.root / name).read_text(encoding="utf-8"))
+            for name in ("skills.json", "evidence/revisions.json", "evidence/evaluations.json"))
+
+    def test_public_routes_and_bucket_contents_match_sources(self):
+        import collections
+        import json
+        from scripts.evidence_index import encode, render_files
+        files = render_files(self.catalog, self.revisions, self.evaluations)
+        routes = json.loads(files["routes.json"])
+        ids = {skill["id"] for skill in self.catalog["skills"]}
+        self.assertEqual(set(routes["skills"]), ids)
+        self.assertEqual(set(routes["bucket_sha256"]), set(files) - {"routes.json"})
+        seen = set()
+        records = {"revisions": [], "evaluations": []}
+        for name, digest in routes["bucket_sha256"].items():
+            self.assertEqual(hashlib.sha256(files[name]).hexdigest(), digest)
+            bucket = json.loads(files[name])
+            self.assertEqual(bucket["schema_version"], "1.0.0")
+            for sid, entry in bucket["skills"].items():
+                self.assertNotIn(sid, seen)
+                seen.add(sid)
+                self.assertEqual(routes["skills"][sid], name)
+                self.assertEqual(name, hashlib.sha256(sid.encode("utf-8")).hexdigest()[:2] + ".json")
+                for kind in records:
+                    self.assertTrue(all(r["skill_id"] == sid for r in entry[kind]))
+                    records[kind].extend(entry[kind])
+        self.assertEqual(seen, ids)
+        for kind, document in (("revisions", self.revisions), ("evaluations", self.evaluations)):
+            self.assertEqual(collections.Counter(map(encode, records[kind])),
+                             collections.Counter(map(encode, document["records"])))
+
+    def test_route_only_lookup_preserves_historical_evaluations_and_empty_entries(self):
+        import json
+        from scripts.evidence_index import render_files
+        sid, empty_id = "example/repo@alpha", "example/repo@beta"
+        catalog = {"skills": [{"id": sid}, {"id": empty_id}]}
+        revisions = {"records": [{"skill_id": sid, "commit": "a" * 40}]}
+        evaluations = {"records": [
+            {"skill_id": sid, "commit": "a" * 40, "run_id": "older"},
+            {"skill_id": sid, "commit": "a" * 40, "run_id": "newer", "supersedes": "older"},
+        ]}
+        files = render_files(catalog, revisions, evaluations)
+        route = json.loads(files["routes.json"])["skills"]
+        entry = json.loads(files[route[sid]])["skills"][sid]
+        self.assertEqual({r["run_id"] for r in entry["evaluations"]}, {"older", "newer"})
+        self.assertEqual(json.loads(files[route[empty_id]])["skills"][empty_id],
+                         {"revisions": [], "evaluations": []})
+
+    def test_rendering_is_deterministic_when_sources_reordered(self):
+        from scripts.evidence_index import render_files
+        def reverse(document, field):
+            return {**document, field: list(reversed(document[field]))}
+        self.assertEqual(render_files(self.catalog, self.revisions, self.evaluations),
+                         render_files(reverse(self.catalog, "skills"), reverse(self.revisions, "records"),
+                                      reverse(self.evaluations, "records")))
+
+    def test_check_rejects_missing_changed_and_stale_files_and_regenerate_repairs(self):
+        import tempfile
+        from pathlib import Path
+        from scripts.evidence_index import check_files, write_files
+        files = {"routes.json": b"{}\n", "ab.json": b"{}\n"}
+        with tempfile.TemporaryDirectory() as tmp:
+            output = Path(tmp) / "index"
+            with self.assertRaisesRegex(ValueError, "Missing"):
+                check_files(output, files)
+            write_files(output, files)
+            check_files(output, files)
+            (output / "ab.json").write_bytes(b"changed")
+            (output / "cd.json").write_bytes(b"stale")
+            with self.assertRaisesRegex(ValueError, "stale.*changed"):
+                check_files(output, files)
+            write_files(output, files)
+            self.assertFalse((output / "cd.json").exists())
+            check_files(output, files)
+
+    def test_unexpected_files_and_symlinks_are_not_written_or_removed(self):
+        import tempfile
+        from pathlib import Path
+        from scripts.evidence_index import write_files
+        with tempfile.TemporaryDirectory() as tmp:
+            output = Path(tmp) / "index"
+            output.mkdir()
+            marker = output / "private.txt"
+            marker.write_text("keep")
+            with self.assertRaisesRegex(ValueError, "Unexpected"):
+                write_files(output, {"routes.json": b"{}"})
+            self.assertEqual(marker.read_text(), "keep")
+            marker.unlink()
+            outside = Path(tmp) / "outside"
+            outside.write_text("keep")
+            (output / "ab.json").symlink_to(outside)
+            with self.assertRaisesRegex(ValueError, "Unexpected"):
+                write_files(output, {"ab.json": b"new"})
+            self.assertEqual(outside.read_text(), "keep")

@@ -1,0 +1,1 @@
+{"schema_version":"1.0.0","skills":{"wshobson/agents@python-packaging":{"evaluations":[],"revisions":[{"commit":"ec7a90c03fcb6a453bf79e14de611b23d04c1c53","declared_version":null,"directory_tree":"6351dc0b611ea61b7c2cc7c9fdcfe3eaa0ac58a1","manifest_blob":"c594b06b0dad18178133aab80fdc18f0bc719a31","observed_on":"2026-12-19","skill_id":"wshobson/agents@python-packaging"}]}}}

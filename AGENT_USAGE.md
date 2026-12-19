@@ -13,6 +13,8 @@ Machine-readable entry points:
 
 The manifest has a stable qualified ID, a category and an upstream directory. A repository can contain many unrelated skills; do not install the entire collection just because one skill is relevant.
 
+For optional evidence comparison after shortlisting, resolve the catalog to one immutable commit, read [evidence/index/routes.json](evidence/index/routes.json) at that commit, and fetch only the bucket files named for your qualified IDs. See the [URL lookup guide](docs/evidence-index.md). This requires only public JSON access; no installer, hashing code, CLI or account is required by the catalog. If a consistent snapshot is unavailable, report evidence as unavailable rather than mixing versions.
+
 ## Install only after selection
 
 1. Read the exact upstream file and the publisher's installation guidance. Confirm that the skill fits the agent host, project, approved tools, runtime and user requirements.

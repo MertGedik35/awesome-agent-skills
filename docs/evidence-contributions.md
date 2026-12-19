@@ -34,3 +34,5 @@ python scripts/validate_evidence.py --revisions revisions.json --evaluations eva
 Open an issue or comment on #14 with the two JSON documents and supporting evidence. Do not replace the catalog or publish fabricated observations. Maintainers will review provenance, scope and reproducibility separately from schema validation. Passing the validator does not establish that a claim is true. Failed and inconclusive observations are welcome.
 
 Reviewed records live in `evidence/revisions.json` and `evidence/evaluations.json`. Maintainers append accepted observations through reviewed pull requests; do not overwrite historical records. The initial registry contains revision observations, not functional results. Automatic external execution and regression certification are not provided.
+
+After applying reviewed registry or catalog changes, regenerate the derived public index with `python scripts/evidence_index.py` and verify it with `python scripts/evidence_index.py --check`. Commit the generated files with the corresponding source change in the same PR. Do not edit the routing map or buckets by hand. See [the URL lookup guide](evidence-index.md).

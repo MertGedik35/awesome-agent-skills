@@ -13,11 +13,11 @@ import tracemalloc
 
 if __package__:
     from .collect_revisions import collect
-    from .evidence_index import build
+    from .evidence_index import build, render_files
     from .revision_source import resolve_revision
 else:
     from collect_revisions import collect
-    from evidence_index import build
+    from evidence_index import build, render_files
     from revision_source import resolve_revision
 
 
@@ -96,6 +96,13 @@ def selective_lookup(ids, bucket_wires):
     return {sid: decoded[bucket_key(sid)][sid] for sid in ids}
 
 
+def routed_lookup(ids, files):
+    routes = json.loads(files["routes.json"])["skills"]
+    decoded = {name: json.loads(files[name])["skills"]
+               for name in {routes[sid] for sid in ids}}
+    return {sid: decoded[routes[sid]][sid] for sid in ids}
+
+
 def collector_counts(catalog, responses, use_cache):
     calls = total_bytes = 0
 
@@ -124,7 +131,10 @@ def benchmark(size, shortlist, repeats):
     keys = {bucket_key(sid) for sid in ids}
     full = full_lookup(ids, revision_wire, evaluation_wire)
     selective = selective_lookup(ids, bucket_wires)
-    if full != selective:
+    published_files = render_files(catalog, revisions, evaluations)
+    routes = json.loads(published_files["routes.json"])["skills"]
+    filenames = {routes[sid] for sid in ids}
+    if full != selective or full != routed_lookup(ids, published_files):
         raise RuntimeError("Selective lookup does not preserve evidence")
     return {
         "skills": size, "shortlist": shortlist, "source_repositories": (size + 49) // 50,
@@ -139,6 +149,12 @@ def benchmark(size, shortlist, repeats):
         "selective_evidence_lookup": {**measure(lambda: selective_lookup(ids, bucket_wires), repeats),
                                       "file_requests": len(keys),
                                       "uncompressed_json_bytes": sum(len(bucket_wires[k]) for k in keys)},
+        "route_map_evidence_lookup": {
+            **measure(lambda: routed_lookup(ids, published_files), repeats),
+            "file_requests": 1 + len(filenames),
+            "routing_map_bytes": len(published_files["routes.json"]),
+            "uncompressed_json_bytes": len(published_files["routes.json"]) +
+                                       sum(len(published_files[name]) for name in filenames)},
         "revision_collection": {
             "uncached": collector_counts(catalog, responses, False),
             "cached": collector_counts(catalog, responses, True),

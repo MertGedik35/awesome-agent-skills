@@ -29,3 +29,8 @@ class BenchmarkTests(unittest.TestCase):
         self.assertLess(result["selective_evidence_lookup"]["uncompressed_json_bytes"],
                         result["full_evidence_lookup"]["uncompressed_json_bytes"])
         self.assertGreater(result["index_build"]["peak_python_bytes"], 0)
+        self.assertEqual(result["route_map_evidence_lookup"]["file_requests"],
+                         1 + result["selective_evidence_lookup"]["file_requests"])
+        self.assertEqual(result["route_map_evidence_lookup"]["uncompressed_json_bytes"],
+                         result["route_map_evidence_lookup"]["routing_map_bytes"] +
+                         result["selective_evidence_lookup"]["uncompressed_json_bytes"])
