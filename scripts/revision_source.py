@@ -22,7 +22,7 @@ def resolve_revision(source, github_json):
     if obj["sha"] != commit:
         raise ValueError("Commit identity mismatch")
     tree = checked_sha(obj["tree"]["sha"])
-    for name in path + ["SKILL.md"]:
+    for index, name in enumerate(path + ["SKILL.md"]):
         data = github_json(base + "/git/trees/" + tree)
         if data.get("truncated") or data["sha"] != tree:
             raise ValueError("Incomplete or mismatched tree")
@@ -30,10 +30,9 @@ def resolve_revision(source, github_json):
         if len(matches) != 1:
             raise ValueError("Missing or ambiguous path: " + name)
         entry = matches[0]
-        if entry["type"] == "tree":
+        if index < len(path) and entry["type"] == "tree" and entry["mode"] == "040000":
             tree = checked_sha(entry["sha"])
-            path = path[1:]
-        elif name == "SKILL.md" and not path and entry["type"] == "blob" and entry["mode"] in ("100644", "100755"):
+        elif index == len(path) and entry["type"] == "blob" and entry["mode"] in ("100644", "100755"):
             blob = checked_sha(entry["sha"])
             if blob != source["verified_blob_sha"]:
                 raise ValueError("Manifest identity mismatch")
