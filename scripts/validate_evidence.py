@@ -19,7 +19,10 @@ def read_json(path):
                 raise ValueError("Duplicate JSON key: " + key)
             result[key] = value
         return result
-    return json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique)
+    def reject_constant(value):
+        raise ValueError("Non-standard JSON constant: " + value)
+    return json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique,
+                      parse_constant=reject_constant)
 
 
 def validate_documents(catalog, revisions, evaluations):
