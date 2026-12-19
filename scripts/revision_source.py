@@ -12,6 +12,16 @@ def checked_sha(value):
     return value
 
 
+def source_location(repository, skill_path):
+    """Validate coordinates; GitHub repository names are case-insensitive, paths are not."""
+    if (not isinstance(repository, str) or not REPO.fullmatch(repository)
+            or any(part in (".", "..") for part in repository.split("/"))
+            or not isinstance(skill_path, str) or any(c in skill_path for c in "\r\n\x00\\")
+            or any(part in ("", ".", "..") for part in skill_path.split("/"))):
+        raise ValueError("Invalid repository or skill path")
+    return repository.lower(), skill_path
+
+
 def resolve_revision(source, github_json):
     return _resolve(source, github_json, source['verified_commit_sha'], source['verified_blob_sha'])
 
@@ -29,9 +39,8 @@ def resolve_current(source, github_json):
 
 def _resolve(source, github_json, commit, expected_blob):
     repo = source["repository"]
-    path = source["skill_path"].split("/")
-    if not REPO.fullmatch(repo) or any(p in ("", ".", "..") for p in repo.split("/") + path):
-        raise ValueError("Invalid repository or skill path")
+    _, skill_path = source_location(repo, source["skill_path"])
+    path = skill_path.split("/")
     commit = checked_sha(commit)
     base = "/repos/" + repo
     obj = github_json(base + "/git/commits/" + commit)

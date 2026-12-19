@@ -5,6 +5,9 @@ on:
     - cron: '23 4 * * 1'
 permissions:
   contents: read
+concurrency:
+  group: revision-collection
+  cancel-in-progress: false
 jobs:
   collect:
     runs-on: ubuntu-latest
@@ -24,10 +27,14 @@ jobs:
           mkdir -p "$RUNNER_TEMP/revision-collection"
           out="$RUNNER_TEMP/revision-collection"
           status=0
-          python scripts/collect_revisions.py --all --allow-partial > "$out/observations.json" 2> "$out/failures.json" || status=$?
+          python scripts/collect_revisions.py --all --reuse-reviewed evidence/revisions.json --request-budget 800 --time-budget-seconds 1200 --allow-partial --report "$out/report.json" > "$out/observations.json" 2> "$out/failures.json" || status=$?
+          if [ ! -s "$out/report.json" ] || [ ! -s "$out/observations.json" ]; then
+            echo "Collection stopped without a valid candidate; inspect diagnostics."
+            exit 1
+          fi
           python scripts/merge_revisions.py --incoming "$out/observations.json" > "$out/candidate.json"
           python scripts/validate_evidence.py --revisions "$out/candidate.json" --evaluations evidence/evaluations.json
-          python -c 'import json,sys; print("Collected observations:",len(json.load(open(sys.argv[1]))["records"]))' "$out/observations.json"
+          python -c 'import json,sys; r=json.load(open(sys.argv[1])); print({k:r[k] for k in ("selected","reused","collected","failed","deferred","requests","pause_reason","complete")})' "$out/report.json"
           if [ ! -s "$out/failures.json" ]; then printf '[]\n' > "$out/failures.json"; fi
           echo "Collection exit status: $status"
           exit "$status"

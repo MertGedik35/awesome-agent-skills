@@ -91,3 +91,18 @@ class EvidenceSchemaTests(unittest.TestCase):
         self.evaluation["environment"]["architecture"] = 64
         with self.assertRaises(ValidationError):
             self.validate()
+
+
+    def test_path_bound_revision_is_optional_and_valid(self):
+        self.revision["source"] = {"repository": "Owner/Repo", "skill_path": "nested/skill"}
+        self.validate()
+
+    def test_path_bound_revision_rejects_wrong_repository(self):
+        self.revision["source"] = {"repository": "other/repo", "skill_path": "skill"}
+        with self.assertRaisesRegex(ValueError, "repository"):
+            self.validate()
+
+    def test_path_bound_revision_rejects_traversal(self):
+        self.revision["source"] = {"repository": "owner/repo", "skill_path": "../skill"}
+        with self.assertRaises(ValueError):
+            self.validate()

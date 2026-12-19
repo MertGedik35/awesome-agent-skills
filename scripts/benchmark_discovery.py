@@ -103,7 +103,7 @@ def routed_lookup(ids, files):
     return {sid: decoded[routes[sid]][sid] for sid in ids}
 
 
-def collector_counts(catalog, responses, use_cache):
+def collector_counts(catalog, responses, use_cache, reviewed_records=()):
     calls = total_bytes = 0
 
     def request(path):
@@ -113,17 +113,27 @@ def collector_counts(catalog, responses, use_cache):
         return responses[path]
 
     if use_cache:
-        records, failures = collect(catalog["skills"], request, "2026-01-01")
-        if failures or len(records["records"]) != len(catalog["skills"]):
+        report = {}
+        records, failures = collect(catalog["skills"], request, "2026-01-01",
+                                    reviewed_records=reviewed_records, report=report)
+        if failures or not report["complete"] or len(records["records"]) + report["reused"] != len(catalog["skills"]):
             raise RuntimeError("Synthetic collection incomplete")
     else:
         for skill in catalog["skills"]:
             resolve_revision(skill["source"], request)
-    return {"mock_requests": calls, "mock_response_bytes": total_bytes}
+    result = {"mock_requests": calls, "mock_response_bytes": total_bytes}
+    if use_cache:
+        result.update(reused=report["reused"], collected=report["collected"])
+    return result
 
 
 def benchmark(size, shortlist, repeats):
     catalog, revisions, evaluations, responses = fixture(size)
+    # Synthetic trusted bindings only; deliberately never import them into real registries.
+    reviewed = [{**record, "source": {"repository": skill["source"]["repository"],
+                                     "skill_path": skill["source"]["skill_path"]}}
+                for skill, record in zip(catalog["skills"], revisions["records"])]
+    ninety = reviewed[:size * 9 // 10]
     ids = [catalog["skills"][i * size // shortlist]["id"] for i in range(shortlist)]
     revision_wire, evaluation_wire = wire(revisions), wire(evaluations)
     index = build(catalog, revisions, evaluations)
@@ -158,6 +168,8 @@ def benchmark(size, shortlist, repeats):
         "revision_collection": {
             "uncached": collector_counts(catalog, responses, False),
             "cached": collector_counts(catalog, responses, True),
+            "90_percent_reused": collector_counts(catalog, responses, True, ninety),
+            "all_reused": collector_counts(catalog, responses, True, reviewed),
             **measure(lambda: collector_counts(catalog, responses, True), repeats)},
     }
 

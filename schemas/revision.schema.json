@@ -35,6 +35,25 @@
           "observed_on": {
             "type": "string",
             "format": "date"
+          },
+          "source": {
+            "type": "object",
+            "description": "Observed repository and case-sensitive directory path. Optional for historical records; required for reuse as a pinned collection checkpoint.",
+            "properties": {
+              "repository": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"
+              },
+              "skill_path": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "repository",
+              "skill_path"
+            ],
+            "additionalProperties": false
           }
         },
         "required": [

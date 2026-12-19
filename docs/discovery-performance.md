@@ -40,7 +40,7 @@ For this workload, selective retrieval reduced evidence payload by 97.9% and 97.
 | Cached local collection and mock serialization | 9.703 ms | 121.664 ms |
 | Cached collection peak Python allocations | 439,433 B | 4,322,177 B |
 
-Git object caching avoids repeated requests for shared commits and root trees within a run. The remaining per-directory requests are significant; these results do not establish that a live 10,000-entry collection fits API quotas. Incremental across-run reuse, rate-limit-aware batching and resumable collection remain release work. Any reuse must bind the exact repository, commit, path and manifest, preserve the original observation date, and never skip current-ref drift checks.
+Git object caching avoids repeated requests for shared commits and root trees within a run. The remaining per-directory requests are significant; these results do not establish that a live 10,000-entry collection fits API quotas. The subsequent [incremental collector](revision-collection.md) adds exact path-bound reuse, request/time budgets and reviewed resumable batches. A live 10,000-entry collection and actual API quotas remain unverified.
 
 ## No-hash routing map (follow-up measurement)
 
@@ -55,6 +55,21 @@ The published static index now includes one optional routing map for agents with
 | Peak Python allocations | 282,393 B | 2,140,941 B |
 
 At 10k skills, the no-hash path still avoids about 92.0% of full evidence payload, but the route map introduces one request and 469,803 bytes. Hash-capable hosts can skip the map. For the actual 200-entry catalog, the route map is 20,353 bytes; the complete generated index is 97,129 bytes across 134 files (133 buckets and one map).
+
+## Incremental collection (follow-up measurement)
+
+A repeated offline synthetic run used path-bound reviewed fixtures for 90% of skills (the first 90%, grouped by repository), then for all skills. These are mock request/response counts, not actual adoption or source observations.
+
+| Mock collection | 1,000 skills | 10,000 skills |
+| --- | ---: | ---: |
+| Cold cached requests | 1,040 | 10,400 |
+| 90% reused requests | 104 | 1,040 |
+| 90% reused mock response bytes | 26,538 B | 265,380 B |
+| All exact bindings reused requests | 0 | 0 |
+| Cold cached local collection median | 12.223 ms | 143.448 ms |
+| Cold cached collection peak Python allocations | 609,561 B | 6,148,305 B |
+
+Only new records are emitted, with the original observation dates preserved. This benchmark does not time schema validation, actual network transfer, scheduled workflow execution, or current-ref drift checks. Results vary with the distribution of pending skills across repositories and subtrees. The [retrieved-object pilot](revision-collection.md#observed-verification-pilot-2026-12-19) separately verifies three real pinned entries.
 
 ## Limits and next steps
 

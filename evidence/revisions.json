@@ -1159,6 +1159,18 @@
       "manifest_blob": "46838cc9e893c06259e3bdad0fc2425b36242f15",
       "directory_tree": "847144cf0824095922c0d4875648b9fa74877e1a",
       "declared_version": null,
+      "observed_on": "2026-12-19",
+      "source": {
+        "repository": "obra/superpowers",
+        "skill_path": "skills/test-driven-development"
+      }
+    },
+    {
+      "skill_id": "obra/superpowers@test-driven-development",
+      "commit": "522986dabe61efd8bee711a6ffe30df679cf6195",
+      "manifest_blob": "46838cc9e893c06259e3bdad0fc2425b36242f15",
+      "directory_tree": "847144cf0824095922c0d4875648b9fa74877e1a",
+      "declared_version": null,
       "observed_on": "2026-12-19"
     },
     {
@@ -1232,6 +1244,18 @@
       "directory_tree": "977c395bb7f3e8362e608a3977edaff2247eddac",
       "declared_version": null,
       "observed_on": "2026-12-19"
+    },
+    {
+      "skill_id": "orkas-ai/orkas-videostudio@video-studio",
+      "commit": "3bedf938fa23e3cbaa62791accc55853d61dbf7e",
+      "manifest_blob": "535568dd1a1d1a39ba8ce4479aa4dd8de27e37c9",
+      "directory_tree": "445fbf0ab74fc0924c8a6caa6d26fc029bd60664",
+      "declared_version": null,
+      "observed_on": "2026-12-19",
+      "source": {
+        "repository": "Orkas-AI/Orkas-VideoStudio",
+        "skill_path": "packages/skills/video-studio"
+      }
     },
     {
       "skill_id": "orkas-ai/orkas-videostudio@video-studio",
@@ -1432,6 +1456,18 @@
       "directory_tree": "4017bb342c1594c6c498b9861eac615fafd1c21f",
       "declared_version": null,
       "observed_on": "2026-12-19"
+    },
+    {
+      "skill_id": "wshobson/agents@architecture-decision-records",
+      "commit": "ec7a90c03fcb6a453bf79e14de611b23d04c1c53",
+      "manifest_blob": "c3170c4044880480f2c4c0ee8f2b3b3df1006f31",
+      "directory_tree": "619375ea076c7770f3675cc5db25cf6a8d7a04f8",
+      "declared_version": null,
+      "observed_on": "2026-12-19",
+      "source": {
+        "repository": "wshobson/agents",
+        "skill_path": "plugins/documentation-generation/skills/architecture-decision-records"
+      }
     },
     {
       "skill_id": "wshobson/agents@architecture-decision-records",

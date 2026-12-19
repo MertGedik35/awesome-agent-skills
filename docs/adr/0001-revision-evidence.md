@@ -11,7 +11,7 @@ Issues #10–#15 address community feedback about compatibility after upstream, 
 - Hosted database/service: flexible querying but introduces operational costs and dependencies.
 
 ## Decision
-Use separate versioned JSON records, joined by canonical skill ID and immutable revision. Preserve skills.json and metrics.json v1. Track Git commit, manifest blob and skill directory tree; optional publisher version is a string or null. A commit change alone is not a skill content change. Never silently advance a reviewed revision. Historical observations are append-only; corrections supersede rather than erase.
+Use separate versioned JSON records, joined by canonical skill ID and immutable revision. Preserve skills.json and metrics.json v1. Track Git commit, manifest blob and skill directory tree; optional publisher version is a string or null. New observations optionally record the exact repository and case-sensitive source directory path. Only explicitly reviewed, path-bound observations matching skill ID, repository, path, commit and manifest may be reused for pinned collection across runs. Unbound historical records remain valid but require actual re-collection before reuse. A commit change alone is not a skill content change. Never silently advance a reviewed revision. Historical observations are append-only; corrections supersede rather than erase.
 
 Evaluation records bind exact revision, test method, environment (host/model versions, OS, tools), date, outcome and evidence provenance. Publisher declarations, static checks, installation, activation and functional tests remain distinct. Unknown is not failure. Historical evidence does not imply compatibility with a changed environment. Conflicting reports remain visible. No universal quality score.
 

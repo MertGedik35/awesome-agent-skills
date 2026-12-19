@@ -29,6 +29,11 @@ class BenchmarkTests(unittest.TestCase):
         self.assertLess(result["selective_evidence_lookup"]["uncompressed_json_bytes"],
                         result["full_evidence_lookup"]["uncompressed_json_bytes"])
         self.assertGreater(result["index_build"]["peak_python_bytes"], 0)
+        self.assertEqual(result["revision_collection"]["all_reused"]["mock_requests"], 0)
+        self.assertEqual(result["revision_collection"]["90_percent_reused"]["reused"], 90)
+        self.assertEqual(result["revision_collection"]["90_percent_reused"]["collected"], 10)
+        self.assertLess(result["revision_collection"]["90_percent_reused"]["mock_requests"],
+                        result["revision_collection"]["cached"]["mock_requests"])
         self.assertEqual(result["route_map_evidence_lookup"]["file_requests"],
                          1 + result["selective_evidence_lookup"]["file_requests"])
         self.assertEqual(result["route_map_evidence_lookup"]["uncompressed_json_bytes"],

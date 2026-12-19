@@ -1,12 +1,23 @@
 """Cross-record validation for structurally validated evidence records."""
 
 
+if __package__:
+    from .revision_source import source_location
+else:
+    from revision_source import source_location
+
+
 def validate_links(skill_ids, revisions, evaluations):
     known = {}
     for record in revisions:
         skill = record['skill_id']
         if skill not in skill_ids:
             raise ValueError(f'Unknown skill: {skill}')
+        if "source" in record:
+            location = record["source"]
+            repository, _ = source_location(location["repository"], location["skill_path"])
+            if repository != skill.split("@", 1)[0]:
+                raise ValueError(f"Revision source repository does not match skill ID: {skill}")
         key = (skill, record['commit'])
         identity = (record['directory_tree'], record['manifest_blob'])
         if key in known and known[key] != identity:
