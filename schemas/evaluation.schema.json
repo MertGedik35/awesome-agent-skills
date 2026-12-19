@@ -69,6 +69,41 @@
                   "type": "string",
                   "minLength": 1
                 }
+              },
+              "os_version": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1
+              },
+              "architecture": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1
+              },
+              "runtime": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1
+              },
+              "runtime_version": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1
+              },
+              "permission_profile": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1
               }
             },
             "required": [
