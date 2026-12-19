@@ -19,6 +19,8 @@ For optional evidence comparison after shortlisting, resolve the catalog to one 
 
 Keep publisher-declared compatibility, observed source requirements and host-specific evaluation outcomes separate. Missing compatibility data means unknown. Inspect the pinned manifest and relevant supporting files for tools, subagents, other skills, invocation restrictions, runtime and permissions. Distinguish conditional requirements from unconditional ones, and compare them with the actual host capabilities rather than assuming support from the host name.
 
+When a selected evidence bucket contains `requirements`, use those observations as a preflight aid only after matching the selected commit and directory tree. Missing records mean unknown, and recorded observations may be incomplete. Verify the original source before installation; a satisfied preflight is not a functional evaluation. Read `evidence/requirements.json` at the same catalog commit only if selective lookup is unavailable.
+
 If a required capability is unavailable, explain the blocked step and offer an alternative candidate or limited manual consultation. Manual consultation is not native activation or functional verification. Do not install additional dependencies or execute upstream scripts automatically. These checks work with ordinary URL-based discovery and introduce no required installer or client.
 
 ## Install only after selection
