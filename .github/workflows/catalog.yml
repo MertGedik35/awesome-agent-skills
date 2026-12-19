@@ -36,6 +36,9 @@ jobs:
         run: |
           python scripts/evidence_index.py --output "$RUNNER_TEMP/index"
           diff -r evidence/index "$RUNNER_TEMP/index"
+      - name: Offline requirements scale benchmark
+        if: matrix.python == '3.12'
+        run: python scripts/benchmark_requirements_index.py
       - name: Preserve evidence history against PR base
         if: github.event_name == 'pull_request' && matrix.python == '3.12'
         env:
