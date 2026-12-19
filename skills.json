@@ -3068,7 +3068,8 @@
       },
       "publisher_type": "first-party",
       "license": "MIT",
-      "compatibility": "Install the OrkasVideoStudio CLI first. The upstream provides skill installation for Claude Code and Codex. Local editing needs Node.js 22+ and FFmpeg; optional generated media uses separately configured providers."
+      "compatibility": "Requires the OrkasVideoStudio CLI (Node.js 22+, FFmpeg and ffprobe) and sibling skills from the upstream skill pack; the video-studio directory alone is insufficient. Native skill installation supports Claude Code and Codex. Optional media generation requires separately configured providers and explicit spending approval.",
+      "notes": "Review the required sibling skills before installation. The upstream installer copies the entire pack, defaults to user scope and may overwrite existing skills. Prefer an explicitly approved project-local install after checking for conflicts; do not run the installer automatically."
     },
     {
       "id": "remotion-dev/skills@remotion-best-practices",
