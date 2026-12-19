@@ -72,3 +72,5 @@ The warm replay rejected any attempted network call. The 400 records are histori
 See the [performance baseline](discovery-performance.md) for synthetic 1k/10k results.
 
 A separate [current-ref audit](current-ref-audit.md) observed 198 unchanged skill directories/manifests and two changed skill sources; pins were not advanced.
+
+The [bounded moving-ref monitor](revision-drift.md) shares request-budget and pause handling with the pinned collector but deliberately does not reuse moving refs across runs.

@@ -12,10 +12,12 @@ import time
 import tracemalloc
 
 if __package__:
+    from .check_revision_drift import audit
     from .collect_revisions import collect
     from .evidence_index import build, render_files
     from .revision_source import resolve_revision
 else:
+    from check_revision_drift import audit
     from collect_revisions import collect
     from evidence_index import build, render_files
     from revision_source import resolve_revision
@@ -46,7 +48,7 @@ def fixture(size, per_repo=50):
         responses[base + "trees/" + directory] = {"sha": directory, "tree": [
             {"path": "SKILL.md", "type": "blob", "mode": "100644", "sha": blob}]}
         skills.append({"id": sid, "name": name, "description": "Synthetic benchmark skill",
-                       "category": "benchmark", "source": {"repository": repo, "skill_path": name,
+                       "category": "benchmark", "source": {"repository": repo, "skill_path": name, "ref": "main",
                        "verified_commit_sha": commit, "verified_blob_sha": blob}})
         revisions.append({"skill_id": sid, "commit": commit, "directory_tree": directory,
                           "manifest_blob": blob, "declared_version": None, "observed_on": "2026-01-01"})
@@ -127,6 +129,33 @@ def collector_counts(catalog, responses, use_cache, reviewed_records=()):
     return result
 
 
+def drift_counts(catalog, responses, reviewed_records, changed_repos):
+    """Mock ref changes are commit-only; unchanged refs reuse exact old subtree identity."""
+    objects = dict(responses)
+    repos = {}
+    for skill in catalog["skills"]:
+        source = skill["source"]
+        repos[source["repository"]] = source["verified_commit_sha"]
+    for i, (repo, old) in enumerate(sorted(repos.items())):
+        base = "/repos/" + repo
+        commit = digest(repo + ":moving") if i < changed_repos else old
+        objects[base + "/commits/main"] = {"sha": commit}
+        if commit != old:
+            objects[base + "/git/commits/" + commit] = {
+                "sha": commit, "tree": responses[base + "/git/commits/" + old]["tree"]}
+    calls, total_bytes = 0, 0
+    def request(path):
+        nonlocal calls, total_bytes
+        calls += 1
+        total_bytes += len(wire(objects[path]))
+        return objects[path]
+    _, report = audit(catalog["skills"], reviewed_records, request)
+    if not report["complete"] or report["requests"] != calls:
+        raise RuntimeError("Synthetic moving-ref audit incomplete")
+    return {"mock_requests": calls, "mock_response_bytes": total_bytes,
+            "counts": report["counts"], "cache_hits": report["cache_hits"]}
+
+
 def benchmark(size, shortlist, repeats):
     catalog, revisions, evaluations, responses = fixture(size)
     # Synthetic trusted bindings only; deliberately never import them into real registries.
@@ -165,6 +194,10 @@ def benchmark(size, shortlist, repeats):
             "routing_map_bytes": len(published_files["routes.json"]),
             "uncompressed_json_bytes": len(published_files["routes.json"]) +
                                        sum(len(published_files[name]) for name in filenames)},
+        "moving_ref_audit": {
+            "all_refs_unchanged": drift_counts(catalog, responses, reviewed, 0),
+            "10_percent_repos_changed": drift_counts(catalog, responses, reviewed, ((size + 49) // 50) // 10),
+            **measure(lambda: drift_counts(catalog, responses, reviewed, ((size + 49) // 50) // 10), repeats)},
         "revision_collection": {
             "uncached": collector_counts(catalog, responses, False),
             "cached": collector_counts(catalog, responses, True),

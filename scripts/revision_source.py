@@ -26,20 +26,26 @@ def resolve_revision(source, github_json):
     return _resolve(source, github_json, source['verified_commit_sha'], source['verified_blob_sha'])
 
 
+def resolve_ref(source, github_json):
+    repo, _ = source_location(source["repository"], source["skill_path"])
+    ref = source["ref"]
+    if (not isinstance(ref, str) or not ref or any(c in ref for c in "\r\n\x00\\")
+            or any(p in ("", ".", "..") for p in ref.split("/"))):
+        raise ValueError("Invalid ref")
+    obj = github_json("/repos/" + repo + "/commits/" + quote(ref, safe=""))
+    return checked_sha(obj["sha"])
+
+
+def resolve_at_commit(source, github_json, commit):
+    return _resolve(source, github_json, commit, None)
+
+
 def resolve_current(source, github_json):
-    repo = source['repository']
-    if not REPO.fullmatch(repo) or any(p in ('.', '..') for p in repo.split('/')):
-        raise ValueError('Invalid repository')
-    ref = source['ref']
-    if not isinstance(ref, str) or not ref or any(p in ('', '.', '..') for p in ref.split('/')):
-        raise ValueError('Invalid ref')
-    obj = github_json('/repos/' + repo + '/commits/' + quote(ref, safe=''))
-    return _resolve(source, github_json, checked_sha(obj['sha']), None)
+    return resolve_at_commit(source, github_json, resolve_ref(source, github_json))
 
 
 def _resolve(source, github_json, commit, expected_blob):
-    repo = source["repository"]
-    _, skill_path = source_location(repo, source["skill_path"])
+    repo, skill_path = source_location(source["repository"], source["skill_path"])
     path = skill_path.split("/")
     commit = checked_sha(commit)
     base = "/repos/" + repo

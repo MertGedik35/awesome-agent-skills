@@ -2,12 +2,12 @@
 
 Review date: 2026-12-19. This is a maintainer-side assessment, not independent approval.
 
-Verified prior CI baseline: commit c957082a2d5ef6beb64d2c7b02d309e7e280626a, run 50512565213: 118 tests passed on both Python 3.10 and 3.12; committed routing map and bucket consistency verified. Subsequent commits require fresh verification.
+Verified prior CI baseline: commit 56b8fa735b71109afe50ffb29fc013b4dce036c7, run 50515543818: 119 tests passed on both Python 3.10 and 3.12; committed routing map and bucket consistency verified. Subsequent commits require fresh verification.
 
 | Issue | Implemented | Remaining acceptance gaps |
 | --- | --- | --- |
 | #10 | ADR, separate revision/evaluation schemas | Independent review, complete threat model and external format comparison |
-| #11 | Pinned subtree resolution, drift classification, 400 observations covering 200 skills, all exact path-bound, append-only history checks, [path-bound incremental collection](revision-collection.md), request/time budgets, paused-batch reporting and reviewed resume | Full backfill completed; live scheduled integration, actual rate limits, and [full moving-ref audit](current-ref-audit.md) found two changes requiring review; automated drift monitoring remains |
+| #11 | Pinned subtree resolution, drift classification, 400 observations covering 200 skills, all exact path-bound, append-only history checks, [path-bound incremental collection](revision-collection.md), request/time budgets, paused-batch reporting and reviewed resume, [bounded full-catalog drift monitor](revision-drift.md) and actual-object replay | Live scheduled integration, actual rate limits and automatic cross-run continuation; [two source changes](current-ref-audit.md) need broader review |
 | #12 | Strict revision-bound observations and portable environment metadata | Structured publisher declarations and explicit stale semantics |
 | #13 | Validator, contribution guide, issue template | Reviewed real submission, source authenticity and reviewer workflow |
 | #14 | Fixture protocol, regression comparator and synthetic tests | Controlled native host trials or documented blocker; no functional pass claimed |

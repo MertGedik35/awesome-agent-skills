@@ -78,3 +78,18 @@ Only new records are emitted, with the original observation dates preserved. Thi
 - The current 256 buckets are a partitioning choice, not a cap on skills, categories or sources. Bucket size can grow; change the partition scheme only after measuring distribution and preserving a versioned lookup contract.
 - Keep the original single URL/prompt workflow and v1 catalog compatible. Python remains an optional maintenance and reproduction tool, not a consumer requirement.
 - Measure actual host retrieval, requests, elapsed time and token usage where exposed, and run a supported agent host end-to-end before release. Results vary with repository structure, history depth, shortlist size, network and host.
+
+## Moving-ref drift monitor (follow-up measurement)
+
+The same 50-skills-per-repository synthetic fixture was used on Linux x86_64, Python 3.12.16, three repeats. In the changed-ref case, 10% of repository refs moved to new commits with identical skill trees (no actual source observations or HTTP calls). Local time includes constructing the mock response map, auditing, and serializing mock request responses for counting.
+
+| Mock drift audit | 1,000 skills | 10,000 skills |
+| --- | ---: | ---: |
+| All refs unchanged: requests | 20 | 200 |
+| All refs unchanged: response bytes | 1,020 | 10,200 |
+| 10% repository refs changed: requests | 124 | 1,240 |
+| 10% repository refs changed: response bytes | 27,558 | 275,580 |
+| 10% repository refs changed: local median | 13.051 ms | 151.211 ms |
+| 10% repository refs changed: peak Python allocations | 1,034,775 B | 10,978,349 B |
+
+At 10k, 1,240 mock reads exceed the scheduled 800-request budget; the operator can resume the deferred IDs, while automatic cross-run continuation remains pending. This is not a measure of live latency, API quotas, or model token costs. The [actual-object replay](current-ref-audit.md#full-catalog-monitoring-implementation-and-retrieved-object-replay) audited all 200 current catalog entries with 92 connector reads and 298 in-run cache hits.

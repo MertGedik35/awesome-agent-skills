@@ -5,30 +5,20 @@ import json
 import sys
 import time
 from pathlib import Path
-from urllib.error import HTTPError, URLError
+from urllib.error import URLError
 
 if __package__:
+    from .bounded_requests import BoundedRequests, CollectionPaused, CachedRequestError
     from .catalog import github_json
     from .evidence import validate_links
     from .revision_source import checked_sha, resolve_revision, source_location
     from .validate_evidence import read_json, validate_documents
 else:
+    from bounded_requests import BoundedRequests, CollectionPaused, CachedRequestError
     from catalog import github_json
     from evidence import validate_links
     from revision_source import checked_sha, resolve_revision, source_location
     from validate_evidence import read_json, validate_documents
-
-
-class CollectionPaused(Exception):
-    def __init__(self, reason, **details):
-        super().__init__(reason)
-        self.reason = reason
-        self.details = details
-
-
-class CachedRequestError(Exception):
-    def __init__(self, error_type):
-        self.error_type = error_type
 
 
 def binding(skill_id, repository, skill_path, commit, manifest_blob):
@@ -38,7 +28,7 @@ def binding(skill_id, repository, skill_path, commit, manifest_blob):
     return skill_id, repo, path, checked_sha(commit), checked_sha(manifest_blob)
 
 
-def reusable_bindings(records):
+def reviewed_binding_trees(records):
     """Only exact observed path bindings may be reused; legacy records are not upgraded."""
     known = {}
     for record in records:
@@ -51,72 +41,22 @@ def reusable_bindings(records):
         if key in known and known[key] != tree:
             raise ValueError("Conflicting reusable directory tree: " + record["skill_id"])
         known[key] = tree
-    return set(known)
+    return known
 
 
-def numeric_header(headers, name):
-    value = headers.get(name) if headers is not None else None
-    # Never include arbitrary error payloads or header strings in reports.
-    return int(value) if isinstance(value, str) and value.isascii() and value.isdigit() and len(value) <= 12 else None
-
-
-def pause_from_http(exc):
-    headers = exc.headers
-    retry_after = numeric_header(headers, "Retry-After")
-    reset = numeric_header(headers, "X-RateLimit-Reset")
-    remaining = numeric_header(headers, "X-RateLimit-Remaining")
-    if exc.code == 429 or (exc.code == 403 and (remaining == 0 or headers and headers.get("Retry-After") is not None)):
-        reason = "rate_limited"
-    elif exc.code in (401, 403):
-        reason = "access_or_rate_limit"
-    elif exc.code == 503 and headers and headers.get("Retry-After") is not None:
-        reason = "server_retry_after"
-    else:
-        return None
-    return CollectionPaused(reason, http_status=exc.code, retry_after_seconds=retry_after,
-                            rate_limit_reset_epoch=reset)
+def reusable_bindings(records):
+    return set(reviewed_binding_trees(records))
 
 
 def collect(skills, request, observed_on, *, reviewed_records=(), request_budget=None,
             time_budget_seconds=None, report=None, clock=time.monotonic):
     """Return newly observed records only; defer work safely when requests are exhausted."""
     records, failures, deferred = [], [], []
-    cache, errors = {}, {}
     known = reusable_bindings(reviewed_records)
-    if request_budget is not None and request_budget < 1:
-        raise ValueError("Request budget must be positive")
-    if time_budget_seconds is not None and time_budget_seconds < 1:
-        raise ValueError("Time budget must be positive")
-    deadline = clock() + time_budget_seconds if time_budget_seconds is not None else None
-    requests = cache_hits = reused = attempted = 0
+    cached = BoundedRequests(request, request_budget=request_budget,
+                             time_budget_seconds=time_budget_seconds, clock=clock)
+    reused = attempted = 0
     pause = None
-
-    def cached(path):
-        nonlocal requests, cache_hits
-        if path in cache:
-            cache_hits += 1
-            return cache[path]
-        if path in errors:
-            cache_hits += 1
-            raise CachedRequestError(errors[path])
-        if request_budget is not None and requests >= request_budget:
-            raise CollectionPaused("request_budget")
-        if deadline is not None and clock() >= deadline:
-            raise CollectionPaused("time_budget")
-        requests += 1
-        try:
-            cache[path] = request(path)
-        except HTTPError as exc:
-            stop = pause_from_http(exc)
-            exc.close()
-            if stop is not None:
-                raise stop from None
-            errors[path] = type(exc).__name__
-            raise CachedRequestError(errors[path]) from None
-        except (OSError, ValueError, KeyError, TypeError) as exc:
-            errors[path] = type(exc).__name__
-            raise CachedRequestError(errors[path]) from None
-        return cache[path]
 
     for skill in sorted(skills, key=lambda s: s["id"]):
         sid = skill["id"]
@@ -152,7 +92,7 @@ def collect(skills, request, observed_on, *, reviewed_records=(), request_budget
 
     if report is not None:
         report.update(selected=len(skills), reused=reused, attempted=attempted, collected=len(records),
-                      failed=len(failures), deferred=len(deferred), requests=requests, cache_hits=cache_hits,
+                      failed=len(failures), deferred=len(deferred), requests=cached.requests, cache_hits=cached.cache_hits,
                       request_budget=request_budget, time_budget_seconds=time_budget_seconds,
                       pause_reason=pause.reason if pause else None,
                       pause_details=pause.details if pause else {}, failures=failures,

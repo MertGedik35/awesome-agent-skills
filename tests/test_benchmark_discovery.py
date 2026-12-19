@@ -29,6 +29,8 @@ class BenchmarkTests(unittest.TestCase):
         self.assertLess(result["selective_evidence_lookup"]["uncompressed_json_bytes"],
                         result["full_evidence_lookup"]["uncompressed_json_bytes"])
         self.assertGreater(result["index_build"]["peak_python_bytes"], 0)
+        self.assertEqual(result["moving_ref_audit"]["all_refs_unchanged"]["mock_requests"], 2)
+        self.assertEqual(result["moving_ref_audit"]["all_refs_unchanged"]["counts"]["unchanged"], 100)
         self.assertEqual(result["revision_collection"]["all_reused"]["mock_requests"], 0)
         self.assertEqual(result["revision_collection"]["90_percent_reused"]["reused"], 90)
         self.assertEqual(result["revision_collection"]["90_percent_reused"]["collected"], 10)

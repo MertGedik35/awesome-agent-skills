@@ -29,3 +29,18 @@ This dated maintainer-side GitHub connector observation compares the catalog's i
 | `heygen-com/hyperframes@hyperframes-cli` | `c832739ad20b714e498478097851e8130ebdf897` | `99caaf2e5515a5cb943f76158ca9e39cdcf5075a` | directory changed |
 
 Catalog pins and previous observations were deliberately left unchanged. Compare the changed upstream content, dependencies, permissions and licensing before accepting either candidate revision; even unchanged Git objects do not prove safe or functional behavior. The current-ref results are a separate dated observation, not appended to the pinned revision registry. Automated full-catalog drift monitoring and native host activation remain release gates.
+
+## Follow-up source delta review
+
+The two Hyperframes directory trees were retrieved recursively at both exact revisions. All eight old/new changed text blobs were retrieved, and their Git blob SHA-1 values were recomputed locally before comparing. No files were added, removed or changed to executable modes within these two skill directories.
+
+| Skill | Changed files | Review findings |
+| --- | --- | --- |
+| hyperframes | `SKILL.md`, `references/format.md`, `references/review.md` | Manifest points to retiming guidance; format adds retiming rules; review distinguishes small edits from full films and moves audio measurement after rendering. |
+| hyperframes-cli | `references/preview-render.md` | Updates the description of access to files outside a project for CLI and Studio rendering; the authority to include external files remains explicitly consent-bound in the document. The described behavior of the actual application has not been tested. |
+
+Root LICENSE and bun.lock object identities were unchanged; root package.json changed in the script test list. The upstream compare endpoint reported 66 intervening commits and returned its 300-file limit; that response is not a complete repository-wide review. The changed skill files were compared independently of the truncated repository-wide file list. Dependencies, the application's actual filesystem access enforcement, all external references and licensing of bundled assets are not fully reviewed. Keep both catalog pins unchanged pending that broader review; the text-delta inspection is not certification.
+
+## Full-catalog monitoring implementation and retrieved-object replay
+
+A fresh read of 30 moving refs and 62 Git objects (92 actual GitHub connector requests) was projected and replayed through the new bounded batch CLI. The report returned 160 unchanged, 38 commit-only, one manifest change and one directory change; zero unavailable, missing baseline or deferred entries. It accounted for 298 in-run cache hits. Its exit status was 1 with `--fail-on-change`: all observations completed, but the two changes require review. Neither catalog pins nor the evidence registry were modified. This is a maintainer-side actual-object replay, not a live scheduled GitHub Actions run.
