@@ -113,6 +113,19 @@ python scripts/catalog.py search --sort trending --limit 15
 python scripts/catalog.py search --query rust --json
 ```
 
+## Revision and evaluation evidence (experimental)
+
+Explore [recorded revisions](evidence/revisions.json) and [evaluation observations](evidence/evaluations.json). Evidence is tied to exact skill revisions and environments; missing evidence is unknown, not a negative rating. No universal quality score or independent certification is implied.
+
+Optional local evidence tools (install `requirements-dev.txt` first):
+
+```bash
+python scripts/query_evidence.py --skill obra/superpowers@test-driven-development
+python scripts/check_revision_drift.py --skill obra/superpowers@test-driven-development
+```
+
+See the [evidence contribution guide](docs/evidence-contributions.md) and [regression comparison contract](docs/regression-evidence.md).
+
 ## Standards and resources
 
 - [Agent Skills specification](https://agentskills.io/specification) — open skill format.
