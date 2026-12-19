@@ -23,3 +23,10 @@ class QueryEvidenceTests(unittest.TestCase):
         result = lookup(self.catalog,self.revisions,self.evaluations,self.skill,"c"*40)
         self.assertEqual(result["revision_status"],"unavailable")
         self.assertEqual(result["evaluation_status"],"unavailable")
+
+    def test_superseded_observation_is_historical(self):
+        original = dict(skill_id=self.skill,commit="a"*40,run_id="old",outcome="fail")
+        correction = dict(original,run_id="new",supersedes="old",outcome="unknown")
+        result = lookup(self.catalog,self.revisions,{"records":[original,correction]},self.skill)
+        self.assertEqual(result["evaluations"],[correction])
+        self.assertEqual(result["superseded_evaluations"],[original])
