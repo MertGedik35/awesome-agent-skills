@@ -10,16 +10,12 @@ Reuse emits **no new observation** and does not advance `observed_on`. It means 
 
 ## Reviewed bounded batches
 
-With optional maintainer dependencies installed, collect into a new scratch directory. These examples use Bash (including Git Bash on Windows). Windows PowerShell 5.1 uses different paths and continuation syntax and writes UTF-16 with `>`; do not use that redirection for JSON artifacts.
+With optional maintainer dependencies installed, collect into a new scratch directory. Use the same commands in PowerShell, Bash or other supported shells.
 
 ```bash
 python -m pip install -r requirements-dev.txt
-mkdir -p /tmp/skill-revision-batch
-python scripts/collect_revisions.py --all \
-  --reuse-reviewed evidence/revisions.json \
-  --request-budget 800 --time-budget-seconds 1200 --allow-partial \
-  --report /tmp/skill-revision-batch/report.json \
-  > /tmp/skill-revision-batch/observations.json
+python -c "from pathlib import Path; Path('skill-revision-batch').mkdir()"
+python scripts/collect_revisions.py --all --reuse-reviewed evidence/revisions.json --request-budget 800 --time-budget-seconds 1200 --allow-partial --report skill-revision-batch/report.json --output skill-revision-batch/observations.json
 ```
 
 Inspect the exit status and report before proceeding. Status 0 means all selected skills were either reused or newly collected. Status 1 means incomplete collection or input/output failure; with `--allow-partial`, a paused run can still output valid successful observations. If the command failed before creating valid JSON, do not merge it. The report contains counts for selected, reused, attempted, collected, failed, deferred, actual requests and cache hits, failure IDs, deferred IDs, pause reason and available numeric retry/reset headers. Reports must use new filenames to avoid overwriting inputs.
@@ -29,13 +25,11 @@ Within a run, repeated immutable Git object requests are cached; repeated failed
 After reviewing the actual observations and origin of the artifact, merge into a candidate:
 
 ```bash
-python scripts/merge_revisions.py --incoming /tmp/skill-revision-batch/observations.json \
-  > /tmp/skill-revision-batch/candidate.json
-python scripts/validate_evidence.py --revisions /tmp/skill-revision-batch/candidate.json \
-  --evaluations evidence/evaluations.json
+python scripts/merge_revisions.py --incoming skill-revision-batch/observations.json --output skill-revision-batch/candidate.json
+python scripts/validate_evidence.py --revisions skill-revision-batch/candidate.json --evaluations evidence/evaluations.json
 ```
 
-For a subsequent batch, use that reviewed candidate as the `--reuse-reviewed` input (or repeat the flag for multiple independently validated reviewed inputs). Use a different report/output path and merge its new records with `--existing /tmp/skill-revision-batch/candidate.json`. The schema and cross-record checks reject conflicts, but do not independently authenticate a submitted checkpoint: do not reuse arbitrary PR or third-party files. A too-small budget may make no progress; increase it deliberately after reviewing rate limits. A full run may span multiple batches; there is no cap on catalog size.
+For a subsequent batch, use that reviewed candidate as the `--reuse-reviewed` input (or repeat the flag for multiple independently validated reviewed inputs). Use a different report/output path and merge its new records with `--existing skill-revision-batch/candidate.json`. The schema and cross-record checks reject conflicts, but do not independently authenticate a submitted checkpoint: do not reuse arbitrary PR or third-party files. A too-small budget may make no progress; increase it deliberately after reviewing rate limits. A full run may span multiple batches; there is no cap on catalog size.
 
 The scheduled read-only workflow uses an 800-request and 1,200-second soft time budget per run, publishes the candidate and diagnostics even on partial completion, and never pushes to main. A maintainer reviews and imports progress via PR before the next scheduled run can reuse it. It does not automatically retrieve or trust a previous workflow artifact. Explicit full verification remains possible by omitting `--reuse-reviewed`. Regenerate the public evidence index after accepting a candidate.
 
