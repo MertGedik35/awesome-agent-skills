@@ -49,3 +49,7 @@ For each discovered skill, include the qualified ID, reason it fits, upstream li
 ## Conflict and provenance checks
 
 The catalog records `source.verified_commit_sha` alongside the manifest blob SHA. Use that commit as a reproducible inspection reference; check the latest upstream separately and do not silently substitute altered content. If using the optional local query utility, `python scripts/catalog.py compare ID ID` flags possible name collisions and category overlap without installing anything. Compare the shortlist with the host's existing skills, tool permissions and instruction priorities. Treat potential conflicts as unresolved until reviewed. A listing never authorizes execution, network transfers, credential access or privileged actions.
+
+## Resource-aware execution
+
+Use the smallest meaningful checks for the task first. Before potentially expensive operations, inspect available disk space, expected runtime and relevant resource constraints. Respect user-defined budgets and seek approval before unexpectedly expensive or expanded work. Stop safely on resource exhaustion and report incomplete results without claiming success. These are execution safeguards, not limits on catalog size, categories or skill count.
