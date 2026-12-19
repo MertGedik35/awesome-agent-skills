@@ -22,3 +22,28 @@ def validate_links(skill_ids, revisions, evaluations):
         key = (record['skill_id'], record['commit'])
         if key not in known or known[key][0] != record['directory_tree']:
             raise ValueError(f'Unmatched evaluation revision: {key}')
+
+
+    runs = {r["run_id"]: r for r in evaluations if "run_id" in r}
+    replaced = set()
+    for record in evaluations:
+        if "supersedes" not in record:
+            continue
+        target = record["supersedes"]
+        previous = runs.get(target)
+        if previous is None or target == record["run_id"] or target in replaced:
+            raise ValueError("Invalid or ambiguous correction target: " + target)
+        for field in ("skill_id", "commit", "directory_tree", "kind", "environment", "method"):
+            if record[field] != previous[field]:
+                raise ValueError("Correction changes observation identity: " + field)
+        if record["observed_on"] < previous["observed_on"]:
+            raise ValueError("Correction predates original observation")
+        replaced.add(target)
+    for start in runs:
+        seen = set()
+        current = start
+        while current in runs and "supersedes" in runs[current]:
+            if current in seen:
+                raise ValueError("Correction cycle")
+            seen.add(current)
+            current = runs[current]["supersedes"]
