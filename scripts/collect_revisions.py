@@ -38,6 +38,7 @@ def main():
     scope = parser.add_mutually_exclusive_group(required=True)
     scope.add_argument("--skill", action="append", help="Exact catalog skill ID; repeat for multiple skills")
     scope.add_argument("--all", action="store_true", help="Collect all catalog skills")
+    parser.add_argument("--allow-partial", action="store_true", help="Emit successful records even on failure; exit 1 and report failures on stderr")
     args = parser.parse_args()
     skills = json.loads(args.catalog.read_text(encoding="utf-8"))["skills"]
     selected = skills if args.all else [s for s in skills if s["id"] in args.skill]
@@ -46,9 +47,10 @@ def main():
     result, failures = collect(selected, github_json, datetime.datetime.now(datetime.timezone.utc).date().isoformat())
     if failures:
         print(json.dumps(failures), file=sys.stderr)
-        return 1
+        if not args.allow_partial:
+            return 1
     print(json.dumps(result, indent=2))
-    return 0
+    return 1 if failures else 0
 
 
 if __name__ == "__main__":
