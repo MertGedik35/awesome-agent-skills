@@ -22,3 +22,9 @@ Connector-only discovery was supplemented by two owner-reported Cursor/Windows d
 Before merge: verify exact candidate CI, review source and dependency risks, run live pinned and drift checks in an authorized context, document unresolved scope, and obtain review. Keep follow-up work open. No automatic execution of contributed skill code or evidence artifacts.
 
 Latest verified CI baseline: commit c52fdb8d26d542e06eaaf5d80fd3391cf28659ed, [run 50526786158](https://github.com/MertGedik35/awesome-agent-skills/actions/runs/50526786158), success. The four installation observations are now in the canonical evaluation registry and selective index; exact regeneration passed. Windows checkout and explicit UTF-8 documentation reads are covered, as are offline CLI output, overwrite protection and stdout compatibility tests.
+
+## Candidate release review
+
+Verified CI: [run 50542203583](https://github.com/MertGedik35/awesome-agent-skills/actions/runs/50542203583) at `0868cc6c510afce15cf8627099c92e17dbad749b`, success. An [anonymized external-project trial](external-project-dogfooding.md) supports single-prompt URL discovery and project-local installation without a mandatory installer. Native invocation and independent functional outcomes remain unverified. Resource-aware execution guidance and consistent snapshot selection are documented.
+
+Maintainer source review sampled revision path/object validation, API origin and redirect controls, bounded reads, evidence identity links and selective index integrity. This is not an independent or exhaustive security audit. No new release-blocking finding was identified in those sampled components. Live scheduled execution, upstream change review, broader host coverage and independent evaluation remain open. Keep the associated issues open; owner approval is required before merge.
