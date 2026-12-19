@@ -13,6 +13,15 @@ class JsonInputTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 read_json(path)
 
+    def test_nonstandard_json_constants_rejected(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "input.json"
+            for value in ("NaN", "Infinity", "-Infinity"):
+                with self.subTest(value=value):
+                    path.write_text('{"value": '+value+'}', encoding="utf-8")
+                    with self.assertRaises(ValueError):
+                        read_json(path)
+
 
 @unittest.skipUnless(importlib.util.find_spec("jsonschema"), "schema dependency not installed")
 class EvidenceSchemaTests(unittest.TestCase):
@@ -71,3 +80,14 @@ class EvidenceSchemaTests(unittest.TestCase):
     def test_manual_functional_observation_valid(self):
         self.evaluation.update(kind="functional", outcome="unknown", application_mode="manual")
         self.validate()
+
+    def test_extended_environment_valid(self):
+        self.evaluation["environment"].update(os_version="1", architecture="arm64",
+            runtime="python", runtime_version="3.12", permission_profile=None)
+        self.validate()
+
+    def test_extended_environment_wrong_type_rejected(self):
+        from jsonschema.exceptions import ValidationError
+        self.evaluation["environment"]["architecture"] = 64
+        with self.assertRaises(ValidationError):
+            self.validate()
