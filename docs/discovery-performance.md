@@ -1,0 +1,51 @@
+# Discovery performance baseline
+
+Measured 2026-12-19 in an isolated Linux x86_64 development container with Python 3.12.16. This is an offline synthetic benchmark of the evidence layer, not an agent/model quality evaluation, live network benchmark or scalability guarantee.
+
+## Reproduce
+
+From a checkout, optionally run the standard-library benchmark:
+
+```bash
+python scripts/benchmark_discovery.py --sizes 1000 10000 --shortlist 5 --repeats 3
+```
+
+No model, credentials, external requests, tool installation or paid service is used. No synthetic records are written to the verified registries. Each fixture skill has one distinct directory, one revision and one synthetic evaluation of unknown outcome; 50 skills share a synthetic repository and commit. Five fixed, evenly spaced IDs form the shortlist. The benchmark verifies that selective and complete lookups return exactly the same records.
+
+Wall times are medians of three local executions. Peak Python allocations are measured in a separate invocation with tracemalloc, not process RSS; fixture construction is excluded. All payload figures are compact, uncompressed UTF-8 JSON bytes, not HTTP wire bytes. The full lookup scans both registries once; selective lookup decodes each required hash bucket once.
+
+## Measured results
+
+| Evidence operation | 1,000 skills | 10,000 skills |
+| --- | ---: | ---: |
+| Full lookup payload (2 files) | 836,078 B | 8,360,078 B |
+| Selective lookup payload (5 files) | 17,347 B | 197,947 B |
+| Full local decode + lookup | 3.980 ms | 40.963 ms |
+| Selective local decode + lookup | 0.119 ms | 0.978 ms |
+| Full lookup peak Python allocations | 2,271,638 B | 22,687,958 B |
+| Selective lookup peak Python allocations | 53,258 B | 632,889 B |
+| Build and serialize all buckets | 18.211 ms | 202.578 ms |
+| Build and serialize peak Python allocations | 1,386,590 B | 13,010,956 B |
+| Total nonempty buckets | 250 | 256 |
+| Largest bucket payload | 8,165 B | 50,606 B |
+
+For this workload, selective retrieval reduced evidence payload by 97.9% and 97.6%, respectively. The five-file lookup costs three more requests than reading both full files; caching and request latency can change the preferred route. At 10,000 entries the generated buckets totaled 9,039,728 bytes, more than the two compact registries because of indexing overhead. The optimization is for selective reads, not repository storage.
+
+| Synthetic revision collection | 1,000 skills | 10,000 skills |
+| --- | ---: | ---: |
+| Uncached request count | 3,000 | 30,000 |
+| Cached request count | 1,040 | 10,400 |
+| Uncached mock response bytes | 5,478,000 B | 54,780,000 B |
+| Cached mock response bytes | 265,380 B | 2,653,800 B |
+| Cached local collection and mock serialization | 9.703 ms | 121.664 ms |
+| Cached collection peak Python allocations | 439,433 B | 4,322,177 B |
+
+Git object caching avoids repeated requests for shared commits and root trees within a run. The remaining per-directory requests are significant; these results do not establish that a live 10,000-entry collection fits API quotas. Incremental across-run reuse, rate-limit-aware batching and resumable collection remain release work. Any reuse must bind the exact repository, commit, path and manifest, preserve the original observation date, and never skip current-ref drift checks.
+
+## Limits and next steps
+
+- The baseline measures only the post-shortlist evidence reads, not initial catalog discovery, metrics lookup, upstream network latency or agent/model processing. Token footprint was **not measured**; bytes are not tokens.
+- The existing deterministic hash index is generated in CI but is not yet served as a public static index. Public, immutable-version access and an accessible lookup route for hosts without hashing tools must be implemented and validated before claiming a zero-setup selective retrieval experience.
+- The current 256 buckets are a partitioning choice, not a cap on skills, categories or sources. Bucket size can grow; change the partition scheme only after measuring distribution and preserving a versioned lookup contract.
+- Keep the original single URL/prompt workflow and v1 catalog compatible. Python remains an optional maintenance and reproduction tool, not a consumer requirement.
+- Measure actual host retrieval, requests, elapsed time and token usage where exposed, and run a supported agent host end-to-end before release. Results vary with repository structure, history depth, shortlist size, network and host.
