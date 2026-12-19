@@ -35,6 +35,10 @@ jobs:
           if [ ! -s "$out/failures.json" ]; then printf '[]\n' > "$out/failures.json"; fi
           echo "Collection exit status: $status"
           exit "$status"
+      - name: Emit public revision records for reviewed import
+        if: success() && github.event_name == 'pull_request'
+        run: |
+          python -c 'import json,sys; d=json.load(open(sys.argv[1])); [print("REVISION_RECORD " + json.dumps(r,separators=(",",":"))) for r in d["records"]]' "$RUNNER_TEMP/revision-collection/candidate.json"
       - name: Publish candidate and diagnostics
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
