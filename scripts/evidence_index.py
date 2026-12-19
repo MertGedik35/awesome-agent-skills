@@ -113,7 +113,13 @@ def main():
         ROOT / "skills.json", ROOT / "evidence/revisions.json",
         ROOT / "evidence/evaluations.json"))
     validate_documents(catalog, revisions, evaluations)
-    files = render_files(catalog, revisions, evaluations)
+    requirements = read_json(ROOT / "evidence/requirements.json")
+    if __package__:
+        from .validate_requirements import validate_requirements
+    else:
+        from validate_requirements import validate_requirements
+    validate_requirements(catalog, revisions, requirements)
+    files = render_files(catalog, revisions, evaluations, requirements)
     try:
         if args.check:
             check_files(args.output, files)
