@@ -136,7 +136,10 @@ def main():
     parser.add_argument("--report", type=Path, help="Write structured accounting and deferred IDs")
     parser.add_argument("--allow-partial", action="store_true",
                         help="Emit successful new records on failure or pause; exit 1 if incomplete")
+    parser.add_argument("--output", type=Path, help="Write JSON to a new UTF-8 file instead of stdout")
     args = parser.parse_args()
+    if args.output and (args.output.exists() or args.output.is_symlink() or not args.output.parent.is_dir() or (args.report and args.output.resolve() == args.report.resolve())):
+        parser.error("Output must be a new file distinct from the report in an existing directory")
     try:
         catalog = read_json(args.catalog)
         skills = catalog["skills"]
@@ -178,7 +181,15 @@ def main():
                           "pause_details": report["pause_details"]}), file=sys.stderr)
     if not report["complete"] and not args.allow_partial:
         return 1
-    print(json.dumps(result, indent=2))
+    if args.output:
+        try:
+            with args.output.open("x", encoding="utf-8", newline="\n") as target:
+                json.dump(result, target, indent=2)
+                target.write("\n")
+        except OSError as exc:
+            parser.exit(1, "Cannot write new output file: " + str(exc) + "\n")
+    else:
+        print(json.dumps(result, indent=2))
     return 0 if report["complete"] else 1
 
 
