@@ -33,7 +33,7 @@ class ReleaseTests(unittest.TestCase):
 
     def test_generated_pages(self):
         for path, expected in catalog.render_categories(self.data, self.metrics).items():
-            self.assertEqual(path.read_text(), expected)
+            self.assertEqual(path.read_text(encoding="utf-8"), expected)
             self.assertIn("verified revision", expected)
 
     def test_duplicate_json_keys_rejected(self):
@@ -122,7 +122,7 @@ class ReleaseTests(unittest.TestCase):
             dest = Path(tmp) / ".project-skills" / "discover-agent-skills"
             shutil.copytree(ROOT / "skills/discover-agent-skills", dest)
             self.assertEqual((dest / "SKILL.md").read_bytes(), (ROOT / "skills/discover-agent-skills/SKILL.md").read_bytes())
-            self.assertTrue((dest / "SKILL.md").read_text().startswith("---\nname: discover-agent-skills\n"))
+            self.assertTrue((dest / "SKILL.md").read_text(encoding="utf-8").startswith("---\nname: discover-agent-skills\n"))
             with self.assertRaises(FileExistsError):
                 shutil.copytree(ROOT / "skills/discover-agent-skills", dest)
 

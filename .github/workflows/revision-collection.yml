@@ -1,0 +1,48 @@
+name: Revision collection
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 4 * * 1'
+permissions:
+  contents: read
+concurrency:
+  group: revision-collection
+  cancel-in-progress: false
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements-dev.txt
+      - name: Collect and validate candidate
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/revision-collection"
+          out="$RUNNER_TEMP/revision-collection"
+          status=0
+          python scripts/collect_revisions.py --all --reuse-reviewed evidence/revisions.json --request-budget 800 --time-budget-seconds 1200 --allow-partial --report "$out/report.json" > "$out/observations.json" 2> "$out/failures.json" || status=$?
+          if [ ! -s "$out/report.json" ] || [ ! -s "$out/observations.json" ]; then
+            echo "Collection stopped without a valid candidate; inspect diagnostics."
+            exit 1
+          fi
+          python scripts/merge_revisions.py --incoming "$out/observations.json" > "$out/candidate.json"
+          python scripts/validate_evidence.py --revisions "$out/candidate.json" --evaluations evidence/evaluations.json
+          python -c 'import json,sys; r=json.load(open(sys.argv[1])); print({k:r[k] for k in ("selected","reused","collected","failed","deferred","requests","pause_reason","complete")})' "$out/report.json"
+          if [ ! -s "$out/failures.json" ]; then printf '[]\n' > "$out/failures.json"; fi
+          echo "Collection exit status: $status"
+          exit "$status"
+      - name: Publish candidate and diagnostics
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: revision-collection
+          path: ${{ runner.temp }}/revision-collection/
+          if-no-files-found: error
+          retention-days: 14

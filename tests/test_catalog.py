@@ -19,7 +19,7 @@ class CatalogTests(unittest.TestCase):
         self.assertGreater(catalog.validate(self.data, self.metrics), 0)
 
     def test_generated_readme(self):
-        self.assertEqual(catalog.render(self.data, self.metrics), catalog.README.read_text())
+        self.assertEqual(catalog.render(self.data, self.metrics), catalog.README.read_text(encoding="utf-8"))
 
     def test_unique_id(self):
         data = copy.deepcopy(self.data)
