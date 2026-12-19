@@ -10,7 +10,7 @@ Reuse emits **no new observation** and does not advance `observed_on`. It means 
 
 ## Reviewed bounded batches
 
-With optional maintainer dependencies installed, collect into a new scratch directory:
+With optional maintainer dependencies installed, collect into a new scratch directory. These examples use Bash (including Git Bash on Windows). Windows PowerShell 5.1 uses different paths and continuation syntax and writes UTF-16 with `>`; do not use that redirection for JSON artifacts.
 
 ```bash
 python -m pip install -r requirements-dev.txt
