@@ -10,7 +10,11 @@ from .intake_candidate_summary import candidate_summary
 
 
 def verify_receipt(receipt, bundle):
-    if receipt != candidate_summary(bundle):
+    expected = candidate_summary(bundle)
+    if receipt.get("schema_version") == "1.0.0":
+        from .intake_decision_report import decision_report
+        expected = decision_report("complete", {"report": bundle["report"]}, bundle)
+    if receipt != expected:
         raise ValueError("Candidate receipt mismatch; fresh review required")
     return True
 
