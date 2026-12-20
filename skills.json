@@ -3291,14 +3291,14 @@
         "skill_path": "skills/youtube-transcript",
         "skill_url": "https://github.com/tubeagentkit/youtube-transcript-skills/blob/main/skills/youtube-transcript/SKILL.md",
         "ref": "main",
-        "verified_blob_sha": "71a6a66c387ed5282b4cce582da1c90e4f40c8e5",
-        "verified_on": "2026-12-19",
-        "verified_commit_sha": "d2dd4268fa5c951d69857ad010904a88a418274e"
+        "verified_blob_sha": "cd0f8ede4b972bfd9e322c3b7a109779274ce46a",
+        "verified_on": "2026-12-20",
+        "verified_commit_sha": "daa3a8a132fcc75f8a5581d05f510c6798302ad5"
       },
       "publisher_type": "first-party",
       "license": "MIT",
-      "compatibility": "Requires curl, internet access and a getyoutubetranscript.com API key",
-      "notes": "Metered paid API; the scripts send requests only to getyoutubetranscript.com endpoints."
+      "compatibility": "Requires Bash, curl and standard shell utilities (tr, sed, grep, dirname, mkdir, chmod, cp), internet access, and a getyoutubetranscript.com account with an API key.",
+      "notes": "Metered paid API: each request uses credits from the account. First-time setup creates or signs in to an account by emailing a 6-digit code to an address the user provides, or the user pipes a dashboard key in from their own terminal. The key is saved to ~/.config/getyoutubetranscript/api_key (mode 600); a different key already there is kept as api_key.previous. Only with --profile, after the user agrees, one line that reads the key file is appended to the shell profile. Review the bundled scripts before running them."
     },
     {
       "id": "vercel-labs/agent-browser@agent-browser",
