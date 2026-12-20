@@ -64,6 +64,9 @@ Explore [source revisions](evidence/revisions.json), [requirements](evidence/req
 
 These are observations, not editorial quality scores. Install figures come from skills.sh and are not counts of unique people or all installations. Stars and forks belong to the **source repository**, not to each individual skill. Rounded display counts stay labeled as such; dates and provenance are in [metrics.json](metrics.json).
 
+<details>
+<summary>Most installed skills in this catalog (top 20)</summary>
+
 ### Most installed skills in this catalog
 
 | Skill | Source repository | Category | Reported installs | Observed |
@@ -89,6 +92,11 @@ These are observations, not editorial quality scores. Install figures come from 
 | [vercel-react-best-practices](https://github.com/vercel-labs/agent-skills/blob/main/skills/react-best-practices/SKILL.md) | [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills) | Software development | [1.0M](https://skills.sh/vercel-labs/agent-skills/vercel-react-best-practices) | 2026-12-18 |
 | [web-design-guidelines](https://github.com/vercel-labs/agent-skills/blob/main/skills/web-design-guidelines/SKILL.md) | [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills) | Design & user experience | [997.5K](https://skills.sh/vercel-labs/agent-skills) | 2026-12-18 |
 
+</details>
+
+<details>
+<summary>Most starred source repositories (top 20)</summary>
+
 ### Most starred source repositories
 
 | Repository | Stars | Forks | Listed skills | Observed |
@@ -113,6 +121,8 @@ These are observations, not editorial quality scores. Install figures come from 
 | [trailofbits/skills](https://github.com/trailofbits/skills) | [9,029](https://api.github.com/repos/trailofbits/skills) | [802](https://api.github.com/repos/trailofbits/skills) | 8 | 2026-12-18 |
 | [expo/skills](https://github.com/expo/skills) | [4,423](https://api.github.com/repos/expo/skills) | [304](https://api.github.com/repos/expo/skills) | 4 | 2026-12-18 |
 | [cloudflare/skills](https://github.com/cloudflare/skills) | [3,733](https://api.github.com/repos/cloudflare/skills) | [397](https://api.github.com/repos/cloudflare/skills) | 2 | 2026-12-18 |
+
+</details>
 
 For current ecosystem-wide discovery beyond this selected catalog, see the [skills.sh live leaderboard](https://skills.sh/), including its trending view. To compare recent repository growth in this catalog, run the optional metrics refresh twice on different dates; no historical growth is invented.
 
