@@ -6,7 +6,8 @@ import subprocess
 import os
 from pathlib import Path
 from .intake_finalize import prepare_candidate
-from .intake_github import pr_metadata, current_main
+from .intake_github import live_metadata
+from .intake_git_reconcile import reconcile_git
 from .intake_bound_approval import bound_approval
 from .contributor_intake import plan
 from .review_public_evidence import review_text
@@ -25,11 +26,9 @@ def main():
         return json.loads(path.read_text(encoding="utf-8"))
     bundle = load(args.bundle)
     report = bundle["report"]
-    metadata = pr_metadata(args.repository, args.pr)
+    metadata = live_metadata(args.repository, args.pr)
     if any(report[key] != metadata[key] for key in ("base_sha", "head_sha")):
         parser.error("Stale inspection")
-    if current_main(args.repository) != metadata["base_sha"]:
-        parser.error("Main advanced; fresh inspection required")
     root = args.base_directory.resolve()
     def git_load(sha, path):
         raw = subprocess.run(["git", "show", sha + ":" + path],
@@ -39,8 +38,10 @@ def main():
         return json.loads(raw)
     def base_load(path):
         return git_load(metadata["base_sha"], path)
-    base_catalog = base_load("skills.json")
-    submitted = git_load(metadata["head_sha"], "skills.json")
+    ancestor, base_catalog, submitted = reconcile_git(
+        root, metadata["base_sha"], metadata["head_sha"], report["observed_on"])
+    if report.get("ancestor_sha") != ancestor:
+        parser.error("Inspection common ancestor mismatch")
     delta = plan(base_catalog, submitted, base_sha=metadata["base_sha"],
                  head_sha=metadata["head_sha"], observed_on=report["observed_on"])
     if delta["skill_ids"] != report["skill_ids"]:
@@ -81,7 +82,7 @@ def main():
     # Read-only automation therefore prepares the safe maintainer fallback.
     route = "maintainer" if args.route == "auto" else args.route
     decision = bound_approval(report, files, args.repository, args.pr, metadata, route)
-    if current_main(args.repository) != metadata["base_sha"] or pr_metadata(args.repository, args.pr) != metadata:
+    if live_metadata(args.repository, args.pr) != metadata:
         parser.error("Publication context changed during preparation")
     with os.fdopen(os.open(args.output, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w", encoding="utf-8") as stream:
         json.dump({"report": report, "files": files, "approval_payload": approval,

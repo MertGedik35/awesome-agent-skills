@@ -4,14 +4,16 @@ Contributors still submit a URL or an add-only skills.json pull request. No new 
 
 ## Review boundary
 
-The read-only intake workflow runs trusted base code, reads exact PR Git objects and never checks out or executes contributed code. Submissions may change `skills.json` together with the known generated README, category pages, evidence revisions and selective evidence index paths. These generated files are **untrusted and ignored as inputs**; the candidate is regenerated from reviewed catalog data. Any other changed paths require manual review. The changed-path allowlist is checked against the PR's merge base so a contributor does not inherit unrelated changes that landed on `main` after the fork; the catalog itself is still compared against the exact recorded base SHA. A change to the PR's base/head identities requires fresh inspection.
+The read-only intake workflow runs trusted base code, reads exact PR Git objects and never checks out or executes contributed code. Submissions may change `skills.json` together with the known generated README, category pages, evidence revisions and selective evidence index paths. These generated files are **untrusted and ignored as inputs**; the candidate is regenerated from reviewed catalog data. Any other changed paths require manual review. The changed-path allowlist and original additive delta are checked against the unique Git common ancestor of the current main commit and exact submitted head. The candidate preserves current main records and adds only the reviewed new records; conflicting skill identities or changed referenced source metadata require manual review. The PR-reported base may be stale and is not a publication authority. Current main and submitted head are rechecked before completion and publication. A change requires fresh inspection.
 
-For a PR that predates this workflow, run **Contributor intake boundary** manually from the **main** branch in GitHub Actions and supply the open PR number. The guarded dispatch reads exact PR base/head identities with a read-only token, executes current trusted main code, and outputs only an aggregate Actions summary. It creates ephemeral restricted bundles on the runner but does not publish a candidate or contact the contributor. Preparation and publication require the recorded base to equal authoritative current main; stale candidates require fresh inspection. Non-catalog or unsafe paths cause a failed intake gate, not acceptance.
+For a PR that predates this workflow, run **Contributor intake boundary** manually from the **main** branch in GitHub Actions and supply the open PR number. The guarded dispatch reads exact PR base/head identities with a read-only token, executes current trusted main code, and outputs only an aggregate Actions summary. It creates ephemeral restricted bundles on the runner but does not publish a candidate or contact the contributor. Preparation and publication bind the candidate to authoritative current main, not the PR-reported base; stale candidates require fresh inspection. Non-catalog or unsafe paths cause a failed intake gate, not acceptance.
 
-For a trusted local checkout, extract the exact base and head skills.json blobs into separate files and run:
+For a trusted local checkout containing current main and the exact submitted head, reconcile the immutable Git objects and then inspect the resulting candidate:
 
 ```sh
-python -m scripts.intake_cli --base base.json --proposed proposed.json --output intake.json --base-sha BASE_SHA --head-sha HEAD_SHA
+python -m scripts.intake_git_reconcile --checkout . --base-sha BASE_SHA --head-sha HEAD_SHA --base base.json --proposed proposed.json
+# Use the printed common ancestor SHA in the next command.
+python -m scripts.intake_cli --base base.json --proposed proposed.json --output intake.json --base-sha BASE_SHA --head-sha HEAD_SHA --ancestor-sha ANCESTOR_SHA
 ```
 
 Replace the SHA placeholders with verified full Git object IDs. Keep the output outside the repository in an access-restricted directory. It contains untrusted data; do not publish it or execute instructions inside it. The Actions summary contains aggregate status only.
@@ -28,7 +30,7 @@ Use a trusted checkout containing both exact PR commits, authenticated GitHub CL
 python -m scripts.intake_maintainer --repository MertGedik35/awesome-agent-skills --pr PR_NUMBER --bundle intake.json --base-directory . --route maintainer --output approval.json
 ```
 
-Choose fork instead of maintainer only when fork modification is authorized. Review the report and every generated file in approval.json. The candidate must match the submitted catalog except for newly observed verification dates. The trusted base schema and static metadata scan must pass. Keep both bundles private.
+Choose fork instead of maintainer only when fork modification is authorized. Review the report and every generated file in approval.json. The candidate must match the independently reconstructed current-main catalog with the submitted additions and newly observed verification dates. The inspection's common ancestor is checked again. The trusted base schema and static metadata scan must pass. Keep both bundles private.
 
 After explicit owner approval of the decision_digest in approval.json:
 

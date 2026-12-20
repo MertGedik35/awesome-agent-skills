@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       pr_number:
-        description: 'Open PR number to inspect against its exact recorded base and head'
+        description: 'Open PR number to inspect against its current main and exact submitted head'
         required: true
         type: number
 concurrency:
@@ -35,7 +35,6 @@ jobs:
         run: python -m pip install -r requirements-dev.txt
       - name: Inspect exact submitted data using base code only
         env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           PR_NUMBER: ${{ github.event.pull_request.number || inputs.pr_number }}
           GITHUB_TOKEN: ${{ github.token }}
@@ -59,33 +58,21 @@ jobs:
             test "$(jq -r '.state' <<<"$metadata")" = open
             test "$(jq -r '.base.ref' <<<"$metadata")" = main
             test "$(jq -r '.base.repo.full_name' <<<"$metadata")" = "$GITHUB_REPOSITORY"
-            BASE_SHA="$(jq -r '.base.sha' <<<"$metadata")"
             HEAD_SHA="$(jq -r '.head.sha' <<<"$metadata")"
           fi
+          BASE_SHA="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)"
           [[ "$BASE_SHA" =~ ^[0-9a-f]{40}$ ]]
+          # Never execute a contributor checkout or mix different trusted base versions.
+          test "$(git rev-parse HEAD)" = "$BASE_SHA"
           [[ "$HEAD_SHA" =~ ^[0-9a-f]{40}$ ]]
           git fetch --no-tags origin "refs/pull/$PR_NUMBER/head"
           test "$(git rev-parse FETCH_HEAD)" = "$HEAD_SHA"
-          # Inspect contributor-only changes from the shared ancestor, even if
-          # main has moved since the PR was opened. The submitted skills.json
-          # is still compared against the PR-reported base catalog below.
-          MERGE_BASE="$(git merge-base "$BASE_SHA" "$HEAD_SHA")"
-          test -n "$MERGE_BASE"
-          if ! git diff --no-renames --name-only -z "$MERGE_BASE" "$HEAD_SHA" | python -m scripts.intake_changed_paths; then
-            echo 'Non-catalog or unsafe submitted paths: manual review required; intake not performed.'
-            exit 1
-          fi
-          echo 'Submitted generated files are untrusted; only skills.json is inspected, and derived outputs must be regenerated.'
-          for sha in "$BASE_SHA" "$HEAD_SHA"; do
-            test "$(git ls-tree "$sha" -- skills.json | cut -d " " -f 1)" = 100644
-            test "$(git cat-file -t "$sha:skills.json")" = blob
-            test "$(git cat-file -s "$sha:skills.json")" -le 16777216
-          done
-          git show "$BASE_SHA:skills.json" > "$RUNNER_TEMP/base.json"
-          git show "$HEAD_SHA:skills.json" > "$RUNNER_TEMP/proposed.json"
+          MERGE_BASE="$(python -m scripts.intake_git_reconcile --checkout . --base-sha "$BASE_SHA" --head-sha "$HEAD_SHA" --base "$RUNNER_TEMP/base.json" --proposed "$RUNNER_TEMP/proposed.json")"
+          [[ "$MERGE_BASE" =~ ^[0-9a-f]{40}$ ]]
+          echo 'Only reconciled catalog additions are inspected; generated outputs are independently regenerated.'
           stage=inspection
           result=0
-          python -m scripts.intake_cli --output "$RUNNER_TEMP/intake.json" --base "$RUNNER_TEMP/base.json" --proposed "$RUNNER_TEMP/proposed.json" --base-sha "$BASE_SHA" --head-sha "$HEAD_SHA" || result=$?
+          python -m scripts.intake_cli --output "$RUNNER_TEMP/intake.json" --base "$RUNNER_TEMP/base.json" --proposed "$RUNNER_TEMP/proposed.json" --base-sha "$BASE_SHA" --head-sha "$HEAD_SHA" --ancestor-sha "$MERGE_BASE" || result=$?
           test "$result" = 0
           stage=preparation
           python -m scripts.intake_maintainer --repository "$GITHUB_REPOSITORY" --pr "$PR_NUMBER" --bundle "$RUNNER_TEMP/intake.json" --base-directory . --route maintainer --output "$RUNNER_TEMP/approval.json"
@@ -105,7 +92,8 @@ jobs:
           # Recheck live identities after validation before emitting a receipt.
           metadata="$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER")"
           test "$(jq -r '.state' <<<"$metadata")" = open
-          test "$(jq -r '.base.sha' <<<"$metadata")" = "$BASE_SHA"
+          test "$(jq -r '.base.ref' <<<"$metadata")" = main
+          test "$(jq -r '.base.repo.full_name' <<<"$metadata")" = "$GITHUB_REPOSITORY"
           test "$(jq -r '.head.sha' <<<"$metadata")" = "$HEAD_SHA"
           test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$BASE_SHA"
           stage=complete
