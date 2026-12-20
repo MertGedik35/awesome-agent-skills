@@ -23,7 +23,7 @@ def prepare_revisions(base, proposed, *, base_sha, head_sha, observed_on,
         request_budget=request_budget, time_budget_seconds=time_budget_seconds,
         report=accounting)
     intake["collection"] = accounting
-    intake["status"] = "revision_review_required" if accounting["complete"] else "blocked"
+    intake["status"] = "revision_review_required" if accounting["complete"] and not accounting["reused"] else "blocked"
     # Only fresh observations justify replacing a contributor's date.
     observed = {r["skill_id"] for r in evidence["records"]}
     for skill in selected:
