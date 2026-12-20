@@ -1,8 +1,12 @@
 name: Contributor intake boundary
 on:
   pull_request_target:
+    branches: [main]
     paths:
       - skills.json
+concurrency:
+  group: contributor-intake-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
@@ -23,6 +27,7 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
           set -eu
+          umask 077
           [[ "$BASE_SHA" =~ ^[0-9a-f]{40}$ ]]
           [[ "$HEAD_SHA" =~ ^[0-9a-f]{40}$ ]]
           [[ "$PR_NUMBER" =~ ^[0-9]+$ ]]
@@ -39,7 +44,6 @@ jobs:
           done
           git show "$BASE_SHA:skills.json" > "$RUNNER_TEMP/base.json"
           git show "$HEAD_SHA:skills.json" > "$RUNNER_TEMP/proposed.json"
-          umask 077
           result=0
           python -m scripts.intake_cli --output "$RUNNER_TEMP/intake.json" --base "$RUNNER_TEMP/base.json" --proposed "$RUNNER_TEMP/proposed.json" --base-sha "$BASE_SHA" --head-sha "$HEAD_SHA" || result=$?
           python -m scripts.intake_summary "$RUNNER_TEMP/intake.json" >> "$GITHUB_STEP_SUMMARY"
