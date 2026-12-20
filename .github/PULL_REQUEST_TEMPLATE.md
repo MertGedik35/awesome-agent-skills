@@ -1,18 +1,26 @@
-## What changes?
+## What are you contributing?
 
-## Upstream source and evidence
+- Original skill URL (if applicable):
+- What it does / what changes:
+- Relationship to publisher (if any):
 
-- Skill URL:
-- Verified date and manifest blob SHA:
-- License / source:
-- Publisher relationship (if any):
+## Helpful details (if known)
 
-## Checks
+- License:
+- Required runtime, account, API/MCP, costs or permissions:
+- External data transfers or safety concerns:
+- Revision or evaluation evidence (optional):
 
-- [ ] Scope and original source verified
-- [ ] Existing duplicate checked
-- [ ] Adoption metrics sourced and dated, or omitted
-- [ ] README regenerated and catalog checks pass
-- [ ] Full upstream commit recorded alongside the manifest blob SHA
-- [ ] Category pages regenerated and formal schema tests pass
-- [ ] No claim of security auditing or functional testing without evidence
+## Need help?
+
+- [ ] I would appreciate maintainer help with metadata, generated files or checks.
+
+No paid account, functional test or local tooling is required to contribute. Please do not include secrets or private data.
+
+## Maintainer checklist
+
+- [ ] Original source, duplicate, license and canonical ID reviewed
+- [ ] Known requirements and material safety concerns disclosed
+- [ ] Reviewed commit, manifest blob and date recorded
+- [ ] Optional evidence accurately attributed; unknowns not presented as verified
+- [ ] Generated files and CI checks complete before merge
