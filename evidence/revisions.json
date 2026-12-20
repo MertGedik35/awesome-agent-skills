@@ -4024,6 +4024,78 @@
         "repository": "GoogleChrome/modern-web-guidance",
         "skill_path": "skills/modern-web-guidance"
       }
+    },
+    {
+      "skill_id": "addyosmani/agent-skills@api-and-interface-design",
+      "commit": "6d9652ef3c1d10676d2bd61284e66c86cd3c6b41",
+      "manifest_blob": "ce58d72ed0ee6568400f36564c94becfaeede717",
+      "directory_tree": "f5d5abdf47ee8817f71a481eaaff9484bccdeda7",
+      "declared_version": null,
+      "observed_on": "2026-12-20",
+      "source": {
+        "repository": "addyosmani/agent-skills",
+        "skill_path": "skills/api-and-interface-design"
+      }
+    },
+    {
+      "skill_id": "addyosmani/agent-skills@code-simplification",
+      "commit": "6d9652ef3c1d10676d2bd61284e66c86cd3c6b41",
+      "manifest_blob": "c4f794aa3fc63ea041989b30be7a3887c79c53ed",
+      "directory_tree": "957272f55c03d2aacd8292ee6ee8e74ea33692bb",
+      "declared_version": null,
+      "observed_on": "2026-12-20",
+      "source": {
+        "repository": "addyosmani/agent-skills",
+        "skill_path": "skills/code-simplification"
+      }
+    },
+    {
+      "skill_id": "addyosmani/agent-skills@documentation-and-adrs",
+      "commit": "6d9652ef3c1d10676d2bd61284e66c86cd3c6b41",
+      "manifest_blob": "8c144fa000889ac149fc79303cb0d4cb5faaf2c8",
+      "directory_tree": "8802548e2186b1c32f371d858221b48ba4a0aa48",
+      "declared_version": null,
+      "observed_on": "2026-12-20",
+      "source": {
+        "repository": "addyosmani/agent-skills",
+        "skill_path": "skills/documentation-and-adrs"
+      }
+    },
+    {
+      "skill_id": "addyosmani/agent-skills@source-driven-development",
+      "commit": "6d9652ef3c1d10676d2bd61284e66c86cd3c6b41",
+      "manifest_blob": "6fa3f7080e1536ab68b5dbad8cdd4c38e8a96a1a",
+      "directory_tree": "6dc5f4dc875a4fcd7829fd4eb4c75c43a729bfe0",
+      "declared_version": null,
+      "observed_on": "2026-12-20",
+      "source": {
+        "repository": "addyosmani/agent-skills",
+        "skill_path": "skills/source-driven-development"
+      }
+    },
+    {
+      "skill_id": "addyosmani/agent-skills@spec-driven-development",
+      "commit": "6d9652ef3c1d10676d2bd61284e66c86cd3c6b41",
+      "manifest_blob": "b96b9f757adcff8c71ab9da3bce638791763a8fa",
+      "directory_tree": "1897c29ed4dcf99aa9fa89545ba0437572bc5b48",
+      "declared_version": null,
+      "observed_on": "2026-12-20",
+      "source": {
+        "repository": "addyosmani/agent-skills",
+        "skill_path": "skills/spec-driven-development"
+      }
+    },
+    {
+      "skill_id": "addyosmani/agent-skills@interview-me",
+      "commit": "6d9652ef3c1d10676d2bd61284e66c86cd3c6b41",
+      "manifest_blob": "200f9186ffa234708aa5deec1946c6dfcb7a7335",
+      "directory_tree": "2a391376521dee060881b7edc676e58a564616f2",
+      "declared_version": null,
+      "observed_on": "2026-12-20",
+      "source": {
+        "repository": "addyosmani/agent-skills",
+        "skill_path": "skills/interview-me"
+      }
     }
   ]
 }
