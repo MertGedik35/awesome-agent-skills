@@ -1,0 +1,2 @@
+# Evidence index digests cover exact canonical LF bytes.
+/evidence/index/*.json text eol=lf

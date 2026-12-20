@@ -1,0 +1,281 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "records": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "skill_id": {
+            "type": "string",
+            "pattern": "^[a-z0-9_.-]+/[a-z0-9_.-]+@[a-z0-9-]+$"
+          },
+          "commit": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{40}$"
+          },
+          "directory_tree": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{40}$"
+          },
+          "kind": {
+            "enum": [
+              "static",
+              "installation",
+              "activation",
+              "functional"
+            ]
+          },
+          "environment": {
+            "type": "object",
+            "properties": {
+              "host": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "host_version": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "model": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "model_version": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "os": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "tools": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "os_version": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1
+              },
+              "architecture": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1
+              },
+              "runtime": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1
+              },
+              "runtime_version": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1
+              },
+              "permission_profile": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1
+              }
+            },
+            "required": [
+              "host",
+              "host_version",
+              "model",
+              "model_version",
+              "os",
+              "tools"
+            ],
+            "additionalProperties": false
+          },
+          "method": {
+            "type": "string",
+            "minLength": 1
+          },
+          "outcome": {
+            "enum": [
+              "pass",
+              "fail",
+              "unknown"
+            ]
+          },
+          "observed_on": {
+            "type": "string",
+            "format": "date"
+          },
+          "reporter": {
+            "type": "string",
+            "minLength": 1
+          },
+          "affiliation": {
+            "enum": [
+              "publisher",
+              "maintainer",
+              "independent",
+              "unknown"
+            ]
+          },
+          "evidence_url": {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^https://"
+          },
+          "limitations": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "application_mode": {
+            "enum": [
+              "manual",
+              "native",
+              "not_applicable",
+              "unknown"
+            ],
+            "description": "How skill instructions were applied; native requires separate activation evidence."
+          },
+          "run_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "task_fixture": {
+            "type": "object",
+            "properties": {
+              "url": {
+                "type": "string",
+                "format": "uri",
+                "pattern": "^https://"
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              }
+            },
+            "required": [
+              "url",
+              "sha256"
+            ],
+            "additionalProperties": false
+          },
+          "rubric": {
+            "type": "object",
+            "properties": {
+              "url": {
+                "type": "string",
+                "format": "uri",
+                "pattern": "^https://"
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              }
+            },
+            "required": [
+              "url",
+              "sha256"
+            ],
+            "additionalProperties": false
+          },
+          "supersedes": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "correction_reason": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "skill_id",
+          "commit",
+          "directory_tree",
+          "kind",
+          "environment",
+          "method",
+          "outcome",
+          "observed_on",
+          "reporter",
+          "affiliation",
+          "evidence_url",
+          "limitations"
+        ],
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "activation"
+                },
+                "outcome": {
+                  "const": "pass"
+                }
+              },
+              "required": [
+                "kind",
+                "outcome"
+              ]
+            },
+            "then": {
+              "required": [
+                "application_mode"
+              ],
+              "properties": {
+                "application_mode": {
+                  "const": "native"
+                }
+              }
+            }
+          }
+        ],
+        "dependentRequired": {
+          "supersedes": [
+            "run_id",
+            "correction_reason"
+          ],
+          "correction_reason": [
+            "supersedes"
+          ]
+        }
+      },
+      "uniqueItems": true
+    }
+  },
+  "required": [
+    "schema_version",
+    "records"
+  ],
+  "additionalProperties": false
+}

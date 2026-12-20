@@ -7,7 +7,7 @@
 
 **Discover useful Agent Skills, compare real adoption signals, and find the right capabilities for your next task.**
 
-201 individual skills · 31 upstream repositories · 28 categories
+229 individual skills · 34 upstream repositories · 28 categories
 
 An independent, human- and agent-readable catalog for the open [Agent Skills standard](https://agentskills.io/). No required framework, model, agent host, installer or cloud service. Every listing points to the original publisher; third-party skills are not copied here.
 
@@ -71,6 +71,7 @@ These are observations, not editorial quality scores. Install figures come from 
 | [mattpocock/skills](https://github.com/mattpocock/skills) | [351,556](https://api.github.com/repos/mattpocock/skills) | [29,807](https://api.github.com/repos/mattpocock/skills) | 14 | 2026-12-18 |
 | [obra/superpowers](https://github.com/obra/superpowers) | [340,162](https://api.github.com/repos/obra/superpowers) | [30,282](https://api.github.com/repos/obra/superpowers) | 9 | 2026-12-18 |
 | [anthropics/skills](https://github.com/anthropics/skills) | [209,263](https://api.github.com/repos/anthropics/skills) | [24,498](https://api.github.com/repos/anthropics/skills) | 17 | 2026-12-18 |
+| [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) | [125,843](https://api.github.com/repos/addyosmani/agent-skills) | [13,123](https://api.github.com/repos/addyosmani/agent-skills) | 26 | 2026-12-20 |
 | [heygen-com/hyperframes](https://github.com/heygen-com/hyperframes) | [109,913](https://api.github.com/repos/heygen-com/hyperframes) | [10,246](https://api.github.com/repos/heygen-com/hyperframes) | 4 | 2026-12-18 |
 | [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills) | [66,996](https://api.github.com/repos/coreyhaines31/marketingskills) | [10,022](https://api.github.com/repos/coreyhaines31/marketingskills) | 15 | 2026-12-18 |
 | [K-Dense-AI/scientific-agent-skills](https://github.com/K-Dense-AI/scientific-agent-skills) | [60,912](https://api.github.com/repos/K-Dense-AI/scientific-agent-skills) | [5,301](https://api.github.com/repos/K-Dense-AI/scientific-agent-skills) | 22 | 2026-12-18 |
@@ -80,14 +81,13 @@ These are observations, not editorial quality scores. Install figures come from 
 | [github/awesome-copilot](https://github.com/github/awesome-copilot) | [42,246](https://api.github.com/repos/github/awesome-copilot) | [5,607](https://api.github.com/repos/github/awesome-copilot) | 13 | 2026-12-18 |
 | [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills) | [36,077](https://api.github.com/repos/vercel-labs/agent-skills) | [3,166](https://api.github.com/repos/vercel-labs/agent-skills) | 6 | 2026-12-18 |
 | [googleworkspace/cli](https://github.com/googleworkspace/cli) | [32,815](https://api.github.com/repos/googleworkspace/cli) | [2,050](https://api.github.com/repos/googleworkspace/cli) | 7 | 2026-12-18 |
+| [GoogleChrome/modern-web-guidance](https://github.com/GoogleChrome/modern-web-guidance) | [31.2k](https://github.com/GoogleChrome/modern-web-guidance) | [1.4k](https://github.com/GoogleChrome/modern-web-guidance) | 1 | 2026-12-20 |
 | [openai/skills](https://github.com/openai/skills) | [30,458](https://api.github.com/repos/openai/skills) | [2,180](https://api.github.com/repos/openai/skills) | 5 | 2026-12-18 |
 | [huggingface/skills](https://github.com/huggingface/skills) | [11,528](https://api.github.com/repos/huggingface/skills) | [834](https://api.github.com/repos/huggingface/skills) | 9 | 2026-12-18 |
 | [remotion-dev/skills](https://github.com/remotion-dev/skills) | [9,682](https://api.github.com/repos/remotion-dev/skills) | [1,110](https://api.github.com/repos/remotion-dev/skills) | 1 | 2026-12-18 |
 | [trailofbits/skills](https://github.com/trailofbits/skills) | [9,029](https://api.github.com/repos/trailofbits/skills) | [802](https://api.github.com/repos/trailofbits/skills) | 8 | 2026-12-18 |
 | [expo/skills](https://github.com/expo/skills) | [4,423](https://api.github.com/repos/expo/skills) | [304](https://api.github.com/repos/expo/skills) | 4 | 2026-12-18 |
 | [cloudflare/skills](https://github.com/cloudflare/skills) | [3,733](https://api.github.com/repos/cloudflare/skills) | [397](https://api.github.com/repos/cloudflare/skills) | 2 | 2026-12-18 |
-| [vuejs-ai/skills](https://github.com/vuejs-ai/skills) | [3,466](https://api.github.com/repos/vuejs-ai/skills) | [207](https://api.github.com/repos/vuejs-ai/skills) | 3 | 2026-12-18 |
-| [supabase/agent-skills](https://github.com/supabase/agent-skills) | [3,251](https://api.github.com/repos/supabase/agent-skills) | [307](https://api.github.com/repos/supabase/agent-skills) | 2 | 2026-12-18 |
 
 For current ecosystem-wide discovery beyond this selected catalog, see the [skills.sh live leaderboard](https://skills.sh/), including its trending view. To compare recent repository growth in this catalog, run the optional metrics refresh twice on different dates; no historical growth is invented.
 
@@ -112,6 +112,19 @@ python scripts/catalog.py search --publisher first-party --sort installs
 python scripts/catalog.py search --sort trending --limit 15
 python scripts/catalog.py search --query rust --json
 ```
+
+## Revision and evaluation evidence (experimental)
+
+After shortlisting, use the [selective evidence index](evidence/index/routes.json) to fetch only the relevant evidence files from the same immutable catalog commit. No installation or hashing tool is required; see the [URL lookup guide](docs/evidence-index.md). The complete [revision registry](evidence/revisions.json) and [evaluation registry](evidence/evaluations.json) remain available. Missing evidence is unknown, not a negative rating; no universal quality score or independent certification is implied.
+
+Optional local evidence tools (install `requirements-dev.txt` first):
+
+```bash
+python scripts/query_evidence.py --skill obra/superpowers@test-driven-development
+python scripts/check_revision_drift.py --skill obra/superpowers@test-driven-development
+```
+
+See the [evidence contribution guide](docs/evidence-contributions.md) and [regression comparison contract](docs/regression-evidence.md).
 
 ## Standards and resources
 

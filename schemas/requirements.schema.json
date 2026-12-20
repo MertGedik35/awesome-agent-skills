@@ -1,0 +1,130 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Proposed source-observed skill requirements",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "records"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "0.1.0"
+    },
+    "records": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "skill_id",
+          "commit",
+          "directory_tree",
+          "observed_on",
+          "reporter",
+          "affiliation",
+          "requirements"
+        ],
+        "properties": {
+          "skill_id": {
+            "type": "string",
+            "pattern": "^[a-z0-9_.-]+/[a-z0-9_.-]+@[a-z0-9-]+$"
+          },
+          "commit": {
+            "$ref": "#/$defs/sha"
+          },
+          "directory_tree": {
+            "$ref": "#/$defs/sha"
+          },
+          "observed_on": {
+            "type": "string",
+            "format": "date"
+          },
+          "reporter": {
+            "$ref": "#/$defs/nonempty"
+          },
+          "affiliation": {
+            "enum": [
+              "publisher",
+              "maintainer",
+              "independent",
+              "unknown"
+            ]
+          },
+          "requirements": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "capability",
+                "necessity",
+                "source_path",
+                "source_blob"
+              ],
+              "properties": {
+                "capability": {
+                  "$ref": "#/$defs/nonempty"
+                },
+                "necessity": {
+                  "enum": [
+                    "required",
+                    "conditional"
+                  ]
+                },
+                "condition": {
+                  "$ref": "#/$defs/nonempty"
+                },
+                "source_path": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))(?!.*\\\\).+$"
+                },
+                "source_blob": {
+                  "$ref": "#/$defs/sha"
+                }
+              },
+              "allOf": [
+                {
+                  "if": {
+                    "properties": {
+                      "necessity": {
+                        "const": "conditional"
+                      }
+                    }
+                  },
+                  "then": {
+                    "required": [
+                      "condition"
+                    ]
+                  },
+                  "else": {
+                    "not": {
+                      "required": [
+                        "condition"
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "sha": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{40}$"
+    },
+    "nonempty": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    }
+  }
+}

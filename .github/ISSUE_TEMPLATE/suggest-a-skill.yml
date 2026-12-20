@@ -1,0 +1,25 @@
+name: Suggest a skill
+description: Share a public skill in a minute. No code or tests needed.
+title: "Skill suggestion: "
+body:
+  - type: input
+    id: source
+    attributes:
+      label: Original public skill URL
+      placeholder: https://github.com/owner/repo/...
+    validations:
+      required: true
+  - type: textarea
+    id: purpose
+    attributes:
+      label: What does it do?
+      description: A sentence is enough.
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Anything else? (optional)
+      description: Known requirements, license, or your relationship to the publisher. Please disclose any affiliation. Never include secrets or private data.
+    validations:
+      required: false
