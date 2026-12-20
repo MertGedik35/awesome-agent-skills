@@ -31,7 +31,7 @@ Describe predefined criteria, steps, expected and observed results, and limitati
 
 - [ ] I inspected relevant source files and used an isolated environment.
 - [ ] I disclosed affiliation and limitations.
-- [ ] I removed credentials, private data and sensitive prompts.
+- [ ] I removed credentials, private data, personal paths and sensitive prompts.
 - [ ] I ran the evidence validator or explained why I could not.
 
 See [contribution guidance](../../docs/evidence-contributions.md). Schema validation is not certification.

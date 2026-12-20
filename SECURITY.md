@@ -24,3 +24,7 @@ Repository and skill license fields are distinct. A missing license or unclear b
 ## External services and contributions
 
 Disclose known account, metered cost, credential, network and data-transfer requirements before selection. Obtain authorization before transmitting private data, incurring charges or writing to external systems. Email verification is not marketing consent. Use synthetic or sanitized evidence; never publish private project identifiers, customer records or credentials. Contributors are not required to execute skills or purchase services to submit them.
+
+## Maintainer review
+
+See the [skill supply-chain threat model](docs/supply-chain-threat-model.md) for trust boundaries, review outcomes and public evidence handling. Maintainers can run the offline [public evidence review](scripts/review_public_evidence.py) against committed registries, pilots, fixtures and the selective index. Findings list rule IDs only. Static findings are review signals, not security certification. Material unresolved risks block acceptance; optional functional evidence is not a contribution prerequisite.
