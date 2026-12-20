@@ -2344,6 +2344,25 @@
       "compatibility": "Requires Python 3.10+ with requests and pandas for Python examples; R with httr and jsonlite for R examples. Requires network access; no credentials."
     },
     {
+      "id": "leadsets/leadsets-skills@outbound-prospect-list",
+      "name": "outbound-prospect-list",
+      "description": "Build a send-ready B2B prospect list from a plain-language ICP, enriching contacts and verifying emails with Leadsets.",
+      "category": "marketing",
+      "source": {
+        "repository": "leadsets/leadsets-skills",
+        "repository_url": "https://github.com/leadsets/leadsets-skills",
+        "skill_path": "skills/outbound-prospect-list",
+        "skill_url": "https://github.com/leadsets/leadsets-skills/blob/main/skills/outbound-prospect-list/SKILL.md",
+        "ref": "main",
+        "verified_blob_sha": "bff4cc79384cec9bc9de1716a4e47d0ae4ce216d",
+        "verified_on": "2026-12-20",
+        "verified_commit_sha": "cc01ac40ba69ec0b19852bf938195ab4c41200ed"
+      },
+      "publisher_type": "first-party",
+      "license": "MIT",
+      "compatibility": null
+    },
+    {
       "id": "mattpocock/skills@code-review",
       "name": "code-review",
       "description": "Review changes against project standards and the originating specification.",
@@ -4007,6 +4026,11 @@
       "repository": "K-Dense-AI/scientific-agent-skills",
       "repository_license": "MIT",
       "license_url": "https://github.com/K-Dense-AI/scientific-agent-skills/blob/main/LICENSE.md"
+    },
+    {
+      "repository": "leadsets/leadsets-skills",
+      "repository_license": "MIT",
+      "license_url": "https://github.com/leadsets/leadsets-skills/blob/main/LICENSE"
     },
     {
       "repository": "mattpocock/skills",
