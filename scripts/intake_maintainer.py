@@ -1,5 +1,6 @@
 """Prepare an approval bundle locally; never publish implicitly."""
 import argparse
+from copy import deepcopy
 import json
 import subprocess
 import os
@@ -45,6 +46,15 @@ def main():
                            head_sha=metadata["head_sha"], observed_on=report["observed_on"])
     if candidate_delta["skill_ids"] != delta["skill_ids"]:
         parser.error("Candidate does not match submitted skill identities")
+    expected = deepcopy(submitted)
+    observed = {record["skill_id"] for record in bundle["revisions"]["records"]}
+    if observed != set(delta["skill_ids"]):
+        parser.error("Incomplete revision evidence")
+    for skill in expected["skills"]:
+        if skill["id"] in observed:
+            skill["source"]["verified_on"] = report["observed_on"]
+    if expected != bundle["candidate"]:
+        parser.error("Candidate contains changes beyond observed verification dates")
     files, approval = prepare_candidate(report, bundle["candidate"],
         base_load("metrics.json"), base_load("evidence/revisions.json"),
         bundle["revisions"], base_load("evidence/evaluations.json"),
