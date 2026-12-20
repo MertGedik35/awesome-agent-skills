@@ -44,7 +44,7 @@ Otherwise open an issue or mark your PR as needing maintainer help. Do not manua
 
 ## Maintainer responsibilities before merge
 
-Maintainers complete or verify missing schema-required fields, provenance, licensing, known runtime and service requirements, material privacy/security concerns, and generated files and CI. Where feasible, maintainers collect path-bound revision evidence and document remaining gaps. Functional testing is optional and must never be misrepresented. Publisher-reported and independently observed evidence must remain distinct. A green CI is not a security audit or runtime certification.
+Maintainers complete or verify missing schema-required fields, provenance, licensing, known runtime and service requirements, material privacy/security concerns, and generated files and CI. Public evidence changes should pass the offline review in `scripts/review_public_evidence.py` and a human diff inspection. Where feasible, maintainers collect path-bound revision evidence and document remaining gaps. Functional testing is optional and must never be misrepresented. Publisher-reported and independently observed evidence must remain distinct. A green CI is not a security audit or runtime certification.
 
 If an issue or PR lacks technical details, help complete it rather than rejecting it solely for missing optional evidence. Ask contributors only for information or upstream fixes that maintainers cannot safely establish themselves. Keep unresolved material safety, licensing or provenance concerns open until addressed.
 
