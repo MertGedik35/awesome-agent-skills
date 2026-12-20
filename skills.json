@@ -2360,7 +2360,8 @@
       },
       "publisher_type": "first-party",
       "license": "MIT",
-      "compatibility": null
+      "compatibility": "Requires a Leadsets account, network access, and the Leadsets MCP server or authenticated REST API. Metered usage; publisher reports 1,000 one-time free records and paid plans. Google Sheets or LinkedCamp connections are optional for export.",
+      "notes": "Processes business contact personal data through an external service. Obtain authorization for data transfers, charges and external writes; prevent unintended campaign outreach, respect suppression lists and applicable privacy and marketing rules. Email verification is not consent. Runtime behavior has not been independently verified."
     },
     {
       "id": "mattpocock/skills@code-review",
