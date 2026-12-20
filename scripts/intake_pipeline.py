@@ -11,6 +11,12 @@ MAX_INTAKE_REVIEW_BYTES = 16 * 1024 * 1024
 MAX_INTAKE_ENTRIES = 16384
 
 
+def pause_accounting(transport):
+    if transport.pause is None:
+        return {}
+    return {"pause_details": transport.pause.details}
+
+
 def inspect_contribution(base, proposed, *, base_sha, head_sha, observed_on,
                          request, request_budget=200, time_budget_seconds=120):
     transport = BoundedRequests(request, request_budget=request_budget,
@@ -24,6 +30,7 @@ def inspect_contribution(base, proposed, *, base_sha, head_sha, observed_on,
     if report["status"] == "blocked":
         report.update(requests=transport.requests, retries=transport.retry_count,
                       pause_reason=transport.pause.reason if transport.pause else None)
+        report.update(pause_accounting(transport))
         return report, candidate, evidence
     records = {r["skill_id"]: r for r in evidence["records"]}
     total_bytes = total_entries = 0
@@ -67,4 +74,5 @@ def inspect_contribution(base, proposed, *, base_sha, head_sha, observed_on,
     report["requests"] = transport.requests
     report["retries"] = transport.retry_count
     report["pause_reason"] = transport.pause.reason if transport.pause else None
+    report.update(pause_accounting(transport))
     return report, candidate, evidence

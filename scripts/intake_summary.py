@@ -11,7 +11,7 @@ def public_summary(bundle):
     if status not in ("blocked", "human_review_required"):
         status = "blocked"
     reviews = report.get("reviews", [])
-    return {
+    result = {
         "status": status,
         "base_sha": checked_sha(report["base_sha"]),
         "head_sha": checked_sha(report["head_sha"]),
@@ -21,6 +21,19 @@ def public_summary(bundle):
         "runtime_verified": False,
         "publication_authorized": False,
     }
+    # Never disclose token values, raw response headers or upstream payloads.
+    if status == "blocked":
+        reasons = {"shared_quota_reserve", "quota_unknown", "rate_limited",
+                   "access_or_rate_limit", "server_retry_after", "request_budget", "time_budget"}
+        reason = report.get("pause_reason")
+        if isinstance(reason, str) and reason in reasons:
+            result["pause_reason"] = reason
+            details = report.get("pause_details", {})
+            for key in ("rate_limit_reset_epoch", "retry_after_seconds"):
+                value = details.get(key) if isinstance(details, dict) else None
+                if type(value) is int and 0 <= value <= 999999999999:
+                    result[key] = value
+    return result
 
 
 if __name__ == "__main__":
