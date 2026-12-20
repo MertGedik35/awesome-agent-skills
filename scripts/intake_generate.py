@@ -37,5 +37,5 @@ def generate_candidate(candidate, metrics, previous_revisions, new_revisions,
         relative = Path(path).relative_to(catalog_tools.CATEGORY_DIR)
         files["docs/categories/" + relative.as_posix()] = content
     for name, content in render_files(candidate, revisions, evaluations, requirements).items():
-        files["evidence/index/" + name] = content
+        files["evidence/index/" + name] = content.decode("utf-8") if isinstance(content, bytes) else content
     return files
