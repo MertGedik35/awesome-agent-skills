@@ -15,3 +15,30 @@ def review_signals(text):
     return [(name, number)
             for number, line in enumerate(text.splitlines(), 1)
             for name, pattern in PATTERNS.items() if pattern.search(line)]
+
+
+def main():
+    import argparse
+    from pathlib import Path
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("paths", nargs="+", type=Path)
+    args = parser.parse_args()
+    failed = False
+    for index, path in enumerate(args.paths, 1):
+        try:
+            if path.is_symlink() or not path.is_file():
+                raise ValueError("not a regular evidence file")
+            findings = review_signals(path.read_text(encoding="utf-8"))
+        except (OSError, UnicodeError, ValueError):
+            print(f"Evidence input {index}: unreadable or unsupported")
+            failed = True
+            continue
+        for rule, line in findings:
+            print(f"Evidence input {index}, line {line}: {rule}")
+            failed = True
+    return int(failed)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
