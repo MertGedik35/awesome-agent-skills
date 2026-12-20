@@ -22,6 +22,7 @@ def candidate_summary(bundle):
                 pr=bundle["pr"], route="maintainer",
                 candidate_file_count=len(files), decision_digest=digest,
                 candidate_sha256=bundle["approval_payload"]["candidate_sha256"],
+                report_sha256=bundle["approval_payload"]["report_sha256"],
                 publication_authorized=False, candidate_ci_verified=False)
 
 
