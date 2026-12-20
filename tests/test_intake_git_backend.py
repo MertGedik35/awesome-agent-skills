@@ -52,3 +52,31 @@ class GitBackendTests(unittest.TestCase):
         other = self.backend.stage_commit(parent=self.head, files={"skills.json": "[]"})
         with self.assertRaises(subprocess.CalledProcessError):
             self.backend.create_branch(branch="candidate", commit=other)
+
+    def test_trusted_tree_discards_unreviewed_files_and_modes(self):
+        (self.work / "trusted.txt").write_text("trusted", encoding="utf-8")
+        self.git("add", "trusted.txt")
+        self.git("commit", "-m", "trusted base")
+        base = self.git("rev-parse", "HEAD")
+        (self.work / "trusted.txt").write_text("unreviewed", encoding="utf-8")
+        (self.work / "extra.py").write_text("unreviewed", encoding="utf-8")
+        self.git("add", "trusted.txt", "extra.py")
+        blob = self.git("hash-object", "-w", "extra.py")
+        self.git("update-index", "--add", "--cacheinfo", "120000," + blob + ",skills.json")
+        self.git("commit", "-m", "untrusted submission")
+        head = self.git("rev-parse", "HEAD")
+        commit = self.backend.stage_commit(parent=head, base=base, files={"skills.json": "{}"})
+        self.assertEqual(self.git("rev-parse", commit + "^"), head)
+        self.assertEqual(self.git("show", commit + ":trusted.txt"), "trusted")
+        self.assertEqual(self.git("show", commit + ":skills.json"), "{}")
+        self.assertEqual(self.git("ls-tree", commit, "skills.json").split()[0], "100644")
+        self.assertEqual(self.git("ls-tree", commit, "extra.py"), "")
+        self.assertEqual(self.git("rev-parse", "HEAD"), head)
+
+    def test_existing_candidate_exact_tree_only(self):
+        commit = self.backend.stage_commit(parent=self.head, base=self.head, files={"skills.json": "{}"})
+        self.backend.create_branch(branch="candidate", commit=commit)
+        self.assertEqual(self.backend.existing_candidate(branch="candidate", staged=commit, parent=self.head), commit)
+        other = self.backend.stage_commit(parent=self.head, base=self.head, files={"skills.json": "[]"})
+        with self.assertRaises(ValueError):
+            self.backend.existing_candidate(branch="candidate", staged=other, parent=self.head)
