@@ -1,5 +1,8 @@
 """Regression tests for bounded trusted intake file routing."""
 import unittest
+import subprocess
+import tempfile
+from pathlib import Path
 from scripts.intake_changed_paths import generated_only_delta
 
 
@@ -34,6 +37,40 @@ class IntakeChangedPathTests(unittest.TestCase):
         ):
             with self.subTest(paths=paths):
                 self.assertFalse(generated_only_delta(encoded(*paths)))
+
+    def test_branch_behind_main_uses_common_ancestor(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            def git(*args):
+                return subprocess.run(
+                    ["git", *args], cwd=root, capture_output=True,
+                    check=True).stdout
+            git("init", "-b", "main")
+            git("config", "user.email", "test@example.invalid")
+            git("config", "user.name", "Intake test")
+            git("config", "gc.auto", "0")
+            (root / "skills.json").write_text('{"skills": []}', encoding="utf-8")
+            git("add", "skills.json")
+            git("commit", "-m", "base")
+            git("checkout", "-b", "contribution")
+            (root / "skills.json").write_text('{"skills": [1]}', encoding="utf-8")
+            (root / "README.md").write_text("generated", encoding="utf-8")
+            git("add", "skills.json", "README.md")
+            git("commit", "-m", "contributor")
+            git("checkout", "main")
+            (root / "scripts").mkdir()
+            (root / "scripts" / "trusted.py").write_text("pass\n", encoding="utf-8")
+            git("add", "scripts/trusted.py")
+            git("commit", "-m", "main moved")
+            common = git("merge-base", "main", "contribution").decode().strip()
+            contribution_delta = git(
+                "diff", "--no-renames", "--name-only", "-z",
+                common, "contribution")
+            main_delta = git(
+                "diff", "--no-renames", "--name-only", "-z",
+                "main", "contribution")
+            self.assertTrue(generated_only_delta(contribution_delta))
+            self.assertFalse(generated_only_delta(main_delta))
 
     def test_malformed_and_bounded(self):
         for raw in (b"", b"skills.json", b"skills.json\0junk",
