@@ -107,4 +107,5 @@ jobs:
           test "$(jq -r '.state' <<<"$metadata")" = open
           test "$(jq -r '.base.sha' <<<"$metadata")" = "$BASE_SHA"
           test "$(jq -r '.head.sha' <<<"$metadata")" = "$HEAD_SHA"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$BASE_SHA"
           stage=complete
