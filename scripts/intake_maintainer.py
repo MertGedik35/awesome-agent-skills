@@ -55,6 +55,13 @@ def main():
             skill["source"]["verified_on"] = report["observed_on"]
     if expected != bundle["candidate"]:
         parser.error("Candidate contains changes beyond observed verification dates")
+    # Schema validation is mandatory for maintainers, not catalog consumers.
+    from jsonschema import validators
+    schema = base_load("catalog.schema.json")
+    validator = validators.validator_for(schema)
+    validator.check_schema(schema)
+    if not validator(schema).is_valid(bundle["candidate"]):
+        parser.error("Candidate catalog schema validation failed")
     files, approval = prepare_candidate(report, bundle["candidate"],
         base_load("metrics.json"), base_load("evidence/revisions.json"),
         bundle["revisions"], base_load("evidence/evaluations.json"),
