@@ -15,7 +15,9 @@ class Backend:
     def current_pr_identities(self, number):
         return self.identities
 
-    def stage_commit(self, *, parent, files):
+    def stage_commit(self, *, parent, files, base):
+        if base != A or parent != B:
+            raise AssertionError("Incorrect trusted tree binding")
         if self.stale_after_stage:
             self.identities = (A, C)
         return C
@@ -59,9 +61,9 @@ class PublishTests(unittest.TestCase):
             publish_candidate(self.route("blocked_pending_review"), {"skills.json": "{}"}, Backend())
 
     def test_unexpected_files(self):
-        for path in (".github/workflows/test.yml", "docs/categories/../bad", "evidence/index/../../bad"):
+        for path in (".github/workflows/test.yml", "docs/categories/../bad", "evidence/index/../../bad", "docs/categories/extra.py", "evidence/index/extra.json"):
             with self.subTest(path=path), self.assertRaises(ValueError):
-                publish_candidate(self.route(), {path: "bad"}, Backend())
+                publish_candidate(self.route(), {"skills.json": "{}", path: "bad"}, Backend())
 
     def test_retry_reuses_existing_candidate(self):
         backend = Backend()
