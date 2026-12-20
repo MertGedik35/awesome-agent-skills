@@ -317,6 +317,17 @@
       "precision": "display-rounded",
       "source": "https://github.com/GoogleChrome/modern-web-guidance",
       "observed_on": "2026-12-20"
+    },
+    "addyosmani/agent-skills": {
+      "stars": 125843,
+      "forks": 13123,
+      "stars_display": "125,843",
+      "forks_display": "13,123",
+      "precision": "exact",
+      "source": "https://api.github.com/repos/addyosmani/agent-skills",
+      "observed_on": "2026-12-20",
+      "pushed_at": "2026-12-19T18:46:25Z",
+      "archived": false
     }
   },
   "skills": {
