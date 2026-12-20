@@ -7,7 +7,7 @@
 
 **Discover useful Agent Skills, compare real adoption signals, and find the right capabilities for your next task.**
 
-201 individual skills · 31 upstream repositories · 28 categories
+202 individual skills · 32 upstream repositories · 28 categories
 
 An independent, human- and agent-readable catalog for the open [Agent Skills standard](https://agentskills.io/). No required framework, model, agent host, installer or cloud service. Every listing points to the original publisher; third-party skills are not copied here.
 
@@ -80,6 +80,7 @@ These are observations, not editorial quality scores. Install figures come from 
 | [github/awesome-copilot](https://github.com/github/awesome-copilot) | [42,246](https://api.github.com/repos/github/awesome-copilot) | [5,607](https://api.github.com/repos/github/awesome-copilot) | 13 | 2026-12-18 |
 | [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills) | [36,077](https://api.github.com/repos/vercel-labs/agent-skills) | [3,166](https://api.github.com/repos/vercel-labs/agent-skills) | 6 | 2026-12-18 |
 | [googleworkspace/cli](https://github.com/googleworkspace/cli) | [32,815](https://api.github.com/repos/googleworkspace/cli) | [2,050](https://api.github.com/repos/googleworkspace/cli) | 7 | 2026-12-18 |
+| [GoogleChrome/modern-web-guidance](https://github.com/GoogleChrome/modern-web-guidance) | [31.2k](https://github.com/GoogleChrome/modern-web-guidance) | [1.4k](https://github.com/GoogleChrome/modern-web-guidance) | 1 | 2026-12-20 |
 | [openai/skills](https://github.com/openai/skills) | [30,458](https://api.github.com/repos/openai/skills) | [2,180](https://api.github.com/repos/openai/skills) | 5 | 2026-12-18 |
 | [huggingface/skills](https://github.com/huggingface/skills) | [11,528](https://api.github.com/repos/huggingface/skills) | [834](https://api.github.com/repos/huggingface/skills) | 9 | 2026-12-18 |
 | [remotion-dev/skills](https://github.com/remotion-dev/skills) | [9,682](https://api.github.com/repos/remotion-dev/skills) | [1,110](https://api.github.com/repos/remotion-dev/skills) | 1 | 2026-12-18 |
@@ -87,7 +88,6 @@ These are observations, not editorial quality scores. Install figures come from 
 | [expo/skills](https://github.com/expo/skills) | [4,423](https://api.github.com/repos/expo/skills) | [304](https://api.github.com/repos/expo/skills) | 4 | 2026-12-18 |
 | [cloudflare/skills](https://github.com/cloudflare/skills) | [3,733](https://api.github.com/repos/cloudflare/skills) | [397](https://api.github.com/repos/cloudflare/skills) | 2 | 2026-12-18 |
 | [vuejs-ai/skills](https://github.com/vuejs-ai/skills) | [3,466](https://api.github.com/repos/vuejs-ai/skills) | [207](https://api.github.com/repos/vuejs-ai/skills) | 3 | 2026-12-18 |
-| [supabase/agent-skills](https://github.com/supabase/agent-skills) | [3,251](https://api.github.com/repos/supabase/agent-skills) | [307](https://api.github.com/repos/supabase/agent-skills) | 2 | 2026-12-18 |
 
 For current ecosystem-wide discovery beyond this selected catalog, see the [skills.sh live leaderboard](https://skills.sh/), including its trending view. To compare recent repository growth in this catalog, run the optional metrics refresh twice on different dates; no historical growth is invented.
 

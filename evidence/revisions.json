@@ -4012,6 +4012,18 @@
         "repository": "leadsets/leadsets-skills",
         "skill_path": "skills/outbound-prospect-list"
       }
+    },
+    {
+      "skill_id": "googlechrome/modern-web-guidance@modern-web-guidance",
+      "commit": "f86bda736bdb4cf7391e097b74adb0c2c8b700d0",
+      "manifest_blob": "17be89da28ec66494b5b1653ef9cd2b0b7d661f5",
+      "directory_tree": "2b24eced9111ad682a74731e01e22ea9f4d939d7",
+      "declared_version": null,
+      "observed_on": "2026-12-20",
+      "source": {
+        "repository": "GoogleChrome/modern-web-guidance",
+        "skill_path": "skills/modern-web-guidance"
+      }
     }
   ]
 }
