@@ -26,7 +26,8 @@ def publish_candidate(route, files, backend):
         if any(part in ("", ".", "..") for part in path.split("/")) or "\\" in path:
             raise ValueError("Unsafe candidate output path")
     # Backend stages immutable objects without changing a ref.
-    commit = checked_sha(backend.stage_commit(parent=head, files=files, base=base))
+    commit = checked_sha(backend.stage_commit(parent=head, files=files, base=base,
+        maintainer=route["status"] == "maintainer_candidate"))
     if backend.current_pr_identities(route["pr_number"]) != (base, head):
         return {"status": "stale_reinspect"}
     if route["status"] == "fork_candidate":

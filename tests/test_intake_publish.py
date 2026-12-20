@@ -15,7 +15,7 @@ class Backend:
     def current_pr_identities(self, number):
         return self.identities
 
-    def stage_commit(self, *, parent, files, base):
+    def stage_commit(self, *, parent, files, base, maintainer=False):
         if base != A or parent != B:
             raise AssertionError("Incorrect trusted tree binding")
         if self.stale_after_stage:

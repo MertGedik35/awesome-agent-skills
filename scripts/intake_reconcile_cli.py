@@ -15,6 +15,7 @@ def main():
     parser.add_argument("--pr", required=True, type=int)
     parser.add_argument("--approved-head", required=True)
     parser.add_argument("--candidate-commit", required=True)
+    parser.add_argument("--approved-base", help="Base SHA for versioned candidates; omit for legacy")
     args = parser.parse_args()
     head = checked_sha(args.approved_head)
     candidate = checked_sha(args.candidate_commit)
@@ -33,7 +34,7 @@ def main():
     # Refresh original state after history retrieval; no writes in this CLI.
     original = gh_request("/repos/" + REPO + "/pulls/" + str(args.pr))
     result = reconcile(original, [pr for page in pages for pr in page],
-        repository=REPO, number=args.pr, approved_head=head, candidate_commit=candidate)
+        repository=REPO, number=args.pr, approved_head=head, candidate_commit=candidate, approved_base=args.approved_base)
     print(json.dumps(result, ensure_ascii=True))
     return 0 if result["status"] in ("reuse_existing", "manual_creation_required") else 1
 

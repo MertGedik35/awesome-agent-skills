@@ -181,6 +181,10 @@ def main():
     remote = "https://github.com/" + REPO + ".git"
     backend = GitBackend(root, identities, lambda _: remote, remote)
     result = publish_verified(transfer, approved, number, metadata, files, backend)
+    if result["status"] == "candidate_published":
+        with Path(os.environ["GITHUB_OUTPUT"]).open("a", encoding="utf-8") as stream:
+            stream.write("candidate=" + checked_sha(result["commit"]) + "\n")
+            stream.write("original_head=" + checked_sha(metadata["head_sha"]) + "\n")
     print(json.dumps(dict(result, merge_authorized=False), sort_keys=True))
     return 0 if result["status"] == "candidate_published" else 1
 

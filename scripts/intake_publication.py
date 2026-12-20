@@ -3,6 +3,13 @@ import re
 from .revision_source import checked_sha, source_location
 
 
+def maintainer_branch(number, head, base=None):
+    if type(number) is not int or number < 1:
+        raise ValueError("Invalid PR number")
+    branch = f"maintainer/intake-{number}-{checked_sha(head)[:12]}"
+    return branch if base is None else branch + "-" + checked_sha(base)[:12]
+
+
 def publication_plan(*, pr_number, base_sha, head_sha, current_base_sha,
                      current_head_sha, fork_repository, fork_branch,
                      fork_write_authorized, owner_approved, report):
@@ -27,5 +34,5 @@ def publication_plan(*, pr_number, base_sha, head_sha, current_base_sha,
         return dict(result, status="fork_candidate", repository=repo,
                     branch=fork_branch, expected_sha=head_sha)
     return dict(result, status="maintainer_candidate",
-                branch=f"maintainer/intake-{pr_number}-{head_sha[:12]}",
+                branch=maintainer_branch(pr_number, head_sha, base_sha),
                 parent_sha=head_sha, preserve_original_pr=True)
