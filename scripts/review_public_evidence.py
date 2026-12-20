@@ -8,15 +8,15 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SCHEMA_VERSION = "1.0.0"
+SCHEMA_VERSION = "1.1.0"
 MAX_BYTES = 1_048_576
+MAX_TOTAL_BYTES = 8_388_608
 MAX_FILES = 512
 MAX_FINDINGS = 256
 MAX_JSON_DEPTH = 64
 MAX_JSON_NODES = 100_000
 MAX_DECODE_ROUNDS = 4
 FILE_ATTRIBUTE_REPARSE_POINT = 0x400
-SAFE_POINTER_SEGMENT = re.compile(r"[A-Za-z0-9_.:@-]+")
 JSON_ESCAPE_MARKERS = ("\\u", "\\\\", "\\/", '\\"', "\\n", "\\t", "\\r", "\\b", "\\f")
 
 PATTERNS = {
@@ -31,11 +31,28 @@ PATTERNS = {
 
 LIMITS = {
     "max_bytes": MAX_BYTES,
+    "max_total_bytes": MAX_TOTAL_BYTES,
     "max_files": MAX_FILES,
     "max_findings": MAX_FINDINGS,
     "max_json_depth": MAX_JSON_DEPTH,
     "max_json_nodes": MAX_JSON_NODES,
 }
+
+
+class ScanBudget:
+    def __init__(self):
+        self.files = 0
+        self.bytes = 0
+
+    def reserve_file(self):
+        self.files += 1
+        if self.files > MAX_FILES:
+            raise ReviewRejected("file-limit")
+
+    def add_bytes(self, size):
+        self.bytes += size
+        if self.bytes > MAX_TOTAL_BYTES:
+            raise ReviewRejected("byte-limit")
 
 
 class ReviewRejected(Exception):
@@ -150,16 +167,6 @@ def load_json_document(text):
         raise ReviewRejected("malformed-json") from None
 
 
-def safe_pointer_segment(key):
-    if not isinstance(key, str) or len(key) > 64:
-        return "*"
-    if matching_rules(key) or matching_rules(fully_decode_json_escapes(key)):
-        return "*"
-    if not SAFE_POINTER_SEGMENT.fullmatch(key):
-        return "*"
-    return key.replace("~", "~0").replace("/", "~1")
-
-
 def walk_json_strings(value, pointer="$", depth=0, counter=None):
     if counter is None:
         counter = {"nodes": 0}
@@ -172,12 +179,11 @@ def walk_json_strings(value, pointer="$", depth=0, counter=None):
         yield pointer, value
         return
     if isinstance(value, dict):
-        for key, child in value.items():
-            segment = safe_pointer_segment(key)
-            child_pointer = pointer + "/" + segment
+        for index, key in enumerate(sorted(value)):
+            child_pointer = pointer + "/" + str(index)
             if isinstance(key, str):
                 yield child_pointer + "/<key>", key
-            yield from walk_json_strings(child, child_pointer, depth + 1, counter)
+            yield from walk_json_strings(value[key], child_pointer, depth + 1, counter)
         return
     if isinstance(value, list):
         for index, child in enumerate(value):
@@ -292,20 +298,6 @@ def chain_has_link(path, root):
     return True
 
 
-def relative_display(path, root):
-    child = os.path.realpath(path)
-    parent = os.path.realpath(root)
-    try:
-        relative = os.path.relpath(child, parent)
-    except ValueError:
-        return None
-    if relative in (os.curdir, "."):
-        return Path(root).name
-    if relative.startswith(".."):
-        return None
-    return Path(relative).as_posix()
-
-
 def resolve_under_root(path, root):
     if "\x00" in os.fspath(path) or "\x00" in os.fspath(root):
         raise ReviewRejected("unsafe-path")
@@ -328,7 +320,11 @@ def resolve_under_root(path, root):
     return resolved
 
 
-def open_regular_file(path):
+def walk_failed(error):
+    raise ReviewRejected("unreadable") from error
+
+
+def open_regular_file(path, budget):
     flags = os.O_RDONLY
     if hasattr(os, "O_BINARY"):
         flags |= os.O_BINARY
@@ -344,6 +340,7 @@ def open_regular_file(path):
             raise ReviewRejected("not-regular-file")
         if info.st_size > MAX_BYTES:
             raise ReviewRejected("too-large")
+        budget.add_bytes(info.st_size)
         chunks = []
         remaining = MAX_BYTES + 1
         while remaining > 0:
@@ -365,62 +362,62 @@ def open_regular_file(path):
         raise ReviewRejected("unsupported-encoding") from None
 
 
-def collect_targets(path, root):
+def collect_targets(path, root, budget):
     resolved = resolve_under_root(path, root)
     if resolved.is_file():
-        return [("file", path, resolved)]
+        return [resolved]
     if not resolved.is_dir():
         raise ReviewRejected("not-regular-file")
     targets = []
-    for dirpath, dirnames, filenames in os.walk(resolved, followlinks=False):
-        current = Path(dirpath)
-        if is_link(current):
-            raise ReviewRejected("symlink")
-        dirnames.sort()
-        filenames.sort()
-        for name in list(dirnames):
-            child = current / name
-            if is_link(child):
+    try:
+        walker = os.walk(resolved, followlinks=False, onerror=walk_failed)
+        for dirpath, dirnames, filenames in walker:
+            current = Path(dirpath)
+            if is_link(current):
                 raise ReviewRejected("symlink")
-        for name in filenames:
-            child = current / name
-            if is_link(child):
-                raise ReviewRejected("symlink")
-            if not child.is_file():
-                raise ReviewRejected("not-regular-file")
-            if not within_root(child, root):
-                raise ReviewRejected("path-escape")
-            targets.append(("file", child, child))
-            if len(targets) > MAX_FILES:
-                raise ReviewRejected("file-limit")
+            dirnames.sort()
+            filenames.sort()
+            for name in list(dirnames):
+                child = current / name
+                if is_link(child):
+                    raise ReviewRejected("symlink")
+            for name in filenames:
+                child = current / name
+                if is_link(child):
+                    raise ReviewRejected("symlink")
+                if not child.is_file():
+                    raise ReviewRejected("not-regular-file")
+                if not within_root(child, root):
+                    raise ReviewRejected("path-escape")
+                if budget.files + len(targets) + 1 > MAX_FILES:
+                    raise ReviewRejected("file-limit")
+                targets.append(child)
+    except ReviewRejected:
+        raise
+    except OSError:
+        raise ReviewRejected("unreadable") from None
+    if not targets:
+        raise ReviewRejected("empty-scan")
     return targets
 
 
-def review_file(path, root):
+def review_file(path, root, budget):
     resolved = resolve_under_root(path, root)
     if not resolved.is_file():
         raise ReviewRejected("not-regular-file")
-    text = open_regular_file(resolved)
+    text = open_regular_file(resolved, budget)
     require_json = resolved.suffix.lower() == ".json"
     findings = review_text(text, resolved, require_json=require_json)
     status = "findings" if findings else "clean"
     return {
-        "path": relative_display(resolved, root),
         "status": status,
         "reason": None,
         "findings": findings,
     }
 
 
-def rejected_input(path, root, reason):
-    display = None
-    try:
-        if within_root(path, root) and not is_link(path):
-            display = relative_display(path, root)
-    except (OSError, ValueError, TypeError):
-        display = None
+def rejected_input(reason):
     return {
-        "path": display,
         "status": "rejected",
         "reason": reason,
         "findings": [],
@@ -428,46 +425,52 @@ def rejected_input(path, root, reason):
 
 
 def review_paths(paths, root=ROOT):
+    if not paths:
+        return [rejected_input("empty-scan")]
     results = []
+    budget = ScanBudget()
     root = Path(root)
     try:
         root = root.resolve(strict=True)
     except OSError:
-        return [{
-            "index": index,
-            "path": None,
-            "status": "rejected",
-            "reason": "unreadable",
-            "findings": [],
-        } for index, _ in enumerate(paths, 1)]
+        return [rejected_input("unreadable") for _ in paths]
     for path in paths:
         path = Path(path)
         try:
-            targets = collect_targets(path, root)
+            targets = collect_targets(path, root, budget)
         except ReviewRejected as exc:
-            results.append(rejected_input(path, root, exc.reason))
+            results.append(rejected_input(exc.reason))
+            if exc.reason in ("file-limit", "byte-limit"):
+                return number_inputs(results or [rejected_input(exc.reason)])
             continue
-        for _, original, resolved in targets:
+        for resolved in targets:
             try:
-                results.append(review_file(resolved, root))
+                budget.reserve_file()
+                results.append(review_file(resolved, root, budget))
             except ReviewRejected as exc:
-                results.append(rejected_input(original, root, exc.reason))
+                results.append(rejected_input(exc.reason))
+                if exc.reason in ("file-limit", "byte-limit"):
+                    return number_inputs(results)
+    if not results:
+        return [rejected_input("empty-scan")]
+    return number_inputs(results)
+
+
+def number_inputs(results):
     numbered = []
     for index, item in enumerate(results, 1):
-        record = {
+        numbered.append({
             "index": index,
-            "path": item["path"],
             "status": item["status"],
             "reason": item["reason"],
             "findings": item["findings"],
-        }
-        numbered.append(record)
+        })
     return numbered
 
 
 def build_report(paths, root=ROOT):
     inputs = review_paths(paths, root)
-    ok = all(item["status"] == "clean" for item in inputs)
+    ok = bool(inputs) and all(item["status"] == "clean" for item in inputs)
     return {
         "schema_version": SCHEMA_VERSION,
         "tool": "review_public_evidence",

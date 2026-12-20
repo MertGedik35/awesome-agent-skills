@@ -83,5 +83,7 @@ jobs:
       - run: python -m unittest discover -s tests -v
       - name: Review public evidence for credential and path signals
         run: python scripts/review_public_evidence.py --format json evidence
+      - name: Validate committed evidence registry
+        run: python scripts/validate_evidence.py --revisions evidence/revisions.json --evaluations evidence/evaluations.json
       - run: python scripts/validate_requirements.py
       - run: python scripts/evidence_index.py --check

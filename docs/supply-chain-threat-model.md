@@ -22,11 +22,11 @@ Use fictional project names, synthetic inputs and public upstream identifiers. D
 
 ## Automated public evidence review
 
-Maintainers can run `python scripts/review_public_evidence.py evidence` as an offline gate. The scanner reads only regular UTF-8 files under an approved root, rejects symlinks and escaping paths, and fails closed on oversized, unreadable, non-UTF-8 or malformed JSON input. It inspects raw text, JSON-escaped text and decoded JSON strings. Findings contain rule IDs and locations only.
+Maintainers can run `python scripts/review_public_evidence.py evidence` as an offline gate. The scanner reads only regular UTF-8 files under an approved root, rejects symlinks and escaping paths, and fails closed on oversized, unreadable, non-UTF-8, malformed JSON, empty or incomplete directory scans. It inspects raw text, JSON-escaped text and decoded JSON strings. Findings contain rule IDs and structural locations only.
 
-`--format json` emits a stable report for later contribution automation: `schema_version`, `ok`, documented limits, and per-input `status`, `reason` and redacted `findings`. Reports must not include matched secrets, personal paths or absolute filesystem locations. Default text output remains suitable for CI logs.
+`--format json` emits a stable report for later contribution automation: `schema_version`, `ok`, documented limits, and per-input opaque `index`, `status`, `reason` and redacted `findings`. Reports must not include matched secrets, untrusted filenames, JSON object keys, personal paths or absolute filesystem locations. Default text output remains suitable for CI logs.
 
-Current limits are 1 MiB per file, 512 files per directory walk, 256 findings, JSON depth 64 and 100000 JSON nodes. These bounds protect reviewers from resource exhaustion; they are not a catalog-size cap.
+Current limits are 1 MiB per file, 8 MiB total bytes, 512 files across all supplied inputs, 256 findings, JSON depth 64 and 100000 JSON nodes. These bounds protect reviewers from resource exhaustion; they are not a catalog-size cap.
 
 Static signals are incomplete. They do not prove that evidence is public, that a skill is safe, or that a contribution is accepted. Human review remains required. Contributors are not required to run this tool.
 

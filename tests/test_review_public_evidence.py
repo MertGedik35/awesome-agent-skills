@@ -6,9 +6,12 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from scripts.review_public_evidence import (
     MAX_BYTES,
+    MAX_FILES,
+    MAX_TOTAL_BYTES,
     build_report,
     render_json,
     review_signals,
@@ -124,11 +127,13 @@ class PublicEvidenceCliTests(unittest.TestCase):
             self.assertTrue(stdout_a.endswith("\n"))
             self.assertNotIn("\r", stdout_a)
             report = json.loads(stdout_a)
-            self.assertEqual(report["schema_version"], "1.0.0")
+            self.assertEqual(report["schema_version"], "1.1.0")
             self.assertEqual(report["tool"], "review_public_evidence")
             self.assertTrue(report["ok"])
-            self.assertEqual(report["inputs"][0]["path"], "sample.json")
+            self.assertNotIn("path", report["inputs"][0])
+            self.assertEqual(report["inputs"][0]["index"], 1)
             self.assertEqual(report["inputs"][0]["status"], "clean")
+            self.assertNotIn("sample.json", stdout_a)
             self.assertEqual(stdout_a, render_json(build_report([sample], root)))
 
     def test_malformed_and_duplicate_json_fail_closed(self):
@@ -182,14 +187,15 @@ class PublicEvidenceCliTests(unittest.TestCase):
             report = json.loads(stdout)
             self.assertEqual(result.returncode, 1)
             self.assertEqual(report["inputs"][0]["reason"], "path-escape")
-            self.assertIsNone(report["inputs"][0]["path"])
+            self.assertNotIn("path", report["inputs"][0])
             self.assertNotIn("outside.json", stdout + stderr)
             result, stdout, _ = self.review(root, missing)
             self.assertEqual(json.loads(stdout)["inputs"][0]["reason"], "unreadable")
             result, stdout, _ = self.review(root, nested.parent)
             report = json.loads(stdout)
             self.assertEqual(result.returncode, 0)
-            self.assertEqual(report["inputs"][0]["path"], "nested/clean.json")
+            self.assertEqual(report["inputs"][0]["index"], 1)
+            self.assertNotIn("nested/clean.json", stdout)
 
     def test_symlink_inputs_are_rejected(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -248,7 +254,8 @@ class PublicEvidenceCliTests(unittest.TestCase):
             self.assertEqual(result.returncode, 0, stdout + stderr)
             report = json.loads(stdout)
             self.assertTrue(report["ok"])
-            self.assertEqual(report["inputs"][0]["path"], "sample.json")
+            self.assertEqual(report["inputs"][0]["index"], 1)
+            self.assertNotIn("sample.json", stdout)
             mixed = run_cli(
                 ["--root", short, "--format", "json", str(sample)],
                 cwd=root,
@@ -268,6 +275,98 @@ class PublicEvidenceCliTests(unittest.TestCase):
             result, stdout, _ = self.review(root, sample)
             self.assertEqual(result.returncode, 0, stdout)
             self.assertTrue(json.loads(stdout)["ok"])
+
+    def test_reports_omit_untrusted_filenames_and_json_keys(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            secret_name = TOKEN + ".json"
+            named = self.write(root, secret_name, json.dumps({
+                TOKEN: "ok",
+                USER_PATH: {"note": "safe"},
+            }))
+            result, stdout, stderr = self.review(root, named, fmt="json")
+            text_result, text_stdout, text_stderr = self.review(root, named, fmt="text")
+            combined = stdout + stderr + text_stdout + text_stderr
+            self.assertEqual(result.returncode, 1)
+            self.assertEqual(text_result.returncode, 1)
+            self.assertIn("github-token", stdout)
+            self.assertIn("local-user-path", stdout)
+            self.assertNotIn(TOKEN, combined)
+            self.assertNotIn("fictional-user", combined)
+            self.assertNotIn(secret_name, combined)
+            report = json.loads(stdout)
+            self.assertNotIn("path", report["inputs"][0])
+            pointers = [item["pointer"] for item in report["inputs"][0]["findings"]]
+            self.assertTrue(pointers)
+            self.assertTrue(all(pointer is None or TOKEN not in pointer for pointer in pointers))
+            self.assertTrue(all(pointer is None or "fictional-user" not in pointer for pointer in pointers))
+
+    def test_global_file_and_byte_budgets_apply_across_inputs(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            first = root / "a"
+            second = root / "b"
+            first.mkdir()
+            second.mkdir()
+            half = MAX_FILES // 2
+            for index in range(half):
+                self.write(first, "f%03d.json" % index, '{"ok":true}')
+            for index in range(MAX_FILES - half + 1):
+                self.write(second, "f%03d.json" % index, '{"ok":true}')
+            result, stdout, _ = self.review(root, first, second)
+            report = json.loads(stdout)
+            self.assertEqual(result.returncode, 1)
+            self.assertFalse(report["ok"])
+            self.assertTrue(any(item["reason"] == "file-limit" for item in report["inputs"]))
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            payload = '{"pad":"%s"}' % ("a" * (MAX_BYTES - 32))
+            paths = []
+            written = 0
+            index = 0
+            while written <= MAX_TOTAL_BYTES:
+                path = self.write(root, "blob%02d.json" % index, payload)
+                paths.append(path)
+                written += path.stat().st_size
+                index += 1
+            result, stdout, _ = self.review(root, *paths)
+            report = json.loads(stdout)
+            self.assertEqual(result.returncode, 1)
+            self.assertTrue(any(item["reason"] == "byte-limit" for item in report["inputs"]))
+
+    def test_directory_walk_errors_fail_closed(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            nested = root / "nested"
+            nested.mkdir()
+            self.write(nested, "clean.json", '{"ok":true}')
+
+            def broken_walk(*args, **kwargs):
+                onerror = kwargs.get("onerror")
+                if onerror is not None:
+                    onerror(PermissionError("denied"))
+                return iter(())
+
+            with patch("scripts.review_public_evidence.os.walk", side_effect=broken_walk):
+                report = build_report([nested], root)
+            self.assertFalse(report["ok"])
+            self.assertEqual(report["inputs"][0]["status"], "rejected")
+            self.assertEqual(report["inputs"][0]["reason"], "unreadable")
+
+    def test_empty_scans_are_rejected(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            empty = root / "empty"
+            empty.mkdir()
+            result, stdout, stderr = self.review(root, empty)
+            report = json.loads(stdout)
+            self.assertEqual(result.returncode, 1)
+            self.assertFalse(report["ok"])
+            self.assertEqual(report["inputs"][0]["reason"], "empty-scan")
+            self.assertEqual(stderr, "")
+            programmatic = build_report([], root)
+            self.assertFalse(programmatic["ok"])
+            self.assertEqual(programmatic["inputs"][0]["reason"], "empty-scan")
 
 
 if __name__ == "__main__":
