@@ -5,19 +5,19 @@
 [![GitHub stars](https://img.shields.io/github/stars/MertGedik35/awesome-agent-skills)](https://github.com/MertGedik35/awesome-agent-skills/stargazers)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 
-**Discover useful Agent Skills, compare real adoption signals, and find the right capabilities for your next task.**
+**The open discovery index for Agent Skills.**
 
 230 individual skills · 35 upstream repositories · 28 categories
 
 An independent, human- and agent-readable catalog for the open [Agent Skills standard](https://agentskills.io/). No required framework, model, agent host, installer or cloud service. Every listing points to the original publisher; third-party skills are not copied here.
 
-## Get started
+## Quick start
 
 - **For people:** Browse by category, compare measured adoption, and follow the skill's upstream documentation to install it.
 - **For agents:** Read [skills.json](skills.json) and [metrics.json](metrics.json), or use the [discovery skill](skills/discover-agent-skills/SKILL.md).
 - **For contributors:** Suggest a public, useful skill via a PR or issue. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
-### Ask your agent
+### One prompt. No required installation.
 
 ```text
 Before beginning implementation, inspect my project and identify the capabilities actually required.
@@ -31,13 +31,41 @@ Record the source and resolved commit, and use the installed skills when relevan
 
 This works as a text instruction even when an agent does not support installing a discovery skill. Installation and activation depend on your host. See [Agent integration](AGENT_USAGE.md).
 
+## Why this index?
+
+- **Open and independent:** No required model, framework, installer or cloud service for discovery.
+- **Evidence-aware selection:** Compare dated adoption observations, pinned source revisions and available requirements evidence.
+- **Built for humans and agents:** Browse categories or read structured JSON directly from GitHub.
+- **Selective access:** Fetch relevant evidence without loading the entire evidence registry.
+- **Transparent limitations:** Missing evidence is unknown; listings are not security certifications.
+
+Explore [source revisions](evidence/revisions.json), [requirements](evidence/requirements.json) and the [selective evidence index](evidence/index/routes.json). Requirements coverage is partial.
+
 ## Browse by category
 
-[Agent skills &amp; tooling](docs/categories/agents.md) · [AI &amp; machine learning](docs/categories/ai.md) · [Backend development](docs/categories/backend.md) · [Browser &amp; automation](docs/categories/automation.md) · [Business &amp; finance](docs/categories/business.md) · [Cloud &amp; DevOps](docs/categories/cloud.md) · [Data &amp; analytics](docs/categories/data.md) · [Databases](docs/categories/databases.md) · [Design &amp; user experience](docs/categories/design.md) · [Desktop development](docs/categories/desktop.md) · [Developer tools](docs/categories/devtools.md) · [Documents &amp; presentations](docs/categories/documents.md) · [Education &amp; mathematics](docs/categories/education.md) · [Frontend development](docs/categories/frontend.md) · [Game development](docs/categories/games.md) · [Marketing &amp; growth](docs/categories/marketing.md) · [Media &amp; creative work](docs/categories/media.md) · [Mobile development](docs/categories/mobile.md) · [Planning &amp; product development](docs/categories/planning.md) · [Productivity &amp; communication](docs/categories/productivity.md) · [Programming languages](docs/categories/languages.md) · [Research &amp; knowledge](docs/categories/research.md) · [Science &amp; engineering](docs/categories/engineering.md) · [Security &amp; privacy](docs/categories/security.md) · [Software architecture](docs/categories/architecture.md) · [Software development](docs/categories/software.md) · [Testing &amp; quality](docs/categories/testing.md) · [Writing &amp; documentation](docs/categories/writing.md)
+| Category | Category |
+| --- | --- |
+| [Agent skills &amp; tooling](docs/categories/agents.md) | [AI &amp; machine learning](docs/categories/ai.md) |
+| [Backend development](docs/categories/backend.md) | [Browser &amp; automation](docs/categories/automation.md) |
+| [Business &amp; finance](docs/categories/business.md) | [Cloud &amp; DevOps](docs/categories/cloud.md) |
+| [Data &amp; analytics](docs/categories/data.md) | [Databases](docs/categories/databases.md) |
+| [Design &amp; user experience](docs/categories/design.md) | [Desktop development](docs/categories/desktop.md) |
+| [Developer tools](docs/categories/devtools.md) | [Documents &amp; presentations](docs/categories/documents.md) |
+| [Education &amp; mathematics](docs/categories/education.md) | [Frontend development](docs/categories/frontend.md) |
+| [Game development](docs/categories/games.md) | [Marketing &amp; growth](docs/categories/marketing.md) |
+| [Media &amp; creative work](docs/categories/media.md) | [Mobile development](docs/categories/mobile.md) |
+| [Planning &amp; product development](docs/categories/planning.md) | [Productivity &amp; communication](docs/categories/productivity.md) |
+| [Programming languages](docs/categories/languages.md) | [Research &amp; knowledge](docs/categories/research.md) |
+| [Science &amp; engineering](docs/categories/engineering.md) | [Security &amp; privacy](docs/categories/security.md) |
+| [Software architecture](docs/categories/architecture.md) | [Software development](docs/categories/software.md) |
+| [Testing &amp; quality](docs/categories/testing.md) | [Writing &amp; documentation](docs/categories/writing.md) |
 
 ## Discover by adoption
 
 These are observations, not editorial quality scores. Install figures come from skills.sh and are not counts of unique people or all installations. Stars and forks belong to the **source repository**, not to each individual skill. Rounded display counts stay labeled as such; dates and provenance are in [metrics.json](metrics.json).
+
+<details>
+<summary>Most installed skills in this catalog (top 20)</summary>
 
 ### Most installed skills in this catalog
 
@@ -64,6 +92,11 @@ These are observations, not editorial quality scores. Install figures come from 
 | [vercel-react-best-practices](https://github.com/vercel-labs/agent-skills/blob/main/skills/react-best-practices/SKILL.md) | [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills) | Software development | [1.0M](https://skills.sh/vercel-labs/agent-skills/vercel-react-best-practices) | 2026-12-18 |
 | [web-design-guidelines](https://github.com/vercel-labs/agent-skills/blob/main/skills/web-design-guidelines/SKILL.md) | [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills) | Design & user experience | [997.5K](https://skills.sh/vercel-labs/agent-skills) | 2026-12-18 |
 
+</details>
+
+<details>
+<summary>Most starred source repositories (top 20)</summary>
+
 ### Most starred source repositories
 
 | Repository | Stars | Forks | Listed skills | Observed |
@@ -88,6 +121,8 @@ These are observations, not editorial quality scores. Install figures come from 
 | [trailofbits/skills](https://github.com/trailofbits/skills) | [9,029](https://api.github.com/repos/trailofbits/skills) | [802](https://api.github.com/repos/trailofbits/skills) | 8 | 2026-12-18 |
 | [expo/skills](https://github.com/expo/skills) | [4,423](https://api.github.com/repos/expo/skills) | [304](https://api.github.com/repos/expo/skills) | 4 | 2026-12-18 |
 | [cloudflare/skills](https://github.com/cloudflare/skills) | [3,733](https://api.github.com/repos/cloudflare/skills) | [397](https://api.github.com/repos/cloudflare/skills) | 2 | 2026-12-18 |
+
+</details>
 
 For current ecosystem-wide discovery beyond this selected catalog, see the [skills.sh live leaderboard](https://skills.sh/), including its trending view. To compare recent repository growth in this catalog, run the optional metrics refresh twice on different dates; no historical growth is invented.
 
