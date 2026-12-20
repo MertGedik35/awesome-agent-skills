@@ -4000,6 +4000,18 @@
       "directory_tree": "9e095cd3c3257e13a21d95045f3508c3e45d0c16",
       "declared_version": null,
       "observed_on": "2026-12-19"
+    },
+    {
+      "skill_id": "leadsets/leadsets-skills@outbound-prospect-list",
+      "commit": "cc01ac40ba69ec0b19852bf938195ab4c41200ed",
+      "manifest_blob": "bff4cc79384cec9bc9de1716a4e47d0ae4ce216d",
+      "directory_tree": "17cf6d93dcc5879655a4526795a3134f286217bf",
+      "declared_version": "1.0",
+      "observed_on": "2026-12-20",
+      "source": {
+        "repository": "leadsets/leadsets-skills",
+        "skill_path": "skills/outbound-prospect-list"
+      }
     }
   ]
 }
