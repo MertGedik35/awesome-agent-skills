@@ -7,7 +7,7 @@
 
 **Discover useful Agent Skills, compare real adoption signals, and find the right capabilities for your next task.**
 
-202 individual skills · 32 upstream repositories · 28 categories
+229 individual skills · 34 upstream repositories · 28 categories
 
 An independent, human- and agent-readable catalog for the open [Agent Skills standard](https://agentskills.io/). No required framework, model, agent host, installer or cloud service. Every listing points to the original publisher; third-party skills are not copied here.
 
@@ -71,6 +71,7 @@ These are observations, not editorial quality scores. Install figures come from 
 | [mattpocock/skills](https://github.com/mattpocock/skills) | [351,556](https://api.github.com/repos/mattpocock/skills) | [29,807](https://api.github.com/repos/mattpocock/skills) | 14 | 2026-12-18 |
 | [obra/superpowers](https://github.com/obra/superpowers) | [340,162](https://api.github.com/repos/obra/superpowers) | [30,282](https://api.github.com/repos/obra/superpowers) | 9 | 2026-12-18 |
 | [anthropics/skills](https://github.com/anthropics/skills) | [209,263](https://api.github.com/repos/anthropics/skills) | [24,498](https://api.github.com/repos/anthropics/skills) | 17 | 2026-12-18 |
+| [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) | [125,843](https://api.github.com/repos/addyosmani/agent-skills) | [13,123](https://api.github.com/repos/addyosmani/agent-skills) | 26 | 2026-12-20 |
 | [heygen-com/hyperframes](https://github.com/heygen-com/hyperframes) | [109,913](https://api.github.com/repos/heygen-com/hyperframes) | [10,246](https://api.github.com/repos/heygen-com/hyperframes) | 4 | 2026-12-18 |
 | [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills) | [66,996](https://api.github.com/repos/coreyhaines31/marketingskills) | [10,022](https://api.github.com/repos/coreyhaines31/marketingskills) | 15 | 2026-12-18 |
 | [K-Dense-AI/scientific-agent-skills](https://github.com/K-Dense-AI/scientific-agent-skills) | [60,912](https://api.github.com/repos/K-Dense-AI/scientific-agent-skills) | [5,301](https://api.github.com/repos/K-Dense-AI/scientific-agent-skills) | 22 | 2026-12-18 |
@@ -87,7 +88,6 @@ These are observations, not editorial quality scores. Install figures come from 
 | [trailofbits/skills](https://github.com/trailofbits/skills) | [9,029](https://api.github.com/repos/trailofbits/skills) | [802](https://api.github.com/repos/trailofbits/skills) | 8 | 2026-12-18 |
 | [expo/skills](https://github.com/expo/skills) | [4,423](https://api.github.com/repos/expo/skills) | [304](https://api.github.com/repos/expo/skills) | 4 | 2026-12-18 |
 | [cloudflare/skills](https://github.com/cloudflare/skills) | [3,733](https://api.github.com/repos/cloudflare/skills) | [397](https://api.github.com/repos/cloudflare/skills) | 2 | 2026-12-18 |
-| [vuejs-ai/skills](https://github.com/vuejs-ai/skills) | [3,466](https://api.github.com/repos/vuejs-ai/skills) | [207](https://api.github.com/repos/vuejs-ai/skills) | 3 | 2026-12-18 |
 
 For current ecosystem-wide discovery beyond this selected catalog, see the [skills.sh live leaderboard](https://skills.sh/), including its trending view. To compare recent repository growth in this catalog, run the optional metrics refresh twice on different dates; no historical growth is invented.
 

@@ -112,6 +112,63 @@
           "source_blob": "2b63efb42ec0ed6884b33a2e4e0bf9eb3383a1dd"
         }
       ]
+    },
+    {
+      "skill_id": "a7s-ai/a7s@a7s-analytics",
+      "commit": "2ebe5f17458cd4c5c026d88a8c0442d3f89e6ce7",
+      "directory_tree": "29f230f7ad879429db9d30bdb196b0e311196b0c",
+      "observed_on": "2026-12-20",
+      "reporter": "maintainer static source review (PR #33)",
+      "affiliation": "maintainer",
+      "requirements": [
+        {
+          "capability": "runtime.nodejs-18",
+          "necessity": "required",
+          "source_path": "SKILL.md",
+          "source_blob": "adac6187cf0c0573671bd2191c0610ce727aa66a"
+        },
+        {
+          "capability": "filesystem.read-local-repository",
+          "necessity": "required",
+          "source_path": "scripts/inventory-analytics.mjs",
+          "source_blob": "d755fe9c1d9b23a0ef1287d4f6797a66403f318f"
+        },
+        {
+          "capability": "service.a7s-workspace",
+          "necessity": "conditional",
+          "condition": "User proceeds with dual-track migration or parity verification",
+          "source_path": "SKILL.md",
+          "source_blob": "adac6187cf0c0573671bd2191c0610ce727aa66a"
+        },
+        {
+          "capability": "credential.public-site-key",
+          "necessity": "conditional",
+          "condition": "User proceeds with dual-track installation",
+          "source_path": "SKILL.md",
+          "source_blob": "adac6187cf0c0573671bd2191c0610ce727aa66a"
+        },
+        {
+          "capability": "network.a7s-ai",
+          "necessity": "conditional",
+          "condition": "Dual-track script installation, hosted analytics, or remote MCP is used",
+          "source_path": "SKILL.md",
+          "source_blob": "adac6187cf0c0573671bd2191c0610ce727aa66a"
+        },
+        {
+          "capability": "mcp.a7s-remote",
+          "necessity": "conditional",
+          "condition": "Parity verification uses the remote MCP instead of exported CSVs",
+          "source_path": "SKILL.md",
+          "source_blob": "adac6187cf0c0573671bd2191c0610ce727aa66a"
+        },
+        {
+          "capability": "user.approve-legacy-removal",
+          "necessity": "conditional",
+          "condition": "Stage 2 cutover removes legacy trackers",
+          "source_path": "SKILL.md",
+          "source_blob": "adac6187cf0c0573671bd2191c0610ce727aa66a"
+        }
+      ]
     }
   ]
 }
