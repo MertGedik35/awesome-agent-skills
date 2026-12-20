@@ -40,10 +40,10 @@ def publish_bound(report, files, decision, *, repository, expected_owner,
                   pr_number, route, identity_request, backend):
     """Production boundary: authenticate, bind live destination, then publish."""
     from .intake_bound_approval import bound_approval
-    from .intake_github import pr_metadata
+    from .intake_github import live_metadata
     if not authenticate_owner(identity_request, repository, expected_owner):
         return {"status": "blocked_pending_review"}
-    metadata = pr_metadata(repository, pr_number, request=identity_request)
+    metadata = live_metadata(repository, pr_number, request=identity_request)
     if decision != bound_approval(report, files, repository, pr_number, metadata, route):
         return {"status": "blocked_pending_review"}
     return publish_reviewed(report, files, approval_payload(report, files),

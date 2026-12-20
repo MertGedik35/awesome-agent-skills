@@ -14,6 +14,10 @@ MAX_BYTES = 16 * 1024 * 1024
 def read_catalog(path):
     with Path(path).open("rb") as stream:
         raw = stream.read(MAX_BYTES + 1)
+    return parse_catalog(raw)
+
+
+def parse_catalog(raw):
     if len(raw) > MAX_BYTES:
         raise ValueError("Catalog exceeds intake byte budget")
     def unique(pairs):

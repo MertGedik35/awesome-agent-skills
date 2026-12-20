@@ -36,3 +36,10 @@ def current_main(repository, request=gh_request):
     if ref.get("ref") != "refs/heads/main" or ref["object"]["type"] != "commit":
         raise ValueError("Unexpected main ref")
     return checked_sha(ref["object"]["sha"])
+
+
+def live_metadata(repository, number, request=gh_request):
+    """Bind preparation and publication to the actual main ref, not PR base cache."""
+    metadata = pr_metadata(repository, number, request=request)
+    metadata["base_sha"] = current_main(repository, request=request)
+    return metadata
