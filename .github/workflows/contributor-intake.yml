@@ -4,43 +4,61 @@ on:
     branches: [main]
     paths:
       - skills.json
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: 'Open PR number to inspect against its exact recorded base and head'
+        required: true
+        type: number
 concurrency:
-  group: contributor-intake-${{ github.event.pull_request.number }}
+  group: contributor-intake-${{ github.event.pull_request.number || inputs.pr_number || github.run_id }}
   cancel-in-progress: true
 permissions:
   contents: read
 jobs:
   inspect-delta:
+    if: github.event_name != 'workflow_dispatch' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: ${{ github.event.pull_request.base.sha }}
+          # Use trusted main workflow code even for PRs opened before intake was introduced.
+          ref: ${{ github.sha }}
           persist-credentials: false
           fetch-depth: 0
       - name: Inspect exact submitted data using base code only
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_NUMBER: ${{ github.event.pull_request.number || inputs.pr_number }}
           GITHUB_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           umask 077
+          [[ "$PR_NUMBER" =~ ^[0-9]+$ ]]
+          if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]]; then
+            # Read the open PR's exact identities with a read-only token.
+            metadata="$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER")"
+            test "$(jq -r '.state' <<<"$metadata")" = open
+            test "$(jq -r '.base.ref' <<<"$metadata")" = main
+            test "$(jq -r '.base.repo.full_name' <<<"$metadata")" = "$GITHUB_REPOSITORY"
+            BASE_SHA="$(jq -r '.base.sha' <<<"$metadata")"
+            HEAD_SHA="$(jq -r '.head.sha' <<<"$metadata")"
+          fi
           [[ "$BASE_SHA" =~ ^[0-9a-f]{40}$ ]]
           [[ "$HEAD_SHA" =~ ^[0-9a-f]{40}$ ]]
-          [[ "$PR_NUMBER" =~ ^[0-9]+$ ]]
           git fetch --no-tags origin "refs/pull/$PR_NUMBER/head"
           test "$(git rev-parse FETCH_HEAD)" = "$HEAD_SHA"
           # Inspect contributor-only changes from the shared ancestor, even if
           # main has moved since the PR was opened. The submitted skills.json
-          # is still compared against the exact current base catalog below.
+          # is still compared against the PR-reported base catalog below.
           MERGE_BASE="$(git merge-base "$BASE_SHA" "$HEAD_SHA")"
           test -n "$MERGE_BASE"
           if ! git diff --no-renames --name-only -z "$MERGE_BASE" "$HEAD_SHA" | python -m scripts.intake_changed_paths; then
             echo 'Non-catalog or unsafe submitted paths: manual review required; intake not performed.'
-            exit 0
+            exit 1
           fi
           echo 'Submitted generated files are untrusted; only skills.json is inspected, and derived outputs must be regenerated.'
           for sha in "$BASE_SHA" "$HEAD_SHA"; do
