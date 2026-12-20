@@ -79,7 +79,6 @@ jobs:
           python -m scripts.intake_summary "$RUNNER_TEMP/intake.json" >> "$GITHUB_STEP_SUMMARY"
           test "$result" = 0
           python -m scripts.intake_maintainer --repository "$GITHUB_REPOSITORY" --pr "$PR_NUMBER" --bundle "$RUNNER_TEMP/intake.json" --base-directory . --route maintainer --output "$RUNNER_TEMP/approval.json"
-          python -m scripts.intake_candidate_summary "$RUNNER_TEMP/approval.json" | tee -a "$GITHUB_STEP_SUMMARY"
           # Overlay only generated outputs onto the trusted checkout, never PR code.
           python -m scripts.intake_materialize "$RUNNER_TEMP/approval.json" .
           python scripts/catalog.py check
@@ -91,4 +90,10 @@ jobs:
           diff -r evidence/index "$RUNNER_TEMP/candidate-index"
           git show "$BASE_SHA:evidence/revisions.json" > "$RUNNER_TEMP/base-revisions.json"
           python scripts/check_evidence_history.py "$RUNNER_TEMP/base-revisions.json" evidence/revisions.json
+          # Recheck live identities after validation before emitting a receipt.
+          metadata="$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER")"
+          test "$(jq -r '.state' <<<"$metadata")" = open
+          test "$(jq -r '.base.sha' <<<"$metadata")" = "$BASE_SHA"
+          test "$(jq -r '.head.sha' <<<"$metadata")" = "$HEAD_SHA"
+          python -m scripts.intake_candidate_summary "$RUNNER_TEMP/approval.json" | tee "$RUNNER_TEMP/candidate-receipt.json" | tee -a "$GITHUB_STEP_SUMMARY"
           echo 'Candidate offline validation passed (Linux only; publication and exact-head CI pending).' >> "$GITHUB_STEP_SUMMARY"
