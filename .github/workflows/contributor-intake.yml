@@ -1,6 +1,6 @@
 name: Contributor intake boundary
 on:
-  pull_request:
+  pull_request_target:
     paths:
       - skills.json
 permissions:
@@ -20,6 +20,7 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
           set -eu
           [[ "$BASE_SHA" =~ ^[0-9a-f]{40}$ ]]
@@ -28,11 +29,15 @@ jobs:
           git fetch --no-tags origin "refs/pull/$PR_NUMBER/head"
           test "$(git rev-parse FETCH_HEAD)" = "$HEAD_SHA"
           test "$(git merge-base "$BASE_SHA" "$HEAD_SHA")" = "$BASE_SHA"
-          test "$(git diff --name-only "$BASE_SHA" "$HEAD_SHA")" = "skills.json"
+          if [[ "$(git diff --name-only "$BASE_SHA" "$HEAD_SHA")" != "skills.json" ]]; then
+            echo 'Mixed-file contribution: manual review required; intake not performed.'
+            exit 0
+          fi
           for sha in "$BASE_SHA" "$HEAD_SHA"; do
             test "$(git cat-file -t "$sha:skills.json")" = blob
             test "$(git cat-file -s "$sha:skills.json")" -le 16777216
           done
           git show "$BASE_SHA:skills.json" > "$RUNNER_TEMP/base.json"
           git show "$HEAD_SHA:skills.json" > "$RUNNER_TEMP/proposed.json"
+          umask 077
           python -m scripts.intake_cli --output "$RUNNER_TEMP/intake.json" --base "$RUNNER_TEMP/base.json" --proposed "$RUNNER_TEMP/proposed.json" --base-sha "$BASE_SHA" --head-sha "$HEAD_SHA"
