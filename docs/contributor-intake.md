@@ -49,3 +49,7 @@ Reconciliation is read-only and checks the deterministic fallback branch. Creati
 Per-run budgets protect the review process, not catalog size: 200 requests, a cooperative 120-second deadline, 256 KiB per reviewed blob, 2 MiB per skill, 16 MiB aggregate inventory and 16,384 aggregate file entries. Individual requests can exceed the cooperative deadline. Unsupported files or exhausted budgets require manual review. Static scanning cannot establish safety or functional compatibility. License candidates require human interpretation.
 
 Synthetic source tests and disposable local Git repositories do not establish live GitHub fork permissions or credentials. Verify both routes, exact candidate CI and attribution before accepting production operation. Never bypass branch protection. A maintainer must separately approve the final merge.
+
+### Automated read-only candidate preparation
+
+After successful inspection, the trusted Actions workflow invokes the existing maintainer preparation gate with pinned schema dependencies and the exact live PR identities. It regenerates candidate files and emits only a safe summary, candidate hash and route-bound decision digest. The maintainer route is used for preparation only; it does not establish fork permissions, approval, publication or candidate CI. Raw bundles remain ephemeral on the runner and are not uploaded to public artifacts. A later publication stage must securely reproduce or retain the exact reviewed candidate and revalidate live identities; the digest alone is not authorization.
