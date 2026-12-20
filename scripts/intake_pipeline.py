@@ -7,6 +7,10 @@ from .intake_license import license_candidates
 from .intake_requirements import requirement_signals
 
 
+MAX_INTAKE_REVIEW_BYTES = 16 * 1024 * 1024
+MAX_INTAKE_ENTRIES = 16384
+
+
 def inspect_contribution(base, proposed, *, base_sha, head_sha, observed_on,
                          request, request_budget=200, time_budget_seconds=120):
     transport = BoundedRequests(request, request_budget=request_budget,
@@ -20,6 +24,7 @@ def inspect_contribution(base, proposed, *, base_sha, head_sha, observed_on,
     if report["status"] == "blocked":
         return report, candidate, evidence
     records = {r["skill_id"]: r for r in evidence["records"]}
+    total_bytes = total_entries = 0
     for skill in candidate["skills"]:
         if skill["id"] not in records:
             continue
@@ -28,6 +33,10 @@ def inspect_contribution(base, proposed, *, base_sha, head_sha, observed_on,
         repo = source["repository"]
         try:
             files = inventory(repo, record["directory_tree"], transport)
+            total_entries += len(files)
+            total_bytes += sum(f["size"] for f in files)
+            if total_entries > MAX_INTAKE_ENTRIES or total_bytes > MAX_INTAKE_REVIEW_BYTES:
+                raise ValueError("Aggregate intake inventory budget exceeded")
             manifest = next(f for f in files if f["path"] == "SKILL.md")
             if manifest["blob"] != record["manifest_blob"]:
                 raise ValueError("Manifest inventory mismatch")
@@ -51,5 +60,7 @@ def inspect_contribution(base, proposed, *, base_sha, head_sha, observed_on,
             break
     if report["status"] != "blocked":
         report["status"] = "human_review_required"
+    report["inventory_entries"] = total_entries
+    report["inventory_bytes"] = total_bytes
     report["requests"] = transport.requests
     return report, candidate, evidence
