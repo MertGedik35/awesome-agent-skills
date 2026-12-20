@@ -29,11 +29,13 @@ class GitBackend:
     def current_pr_identities(self, number):
         return self.identities(number)
 
-    def stage_commit(self, *, parent, files):
+    def stage_commit(self, *, parent, files, base=None):
         checked_sha(parent)
+        if base is not None:
+            checked_sha(base)
         with tempfile.TemporaryDirectory() as tmp:
             index = Path(tmp) / "index"
-            self.git("read-tree", parent, index=index)
+            self.git("read-tree", base if base is not None else parent, index=index)
             for path, content in sorted(files.items()):
                 blob = self.git("hash-object", "-w", "--stdin", data=content.encode("utf-8"))
                 self.git("update-index", "--add", "--cacheinfo",
