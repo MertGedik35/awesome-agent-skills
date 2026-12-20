@@ -7,6 +7,7 @@ from pathlib import Path
 from .intake_finalize import prepare_candidate
 from .intake_github import pr_metadata
 from .intake_bound_approval import bound_approval
+from .contributor_intake import plan
 
 
 def main():
@@ -26,12 +27,24 @@ def main():
     if any(report[key] != metadata[key] for key in ("base_sha", "head_sha")):
         parser.error("Stale inspection")
     root = args.base_directory.resolve()
-    def base_load(path):
-        raw = subprocess.run(["git", "show", metadata["base_sha"] + ":" + path],
+    def git_load(sha, path):
+        raw = subprocess.run(["git", "show", sha + ":" + path],
                              cwd=root, capture_output=True, check=True, timeout=30).stdout
         if len(raw) > 32 * 1024 * 1024:
             raise ValueError("Base registry exceeds size limit")
         return json.loads(raw)
+    def base_load(path):
+        return git_load(metadata["base_sha"], path)
+    base_catalog = base_load("skills.json")
+    submitted = git_load(metadata["head_sha"], "skills.json")
+    delta = plan(base_catalog, submitted, base_sha=metadata["base_sha"],
+                 head_sha=metadata["head_sha"], observed_on=report["observed_on"])
+    if delta["skill_ids"] != report["skill_ids"]:
+        parser.error("Inspection does not match submitted catalog")
+    candidate_delta = plan(base_catalog, bundle["candidate"], base_sha=metadata["base_sha"],
+                           head_sha=metadata["head_sha"], observed_on=report["observed_on"])
+    if candidate_delta["skill_ids"] != delta["skill_ids"]:
+        parser.error("Candidate does not match submitted skill identities")
     files, approval = prepare_candidate(report, bundle["candidate"],
         base_load("metrics.json"), base_load("evidence/revisions.json"),
         bundle["revisions"], base_load("evidence/evaluations.json"),
