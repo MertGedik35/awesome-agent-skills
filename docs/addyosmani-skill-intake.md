@@ -31,3 +31,13 @@ Catalog changes and generated evidence remain pending. This is an intake record,
 | spec-driven-development | planning | Project specification writes; respect existing user and repository boundaries. |
 
 These six directories contain only SKILL.md. Initial static signal review completed; no runtime execution or exhaustive safety claim. Category assignments are maintainer proposals. Registry and generated evidence updates remain pending.
+
+## Additional single-manifest candidates
+
+| Skill | Category | Review notes |
+|---|---|---|
+| browser-testing-with-devtools | testing | Browser automation capability needed for runtime checks; Chrome DevTools MCP is a publisher workflow, not a catalog dependency. Authorize targets and avoid sensitive session data. |
+| ci-cd-and-automation | cloud | Repository-specific CI tools; workflow edits, deployment and remote writes require authorization. |
+| interview-me | planning | Interactive requirements clarification; host-specific question tools should not be assumed available. |
+
+Initial static signal review only; runtime not verified.
