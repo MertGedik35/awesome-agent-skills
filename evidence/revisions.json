@@ -4336,6 +4336,18 @@
         "repository": "addyosmani/agent-skills",
         "skill_path": "skills/using-agent-skills"
       }
+    },
+    {
+      "skill_id": "a7s-ai/a7s@a7s-analytics",
+      "commit": "2ebe5f17458cd4c5c026d88a8c0442d3f89e6ce7",
+      "manifest_blob": "adac6187cf0c0573671bd2191c0610ce727aa66a",
+      "directory_tree": "29f230f7ad879429db9d30bdb196b0e311196b0c",
+      "declared_version": null,
+      "observed_on": "2026-12-20",
+      "source": {
+        "repository": "A7s-AI/a7s",
+        "skill_path": "skills/a7s-analytics"
+      }
     }
   ]
 }
