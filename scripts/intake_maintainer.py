@@ -18,7 +18,7 @@ def main():
     parser.add_argument("--pr", type=int, required=True)
     parser.add_argument("--bundle", type=Path, required=True)
     parser.add_argument("--base-directory", type=Path, required=True)
-    parser.add_argument("--route", choices=("fork", "maintainer"), required=True)
+    parser.add_argument("--route", choices=("fork", "maintainer", "auto"), required=True)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     def load(path):
@@ -75,11 +75,14 @@ def main():
                              if source["repository"] not in old_sources]}
     if review_text(json.dumps(additions, ensure_ascii=True), require_json=True):
         parser.error("New catalog metadata requires security remediation")
-    decision = bound_approval(report, files, args.repository, args.pr, metadata, args.route)
+    # A fork permission flag is not proof that the publishing credential can write.
+    # Read-only automation therefore prepares the safe maintainer fallback.
+    route = "maintainer" if args.route == "auto" else args.route
+    decision = bound_approval(report, files, args.repository, args.pr, metadata, route)
     with os.fdopen(os.open(args.output, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w", encoding="utf-8") as stream:
         json.dump({"report": report, "files": files, "approval_payload": approval,
                    "repository": args.repository, "pr": args.pr,
-                   "route": args.route, "decision_digest": decision}, stream, ensure_ascii=True)
+                   "route": route, "decision_digest": decision}, stream, ensure_ascii=True)
     return 0
 
 
