@@ -20,3 +20,12 @@ class ReconcileTests(unittest.TestCase):
         self.assertEqual(run([dict(alternative, state="closed")])["status"], "blocked_existing_alternative")
         self.assertEqual(run(source=dict(original, state="closed"))["status"], "blocked_original_not_open")
         self.assertEqual(run(source=dict(original, head={"sha": "c"*40}))["status"], "stale_reinspect")
+
+        older = dict(alternative, head=dict(alternative["head"], ref="maintainer/intake-39-" + "c"*12))
+        self.assertEqual(run([older])["status"], "blocked_duplicate")
+        self.assertEqual(run([dict(older, state="closed", merged_at="2026-12-20")])["status"], "blocked_duplicate")
+        self.assertEqual(run([dict(older, state="closed")])["status"], "manual_creation_required")
+
+        deleted = dict(alternative, head=dict(alternative["head"], repo=None))
+        self.assertEqual(run([deleted])["status"], "manual_creation_required")
+        self.assertEqual(run([deleted, alternative])["status"], "reuse_existing")

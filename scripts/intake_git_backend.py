@@ -29,11 +29,13 @@ class GitBackend:
     def current_pr_identities(self, number):
         return self.identities(number)
 
-    def stage_commit(self, *, parent, files):
+    def stage_commit(self, *, parent, files, base=None):
         checked_sha(parent)
+        if base is not None:
+            checked_sha(base)
         with tempfile.TemporaryDirectory() as tmp:
             index = Path(tmp) / "index"
-            self.git("read-tree", parent, index=index)
+            self.git("read-tree", base if base is not None else parent, index=index)
             for path, content in sorted(files.items()):
                 blob = self.git("hash-object", "-w", "--stdin", data=content.encode("utf-8"))
                 self.git("update-index", "--add", "--cacheinfo",
@@ -61,3 +63,24 @@ class GitBackend:
         self.git("check-ref-format", ref)
         self.git("push", "--no-verify", "--force-with-lease=" + ref + ":",
                  "--", self.maintainer_remote, commit + ":" + ref)
+
+    def existing_candidate(self, *, branch, staged, parent):
+        """Reuse only an exact parent/tree match; never overwrite a conflict."""
+        ref = "refs/heads/" + branch
+        self.git("check-ref-format", ref)
+        rows = self.git("ls-remote", "--refs", "--", self.maintainer_remote, ref)
+        if not rows:
+            return None
+        parts = rows.split()
+        if len(parts) != 2 or parts[1] != ref:
+            raise ValueError("Unexpected remote ref")
+        existing = checked_sha(parts[0])
+        self.git("fetch", "--no-tags", "--no-recurse-submodules", "--",
+                 self.maintainer_remote, ref)
+        if self.git("rev-parse", "FETCH_HEAD") != existing:
+            raise ValueError("Remote candidate moved")
+        if self.git("rev-list", "--parents", "-n", "1", existing).split() != [existing, parent]:
+            raise ValueError("Existing candidate parent mismatch")
+        if self.git("rev-parse", existing + "^{tree}") != self.git("rev-parse", staged + "^{tree}"):
+            raise ValueError("Existing candidate tree mismatch")
+        return existing

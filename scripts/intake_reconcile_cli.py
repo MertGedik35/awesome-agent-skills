@@ -21,16 +21,17 @@ def main():
     if args.pr < 1 or not authenticate_owner(gh_request, REPO, "MertGedik35"):
         parser.error("Owner authentication required")
     original = gh_request("/repos/" + REPO + "/pulls/" + str(args.pr))
-    branch = "maintainer/intake-" + str(args.pr) + "-" + head[:12]
     response = subprocess.run(["gh", "api", "--hostname", "github.com",
         "--method", "GET", "--paginate", "--slurp", "/repos/" + REPO + "/pulls",
-        "-f", "state=all", "-f", "head=MertGedik35:" + branch, "-f", "per_page=100"],
+        "-f", "state=all", "-f", "per_page=100"],
         capture_output=True, check=True, timeout=60)
     if len(response.stdout) > 8 * 1024 * 1024:
         raise ValueError("PR history exceeds limit")
     pages = json.loads(response.stdout)
     if not isinstance(pages, list) or any(not isinstance(p, list) for p in pages):
         raise ValueError("Incomplete PR history")
+    # Refresh original state after history retrieval; no writes in this CLI.
+    original = gh_request("/repos/" + REPO + "/pulls/" + str(args.pr))
     result = reconcile(original, [pr for page in pages for pr in page],
         repository=REPO, number=args.pr, approved_head=head, candidate_commit=candidate)
     print(json.dumps(result, ensure_ascii=True))

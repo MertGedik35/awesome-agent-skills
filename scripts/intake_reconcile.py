@@ -10,7 +10,15 @@ def reconcile(original, alternatives, *, repository, number, approved_head, cand
     if original["head"]["sha"] != approved_head:
         return {"status": "stale_reinspect"}
     branch = "maintainer/intake-" + str(number) + "-" + approved_head[:12]
-    matches = [pr for pr in alternatives
+    family = "maintainer/intake-" + str(number) + "-"
+    related = [pr for pr in alternatives
+               if pr["head"]["repo"] is not None
+               and pr["head"]["repo"]["full_name"].lower() == repository.lower()
+               and pr["head"]["ref"].startswith(family)]
+    if any(pr.get("merged_at") or (pr["state"] == "open" and pr["head"]["ref"] != branch)
+           for pr in related):
+        return {"status": "blocked_duplicate"}
+    matches = [pr for pr in related
                if pr["head"]["repo"]["full_name"].lower() == repository.lower()
                and pr["head"]["ref"] == branch]
     if len(matches) > 1 or any(pr.get("merged_at") for pr in matches):

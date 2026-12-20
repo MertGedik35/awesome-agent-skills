@@ -3,7 +3,7 @@ import argparse
 import json
 from pathlib import Path
 from .intake_finalize import publish_bound
-from .intake_github import gh_request, pr_metadata
+from .intake_github import gh_request, pr_metadata, current_main
 from .intake_git_backend import GitBackend
 from .revision_source import source_location
 
@@ -22,7 +22,10 @@ def main():
         parser.error("Explicit approval digest mismatch")
     def identities(number):
         live = pr_metadata(repo, number)
-        return live["base_sha"], live["head_sha"]
+        main = current_main(repo)
+        if main != live["base_sha"]:
+            raise ValueError("Main advanced; fresh inspection required")
+        return main, live["head_sha"]
     def remote(repository):
         normalized, _ = source_location(repository, "metadata")
         return "https://github.com/" + normalized + ".git"
