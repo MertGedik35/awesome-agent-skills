@@ -9,6 +9,7 @@ from .intake_finalize import prepare_candidate
 from .intake_github import pr_metadata
 from .intake_bound_approval import bound_approval
 from .contributor_intake import plan
+from .review_public_evidence import review_text
 
 
 def main():
@@ -66,6 +67,14 @@ def main():
         base_load("metrics.json"), base_load("evidence/revisions.json"),
         bundle["revisions"], base_load("evidence/evaluations.json"),
         base_load("evidence/requirements.json"))
+    # Scan newly submitted metadata, not unrelated historical records.
+    new_ids = set(delta["skill_ids"])
+    old_sources = {source["repository"] for source in base_catalog["sources"]}
+    additions = {"skills": [skill for skill in expected["skills"] if skill["id"] in new_ids],
+                 "sources": [source for source in expected["sources"]
+                             if source["repository"] not in old_sources]}
+    if review_text(json.dumps(additions, ensure_ascii=True), require_json=True):
+        parser.error("New catalog metadata requires security remediation")
     decision = bound_approval(report, files, args.repository, args.pr, metadata, args.route)
     with os.fdopen(os.open(args.output, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w", encoding="utf-8") as stream:
         json.dump({"report": report, "files": files, "approval_payload": approval,
