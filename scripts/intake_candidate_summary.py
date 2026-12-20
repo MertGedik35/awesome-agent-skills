@@ -5,6 +5,7 @@ import sys
 from pathlib import Path
 from .intake_summary import public_summary
 from .intake_approval import approval_payload
+from .intake_publication import maintainer_branch
 
 
 def candidate_summary(bundle):
@@ -20,7 +21,7 @@ def candidate_summary(bundle):
         raise ValueError("Invalid candidate route")
     return dict(public_summary(bundle), candidate_prepared=True,
                 pr=bundle["pr"], route="maintainer",
-                proposed_branch=f"maintainer/intake-{bundle['pr']}-{report['head_sha'][:12]}",
+                proposed_branch=maintainer_branch(bundle["pr"], report["head_sha"], report["base_sha"]),
                 preserve_original_pr=True, merge_authorized=False,
                 candidate_file_count=len(files), decision_digest=digest,
                 candidate_sha256=bundle["approval_payload"]["candidate_sha256"],
