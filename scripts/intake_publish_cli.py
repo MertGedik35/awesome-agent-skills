@@ -30,7 +30,8 @@ def main():
     result = publish_bound(bundle["report"], bundle["files"], args.approve_digest,
         repository=repo, expected_owner="MertGedik35", pr_number=bundle["pr"],
         route=bundle["route"], identity_request=gh_request, backend=backend)
-    print(json.dumps({"status": result["status"], "merge_authorized": False}))
+    print(json.dumps({"status": result["status"], "commit": result.get("commit"),
+                      "merge_authorized": False}))
     return 0 if result["status"] == "candidate_published" else 1
 
 
