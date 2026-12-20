@@ -18,3 +18,16 @@ Root license: MIT. All 26 manifest paths and directory identities inventoried in
 - Keep URL-only discovery and existing category structure; no mandatory plugin, MCP or package installation.
 
 Catalog changes and generated evidence remain pending. This is an intake record, not a security certification.
+
+## Initial candidate metadata
+
+| Skill | Category | Compatibility / review notes |
+|---|---|---|
+| api-and-interface-design | architecture | Project-specific interface design and tests; no bundled executable. |
+| code-simplification | software | Preserve behavior; use project tests. Distinct alternative to Sentry code-simplifier. |
+| deprecation-and-migration | software | Related incremental-implementation skill; destructive migrations and production deployments require explicit authorization and recovery planning. |
+| documentation-and-adrs | writing | Project documentation writes; dependency installation appears in examples, not a catalog prerequisite. |
+| source-driven-development | software | Requires access to relevant authoritative documentation; network access may be needed. |
+| spec-driven-development | planning | Project specification writes; respect existing user and repository boundaries. |
+
+These six directories contain only SKILL.md. Initial static signal review completed; no runtime execution or exhaustive safety claim. Category assignments are maintainer proposals. Registry and generated evidence updates remain pending.
