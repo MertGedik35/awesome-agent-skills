@@ -134,7 +134,7 @@
       "publisher_type": "community",
       "license": "MIT",
       "compatibility": "Optional Bash, Node/npm, browser and network for bundled audit.",
-      "notes": "Audit only authorized targets; reports may contain sensitive HTML. Supporting-file review pending; runtime not independently verified."
+      "notes": "Audit only authorized targets; reports may contain sensitive HTML. Supporting files statically reviewed; runtime not independently verified."
     },
     {
       "id": "addyosmani/agent-skills@api-and-interface-design",
@@ -214,7 +214,7 @@
       "publisher_type": "community",
       "license": "MIT",
       "compatibility": "Project-specific review and test tools.",
-      "notes": "Review supporting checklists and CLI instructions before execution. Supporting-file review pending; runtime not independently verified."
+      "notes": "Review supporting checklists and CLI instructions before execution. Supporting files statically reviewed; runtime not independently verified."
     },
     {
       "id": "addyosmani/agent-skills@code-simplification",
@@ -254,7 +254,7 @@
       "publisher_type": "community",
       "license": "MIT",
       "compatibility": "Node for bundled report gate; project-specific scanners.",
-      "notes": "May modify project policies and install scanners; authorize changes. Supporting-file review pending; runtime not independently verified."
+      "notes": "May modify project policies and install scanners; authorize changes. Supporting files statically reviewed; runtime not independently verified."
     },
     {
       "id": "addyosmani/agent-skills@context-engineering",
@@ -274,7 +274,7 @@
       "publisher_type": "community",
       "license": "MIT",
       "compatibility": "Host-specific context capabilities; optional MCP.",
-      "notes": "Protect private context and authorize external integrations. Supporting-file review pending; runtime not independently verified."
+      "notes": "Protect private context and authorize external integrations. Supporting files statically reviewed; runtime not independently verified."
     },
     {
       "id": "addyosmani/agent-skills@debugging-and-error-recovery",
@@ -294,7 +294,7 @@
       "publisher_type": "community",
       "license": "MIT",
       "compatibility": "Project-specific debugging and test tools.",
-      "notes": "Review CLI commands and protect logs. Supporting-file review pending; runtime not independently verified."
+      "notes": "Review CLI commands and protect logs. Supporting files statically reviewed; runtime not independently verified."
     },
     {
       "id": "addyosmani/agent-skills@deprecation-and-migration",
@@ -354,7 +354,7 @@
       "publisher_type": "community",
       "license": "MIT",
       "compatibility": "Fresh-context review capability; optional cross-model escalation.",
-      "notes": "External model use requires authorization and privacy review. Supporting-file review pending; runtime not independently verified."
+      "notes": "External model use requires authorization and privacy review. Supporting files statically reviewed; runtime not independently verified."
     },
     {
       "id": "addyosmani/agent-skills@frontend-ui-engineering",
@@ -374,7 +374,7 @@
       "publisher_type": "community",
       "license": "MIT",
       "compatibility": "Project-specific frontend tooling.",
-      "notes": "Review accessibility checklist and verify actual UI. Supporting-file review pending; runtime not independently verified."
+      "notes": "Review accessibility checklist and verify actual UI. Supporting files statically reviewed; runtime not independently verified."
     },
     {
       "id": "addyosmani/agent-skills@git-workflow-and-versioning",
@@ -394,7 +394,7 @@
       "publisher_type": "community",
       "license": "MIT",
       "compatibility": "Git and repository permissions.",
-      "notes": "Remote writes and destructive operations require authorization. Supporting-file review pending; runtime not independently verified."
+      "notes": "Remote writes and destructive operations require authorization. Supporting files statically reviewed; runtime not independently verified."
     },
     {
       "id": "addyosmani/agent-skills@idea-refine",
@@ -414,7 +414,7 @@
       "publisher_type": "community",
       "license": "MIT",
       "compatibility": "Optional Bash helper.",
-      "notes": "Helper creates docs/ideas; authorize project writes. Supporting-file review pending; runtime not independently verified."
+      "notes": "Helper creates docs/ideas; authorize project writes. Supporting files statically reviewed; runtime not independently verified."
     },
     {
       "id": "addyosmani/agent-skills@incremental-implementation",
@@ -434,7 +434,7 @@
       "publisher_type": "community",
       "license": "MIT",
       "compatibility": "Project-specific build and test tools.",
-      "notes": "Review definition-of-done reference. Supporting-file review pending; runtime not independently verified."
+      "notes": "Review definition-of-done reference. Supporting files statically reviewed; runtime not independently verified."
     },
     {
       "id": "addyosmani/agent-skills@interview-me",
@@ -474,7 +474,7 @@
       "publisher_type": "community",
       "license": "MIT",
       "compatibility": "Project-specific telemetry tooling.",
-      "notes": "Protect sensitive telemetry; authorize external destinations. Supporting-file review pending; runtime not independently verified."
+      "notes": "Protect sensitive telemetry; authorize external destinations. Supporting files statically reviewed; runtime not independently verified."
     },
     {
       "id": "addyosmani/agent-skills@performance-optimization",
@@ -494,7 +494,7 @@
       "publisher_type": "community",
       "license": "MIT",
       "compatibility": "Project-specific profiling and benchmark tools.",
-      "notes": "Authorize load tests and protect production systems. Supporting-file review pending; runtime not independently verified."
+      "notes": "Authorize load tests and protect production systems. Supporting files statically reviewed; runtime not independently verified."
     },
     {
       "id": "addyosmani/agent-skills@planning-and-task-breakdown",
@@ -514,7 +514,7 @@
       "publisher_type": "community",
       "license": "MIT",
       "compatibility": "Project-specific planning workflow.",
-      "notes": "Authorize external task-system writes. Supporting-file review pending; runtime not independently verified."
+      "notes": "Authorize external task-system writes. Supporting files statically reviewed; runtime not independently verified."
     },
     {
       "id": "addyosmani/agent-skills@security-and-hardening",
@@ -534,7 +534,7 @@
       "publisher_type": "community",
       "license": "MIT",
       "compatibility": "Project-specific security tooling.",
-      "notes": "Scan only authorized targets; protect findings and secrets. Supporting-file review pending; runtime not independently verified."
+      "notes": "Scan only authorized targets; protect findings and secrets. Supporting files statically reviewed; runtime not independently verified."
     },
     {
       "id": "addyosmani/agent-skills@shipping-and-launch",
@@ -554,7 +554,7 @@
       "publisher_type": "community",
       "license": "MIT",
       "compatibility": "Project-specific release and verification tools.",
-      "notes": "Production deployment and external writes require authorization. Supporting-file review pending; runtime not independently verified."
+      "notes": "Production deployment and external writes require authorization. Supporting files statically reviewed; runtime not independently verified."
     },
     {
       "id": "addyosmani/agent-skills@source-driven-development",
@@ -614,7 +614,7 @@
       "publisher_type": "community",
       "license": "MIT",
       "compatibility": "Project test runner; browser workflow may require DevTools MCP.",
-      "notes": "Review test scope and avoid destructive environments. Supporting-file review pending; runtime not independently verified."
+      "notes": "Review test scope and avoid destructive environments. Supporting files statically reviewed; runtime not independently verified."
     },
     {
       "id": "addyosmani/agent-skills@using-agent-skills",
@@ -634,7 +634,7 @@
       "publisher_type": "community",
       "license": "MIT",
       "compatibility": "Related publisher skills as needed.",
-      "notes": "Pack-specific coordinator, not mandatory catalog policy. Supporting-file review pending; runtime not independently verified."
+      "notes": "Pack-specific coordinator, not mandatory catalog policy. Supporting files statically reviewed; runtime not independently verified."
     },
     {
       "id": "angular/skills@angular-developer",
