@@ -30,7 +30,13 @@ def publish_candidate(route, files, backend):
         backend.compare_and_swap(repository=route["repository"], branch=route["branch"],
                                  expected=head, commit=commit)
     else:
-        # Create-only: a pre-existing branch is a conflict, never overwritten.
+        existing = backend.existing_candidate(branch=route["branch"], staged=commit, parent=head)
+        if backend.current_pr_identities(route["pr_number"]) != (base, head):
+            return {"status": "stale_reinspect"}
+        if existing is not None:
+            return {"status": "candidate_published", "commit": checked_sha(existing),
+                    "reused": True, "merge_authorized": False}
+        # Create-only lease still protects against concurrent creation.
         backend.create_branch(branch=route["branch"], commit=commit)
     return {"status": "candidate_published", "commit": commit,
             "merge_authorized": False}
