@@ -10,6 +10,7 @@ class Backend:
         self.identities = (A, B)
         self.writes = []
         self.stale_after_stage = False
+        self.existing = None
 
     def current_pr_identities(self, number):
         return self.identities
@@ -21,6 +22,9 @@ class Backend:
 
     def compare_and_swap(self, **kwargs):
         self.writes.append(kwargs)
+
+    def existing_candidate(self, **kwargs):
+        return self.existing
 
     def create_branch(self, **kwargs):
         self.writes.append(kwargs)
@@ -58,3 +62,10 @@ class PublishTests(unittest.TestCase):
         for path in (".github/workflows/test.yml", "docs/categories/../bad", "evidence/index/../../bad"):
             with self.subTest(path=path), self.assertRaises(ValueError):
                 publish_candidate(self.route(), {path: "bad"}, Backend())
+
+    def test_retry_reuses_existing_candidate(self):
+        backend = Backend()
+        backend.existing = C
+        result = publish_candidate(self.route("maintainer_candidate"), {"skills.json": "{}"}, backend)
+        self.assertTrue(result["reused"])
+        self.assertFalse(backend.writes)
