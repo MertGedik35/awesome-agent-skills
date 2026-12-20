@@ -33,11 +33,16 @@ jobs:
           [[ "$PR_NUMBER" =~ ^[0-9]+$ ]]
           git fetch --no-tags origin "refs/pull/$PR_NUMBER/head"
           test "$(git rev-parse FETCH_HEAD)" = "$HEAD_SHA"
-          test "$(git merge-base "$BASE_SHA" "$HEAD_SHA")" = "$BASE_SHA"
-          if ! git diff --no-renames --name-only -z "$BASE_SHA" "$HEAD_SHA" | python -c 'import sys; sys.exit(sys.stdin.buffer.read() != b"skills.json\x00")'; then
-            echo 'Mixed-file contribution: manual review required; intake not performed.'
+          # Inspect contributor-only changes from the shared ancestor, even if
+          # main has moved since the PR was opened. The submitted skills.json
+          # is still compared against the exact current base catalog below.
+          MERGE_BASE="$(git merge-base "$BASE_SHA" "$HEAD_SHA")"
+          test -n "$MERGE_BASE"
+          if ! git diff --no-renames --name-only -z "$MERGE_BASE" "$HEAD_SHA" | python -m scripts.intake_changed_paths; then
+            echo 'Non-catalog or unsafe submitted paths: manual review required; intake not performed.'
             exit 0
           fi
+          echo 'Submitted generated files are untrusted; only skills.json is inspected, and derived outputs must be regenerated.'
           for sha in "$BASE_SHA" "$HEAD_SHA"; do
             test "$(git ls-tree "$sha" -- skills.json | cut -d " " -f 1)" = 100644
             test "$(git cat-file -t "$sha:skills.json")" = blob
