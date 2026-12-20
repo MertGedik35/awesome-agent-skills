@@ -259,13 +259,19 @@ def absolute_lexical(path):
     return Path(os.path.abspath(path))
 
 
+def real_norm(path):
+    return os.path.normcase(os.path.realpath(os.fspath(path)))
+
+
 def within_root(path, root):
-    child = os.path.normcase(str(absolute_lexical(path)))
-    parent = os.path.normcase(str(absolute_lexical(root)))
+    child = real_norm(path)
+    parent = real_norm(root)
     if child == parent:
         return True
-    prefix = parent if parent.endswith(os.sep) else parent + os.sep
-    return child.startswith(prefix)
+    prefixes = [parent + os.sep]
+    if os.altsep:
+        prefixes.append(parent + os.altsep)
+    return any(child.startswith(prefix) for prefix in prefixes)
 
 
 def chain_has_link(path, root):
@@ -273,11 +279,12 @@ def chain_has_link(path, root):
     root_path = absolute_lexical(root)
     if not within_root(current, root_path):
         return False
+    root_real = real_norm(root_path)
     for _ in range(256):
+        if real_norm(current) == root_real:
+            return False
         if is_link(current):
             return True
-        if os.path.normcase(str(current)) == os.path.normcase(str(root_path)):
-            return is_link(root_path)
         parent = current.parent
         if parent == current:
             return True
@@ -286,30 +293,36 @@ def chain_has_link(path, root):
 
 
 def relative_display(path, root):
+    child = os.path.realpath(path)
+    parent = os.path.realpath(root)
     try:
-        relative = absolute_lexical(path).relative_to(absolute_lexical(root))
+        relative = os.path.relpath(child, parent)
     except ValueError:
         return None
-    text = relative.as_posix()
-    return text if text != "." else Path(root).name
+    if relative in (os.curdir, "."):
+        return Path(root).name
+    if relative.startswith(".."):
+        return None
+    return Path(relative).as_posix()
 
 
 def resolve_under_root(path, root):
     if "\x00" in os.fspath(path) or "\x00" in os.fspath(root):
         raise ReviewRejected("unsafe-path")
-    if is_link(root) or chain_has_link(path, root) or not within_root(path, root):
-        if is_link(path) or is_link(root) or chain_has_link(path, root):
+    if chain_has_link(path, root) or not within_root(path, root):
+        if is_link(path) or chain_has_link(path, root):
             raise ReviewRejected("symlink")
         raise ReviewRejected("path-escape")
     candidate = absolute_lexical(path if Path(path).is_absolute() else Path.cwd() / path)
     try:
         resolved = candidate.resolve(strict=True)
-        root_resolved = absolute_lexical(root).resolve(strict=True)
-        resolved.relative_to(root_resolved)
+        root_resolved = Path(root).resolve(strict=True)
     except FileNotFoundError:
         raise ReviewRejected("unreadable") from None
-    except (OSError, ValueError):
-        raise ReviewRejected("path-escape") from None
+    except OSError:
+        raise ReviewRejected("unreadable") from None
+    if not within_root(resolved, root_resolved):
+        raise ReviewRejected("path-escape")
     if is_link(candidate) or is_link(resolved):
         raise ReviewRejected("symlink")
     return resolved
@@ -417,6 +430,16 @@ def rejected_input(path, root, reason):
 def review_paths(paths, root=ROOT):
     results = []
     root = Path(root)
+    try:
+        root = root.resolve(strict=True)
+    except OSError:
+        return [{
+            "index": index,
+            "path": None,
+            "status": "rejected",
+            "reason": "unreadable",
+            "findings": [],
+        } for index, _ in enumerate(paths, 1)]
     for path in paths:
         path = Path(path)
         try:

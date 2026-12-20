@@ -1,4 +1,6 @@
+import ctypes
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -225,6 +227,35 @@ class PublicEvidenceCliTests(unittest.TestCase):
             )
             self.assertNotEqual(second.returncode, 0)
             self.assertEqual(output.read_bytes(), data)
+
+    def test_windows_short_root_and_long_paths_are_equivalent(self):
+        if os.name != "nt":
+            self.skipTest("Windows short paths are unavailable")
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            sample = self.write(root, "sample.json", '{"ok":true}')
+            buffer = ctypes.create_unicode_buffer(512)
+            if not ctypes.windll.kernel32.GetShortPathNameW(str(root), buffer, 512):
+                self.skipTest("short path conversion failed")
+            short = buffer.value
+            if os.path.normcase(short) == os.path.normcase(str(root)):
+                self.skipTest("filesystem did not emit a distinct short path")
+            result = run_cli(
+                ["--root", short, "--format", "json", os.path.join(short, "sample.json")],
+                cwd=root,
+            )
+            stdout, stderr = decode_cli(result)
+            self.assertEqual(result.returncode, 0, stdout + stderr)
+            report = json.loads(stdout)
+            self.assertTrue(report["ok"])
+            self.assertEqual(report["inputs"][0]["path"], "sample.json")
+            mixed = run_cli(
+                ["--root", short, "--format", "json", str(sample)],
+                cwd=root,
+            )
+            mixed_stdout, mixed_stderr = decode_cli(mixed)
+            self.assertEqual(mixed.returncode, 0, mixed_stdout + mixed_stderr)
+            self.assertTrue(json.loads(mixed_stdout)["ok"])
 
     def test_false_positive_guards_in_cli_json(self):
         with tempfile.TemporaryDirectory() as directory:
