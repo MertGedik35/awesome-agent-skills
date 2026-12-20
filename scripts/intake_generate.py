@@ -35,7 +35,7 @@ def generate_candidate(candidate, metrics, previous_revisions, new_revisions,
              "README.md": catalog_tools.render(candidate, metrics)}
     for path, content in catalog_tools.render_categories(candidate, metrics).items():
         relative = Path(path).relative_to(catalog_tools.CATEGORY_DIR)
-        files["categories/" + relative.as_posix()] = content
+        files["docs/categories/" + relative.as_posix()] = content
     for name, content in render_files(candidate, revisions, evaluations, requirements).items():
         files["evidence/index/" + name] = content
     return files
