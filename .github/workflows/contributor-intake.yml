@@ -15,6 +15,7 @@ concurrency:
   cancel-in-progress: true
 permissions:
   contents: read
+  pull-requests: read
 jobs:
   inspect-delta:
     if: github.event_name != 'workflow_dispatch' || github.ref == 'refs/heads/main'
@@ -27,6 +28,11 @@ jobs:
           ref: ${{ github.sha }}
           persist-credentials: false
           fetch-depth: 0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - name: Install trusted schema validation dependencies
+        run: python -m pip install -r requirements-dev.txt
       - name: Inspect exact submitted data using base code only
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
@@ -71,4 +77,6 @@ jobs:
           result=0
           python -m scripts.intake_cli --output "$RUNNER_TEMP/intake.json" --base "$RUNNER_TEMP/base.json" --proposed "$RUNNER_TEMP/proposed.json" --base-sha "$BASE_SHA" --head-sha "$HEAD_SHA" || result=$?
           python -m scripts.intake_summary "$RUNNER_TEMP/intake.json" >> "$GITHUB_STEP_SUMMARY"
-          exit "$result"
+          test "$result" = 0
+          python -m scripts.intake_maintainer --repository "$GITHUB_REPOSITORY" --pr "$PR_NUMBER" --bundle "$RUNNER_TEMP/intake.json" --base-directory . --route maintainer --output "$RUNNER_TEMP/approval.json"
+          python -m scripts.intake_candidate_summary "$RUNNER_TEMP/approval.json" | tee -a "$GITHUB_STEP_SUMMARY"
