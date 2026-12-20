@@ -4348,6 +4348,18 @@
         "repository": "A7s-AI/a7s",
         "skill_path": "skills/a7s-analytics"
       }
+    },
+    {
+      "skill_id": "tubeagentkit/youtube-transcript-skills@youtube-transcript",
+      "commit": "d08a9c2301a869bd58fa03a11f6391e41cd860b6",
+      "manifest_blob": "971ef18794c99c5a296843543f417f1f004c34b9",
+      "directory_tree": "66cd0b4b9db6ceee11a6e415b215421de0d536a9",
+      "declared_version": null,
+      "observed_on": "2026-12-20",
+      "source": {
+        "repository": "tubeagentkit/youtube-transcript-skills",
+        "skill_path": "skills/youtube-transcript"
+      }
     }
   ]
 }

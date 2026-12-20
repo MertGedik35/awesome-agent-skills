@@ -7,7 +7,7 @@
 
 **Discover useful Agent Skills, compare real adoption signals, and find the right capabilities for your next task.**
 
-229 individual skills · 34 upstream repositories · 28 categories
+230 individual skills · 35 upstream repositories · 28 categories
 
 An independent, human- and agent-readable catalog for the open [Agent Skills standard](https://agentskills.io/). No required framework, model, agent host, installer or cloud service. Every listing points to the original publisher; third-party skills are not copied here.
 

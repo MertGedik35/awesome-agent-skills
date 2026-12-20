@@ -169,6 +169,74 @@
           "source_blob": "adac6187cf0c0573671bd2191c0610ce727aa66a"
         }
       ]
+    },
+    {
+      "skill_id": "tubeagentkit/youtube-transcript-skills@youtube-transcript",
+      "commit": "d08a9c2301a869bd58fa03a11f6391e41cd860b6",
+      "directory_tree": "66cd0b4b9db6ceee11a6e415b215421de0d536a9",
+      "observed_on": "2026-12-20",
+      "reporter": "maintainer static source review (PR #17)",
+      "affiliation": "maintainer",
+      "requirements": [
+        {
+          "capability": "runtime.bash",
+          "necessity": "required",
+          "source_path": "scripts/fetch_transcript.sh",
+          "source_blob": "07eb03cadfea0ffb01bb04c99c7b8582656cf77d"
+        },
+        {
+          "capability": "runtime.curl",
+          "necessity": "required",
+          "source_path": "SKILL.md",
+          "source_blob": "971ef18794c99c5a296843543f417f1f004c34b9"
+        },
+        {
+          "capability": "network.getyoutubetranscript.com",
+          "necessity": "required",
+          "source_path": "SKILL.md",
+          "source_blob": "971ef18794c99c5a296843543f417f1f004c34b9"
+        },
+        {
+          "capability": "credential.api-key",
+          "necessity": "required",
+          "source_path": "SKILL.md",
+          "source_blob": "971ef18794c99c5a296843543f417f1f004c34b9"
+        },
+        {
+          "capability": "account.getyoutubetranscript.com",
+          "necessity": "conditional",
+          "condition": "No saved or environment API key is available",
+          "source_path": "SKILL.md",
+          "source_blob": "971ef18794c99c5a296843543f417f1f004c34b9"
+        },
+        {
+          "capability": "cost.metered-credits",
+          "necessity": "required",
+          "source_path": "SKILL.md",
+          "source_blob": "971ef18794c99c5a296843543f417f1f004c34b9"
+        },
+        {
+          "capability": "user.email-for-signup",
+          "necessity": "conditional",
+          "condition": "User chooses in-conversation account setup instead of a dashboard key",
+          "source_path": "scripts/request_code.sh",
+          "source_blob": "b99c0958e99408dce944dd62fb26a37f0fbd640a"
+        },
+        {
+          "capability": "filesystem.api-key-write",
+          "necessity": "conditional",
+          "condition": "First-time setup saves a key with save_key.sh",
+          "source_path": "scripts/save_key.sh",
+          "source_blob": "139b8f588b25831d010b2dd482c759e487878973"
+        },
+        {
+          "capability": "filesystem.shell-profile-write",
+          "necessity": "conditional",
+          "condition": "User agrees to --profile after the key is saved",
+          "source_path": "scripts/save_key.sh",
+          "source_blob": "139b8f588b25831d010b2dd482c759e487878973"
+        }
+      ]
     }
   ]
 }
