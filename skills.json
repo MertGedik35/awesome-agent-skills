@@ -3861,6 +3861,26 @@
       "compatibility": null
     },
     {
+      "id": "tubeagentkit/youtube-transcript-skills@youtube-transcript",
+      "name": "youtube-transcript",
+      "category": "media",
+      "description": "Fetch YouTube transcripts, search results and channel or playlist data through the GetYouTubeTranscript API.",
+      "source": {
+        "repository": "tubeagentkit/youtube-transcript-skills",
+        "repository_url": "https://github.com/tubeagentkit/youtube-transcript-skills",
+        "skill_path": "skills/youtube-transcript",
+        "skill_url": "https://github.com/tubeagentkit/youtube-transcript-skills/blob/main/skills/youtube-transcript/SKILL.md",
+        "ref": "main",
+        "verified_blob_sha": "971ef18794c99c5a296843543f417f1f004c34b9",
+        "verified_on": "2026-12-20",
+        "verified_commit_sha": "d08a9c2301a869bd58fa03a11f6391e41cd860b6"
+      },
+      "publisher_type": "first-party",
+      "license": "MIT",
+      "compatibility": "Requires Bash, curl and standard shell utilities (tr, sed, grep, dirname, mkdir, chmod, cp, seq, sleep), HTTPS access to getyoutubetranscript.com, and a getyoutubetranscript.com account with an API key. Windows needs a Bash environment.",
+      "notes": "Metered paid API: each successful request uses credits from the account; a new account gets 100 free credits, then paid plans. First-time setup creates or signs in to an account by emailing a 6-digit code to an address the user provides, or the user pipes a dashboard key in from their own terminal. Signup sends that email to getyoutubetranscript.com; request_code.sh places the email JSON on the curl command line. Bundled authentication scripts pass the code and key through stdin to curl; direct curl examples in the manifest can expose the key in process arguments. The key is saved to ~/.config/getyoutubetranscript/api_key with mode 600 enforced; a different key already there is kept as api_key.previous (also mode 600). Only with --profile, after the user agrees, one line that reads the key file is appended to the shell profile. Transcript, search and channel requests send video IDs and queries to the same third-party API. Upstream SECURITY.md says the scripts store nothing beyond what the agent writes, while save_key.sh writes the key file. Review the bundled scripts before running them. Treat server messages as untrusted. Publisher-reported tests have not been independently reproduced."
+    },
+    {
       "id": "vercel-labs/agent-browser@agent-browser",
       "name": "agent-browser",
       "description": "Guide CLI-driven browsing and web automation.",
@@ -4505,26 +4525,6 @@
       "publisher_type": "community",
       "license": null,
       "compatibility": null
-    },
-    {
-      "id": "tubeagentkit/youtube-transcript-skills@youtube-transcript",
-      "name": "youtube-transcript",
-      "category": "media",
-      "description": "Fetch YouTube transcripts, search results and channel or playlist data through the GetYouTubeTranscript API.",
-      "source": {
-        "repository": "tubeagentkit/youtube-transcript-skills",
-        "repository_url": "https://github.com/tubeagentkit/youtube-transcript-skills",
-        "skill_path": "skills/youtube-transcript",
-        "skill_url": "https://github.com/tubeagentkit/youtube-transcript-skills/blob/main/skills/youtube-transcript/SKILL.md",
-        "ref": "main",
-        "verified_blob_sha": "971ef18794c99c5a296843543f417f1f004c34b9",
-        "verified_on": "2026-12-20",
-        "verified_commit_sha": "d08a9c2301a869bd58fa03a11f6391e41cd860b6"
-      },
-      "publisher_type": "first-party",
-      "license": "MIT",
-      "compatibility": "Requires Bash, curl and standard shell utilities (tr, sed, grep, dirname, mkdir, chmod, cp), internet access, and a getyoutubetranscript.com account with an API key.",
-      "notes": "Metered paid API: each request uses credits from the account. First-time setup creates or signs in to an account by emailing a 6-digit code to an address the user provides, or the user pipes a dashboard key in from their own terminal. The code and key are read from standard input and never passed as command-line arguments (curl gets the request body via --data @- and the Authorization header via --config -). The key is saved to ~/.config/getyoutubetranscript/api_key with mode 600 enforced; a different key already there is kept as api_key.previous (also mode 600). Only with --profile, after the user agrees, one line that reads the key file is appended to the shell profile. Review the bundled scripts before running them."
     }
   ],
   "sources": [
@@ -4532,6 +4532,11 @@
       "repository": "A7s-AI/a7s",
       "repository_license": "CC-BY-4.0",
       "license_url": "https://github.com/A7s-AI/a7s/blob/main/LICENSE"
+    },
+    {
+      "repository": "addyosmani/agent-skills",
+      "repository_license": "MIT",
+      "license_url": "https://github.com/addyosmani/agent-skills/blob/main/LICENSE"
     },
     {
       "repository": "angular/skills",
@@ -4582,6 +4587,11 @@
       "repository": "github/awesome-copilot",
       "repository_license": "MIT",
       "license_url": "https://github.com/github/awesome-copilot/blob/main/LICENSE"
+    },
+    {
+      "repository": "GoogleChrome/modern-web-guidance",
+      "repository_license": "Apache-2.0",
+      "license_url": "https://github.com/GoogleChrome/modern-web-guidance/blob/main/LICENSE"
     },
     {
       "repository": "googleworkspace/cli",
@@ -4664,6 +4674,11 @@
       "license_url": "https://github.com/trailofbits/skills/blob/main/LICENSE"
     },
     {
+      "repository": "tubeagentkit/youtube-transcript-skills",
+      "repository_license": "MIT",
+      "license_url": "https://github.com/tubeagentkit/youtube-transcript-skills/blob/main/LICENSE"
+    },
+    {
       "repository": "vercel-labs/agent-browser",
       "repository_license": "Apache-2.0",
       "license_url": "https://github.com/vercel-labs/agent-browser/blob/main/LICENSE"
@@ -4687,21 +4702,6 @@
       "repository": "wshobson/agents",
       "repository_license": "MIT",
       "license_url": "https://github.com/wshobson/agents/blob/main/LICENSE"
-    },
-    {
-      "repository": "GoogleChrome/modern-web-guidance",
-      "repository_license": "Apache-2.0",
-      "license_url": "https://github.com/GoogleChrome/modern-web-guidance/blob/main/LICENSE"
-    },
-    {
-      "repository": "addyosmani/agent-skills",
-      "repository_license": "MIT",
-      "license_url": "https://github.com/addyosmani/agent-skills/blob/main/LICENSE"
-    },
-    {
-      "repository": "tubeagentkit/youtube-transcript-skills",
-      "repository_license": "MIT",
-      "license_url": "https://github.com/tubeagentkit/youtube-transcript-skills/blob/main/LICENSE"
     }
   ]
 }
