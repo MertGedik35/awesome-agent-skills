@@ -4096,6 +4096,42 @@
         "repository": "addyosmani/agent-skills",
         "skill_path": "skills/interview-me"
       }
+    },
+    {
+      "skill_id": "addyosmani/agent-skills@browser-testing-with-devtools",
+      "commit": "6d9652ef3c1d10676d2bd61284e66c86cd3c6b41",
+      "manifest_blob": "2603f1b55e40d007fdd5cd4be2c1356497abda65",
+      "directory_tree": "591b5fcb5be0acb27b8cbc4ce23b57fce761c8c6",
+      "declared_version": null,
+      "observed_on": "2026-12-20",
+      "source": {
+        "repository": "addyosmani/agent-skills",
+        "skill_path": "skills/browser-testing-with-devtools"
+      }
+    },
+    {
+      "skill_id": "addyosmani/agent-skills@ci-cd-and-automation",
+      "commit": "6d9652ef3c1d10676d2bd61284e66c86cd3c6b41",
+      "manifest_blob": "4518d187e608e30df5c3d891bce34063c0296cd4",
+      "directory_tree": "d9ba57c38715e4bd42de76f7031dd4a2bfc262b0",
+      "declared_version": null,
+      "observed_on": "2026-12-20",
+      "source": {
+        "repository": "addyosmani/agent-skills",
+        "skill_path": "skills/ci-cd-and-automation"
+      }
+    },
+    {
+      "skill_id": "addyosmani/agent-skills@deprecation-and-migration",
+      "commit": "6d9652ef3c1d10676d2bd61284e66c86cd3c6b41",
+      "manifest_blob": "217ce3ea83dc3e97eb4eab392e35fad6f80135eb",
+      "directory_tree": "d52c3a37384cda95c5a5b2741b6c38ee36b66321",
+      "declared_version": null,
+      "observed_on": "2026-12-20",
+      "source": {
+        "repository": "addyosmani/agent-skills",
+        "skill_path": "skills/deprecation-and-migration"
+      }
     }
   ]
 }

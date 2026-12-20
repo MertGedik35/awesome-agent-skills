@@ -137,6 +137,46 @@
       "notes": "Static source review only; runtime behavior not independently verified."
     },
     {
+      "id": "addyosmani/agent-skills@browser-testing-with-devtools",
+      "name": "browser-testing-with-devtools",
+      "category": "testing",
+      "description": "Inspect browser runtime behavior, console, network and visual output.",
+      "source": {
+        "repository": "addyosmani/agent-skills",
+        "repository_url": "https://github.com/addyosmani/agent-skills",
+        "skill_path": "skills/browser-testing-with-devtools",
+        "skill_url": "https://github.com/addyosmani/agent-skills/blob/main/skills/browser-testing-with-devtools/SKILL.md",
+        "ref": "main",
+        "verified_blob_sha": "2603f1b55e40d007fdd5cd4be2c1356497abda65",
+        "verified_on": "2026-12-20",
+        "verified_commit_sha": "6d9652ef3c1d10676d2bd61284e66c86cd3c6b41"
+      },
+      "publisher_type": "community",
+      "license": "MIT",
+      "compatibility": "Chrome DevTools MCP, Chrome, Node/npm for suggested setup.",
+      "notes": "Publisher setup uses mutable @latest; review package version, isolate browser profile, authorize targets and protect session data. Static review only; runtime not independently verified."
+    },
+    {
+      "id": "addyosmani/agent-skills@ci-cd-and-automation",
+      "name": "ci-cd-and-automation",
+      "category": "cloud",
+      "description": "Configure CI quality gates, test pipelines and deployment strategies.",
+      "source": {
+        "repository": "addyosmani/agent-skills",
+        "repository_url": "https://github.com/addyosmani/agent-skills",
+        "skill_path": "skills/ci-cd-and-automation",
+        "skill_url": "https://github.com/addyosmani/agent-skills/blob/main/skills/ci-cd-and-automation/SKILL.md",
+        "ref": "main",
+        "verified_blob_sha": "4518d187e608e30df5c3d891bce34063c0296cd4",
+        "verified_on": "2026-12-20",
+        "verified_commit_sha": "6d9652ef3c1d10676d2bd61284e66c86cd3c6b41"
+      },
+      "publisher_type": "community",
+      "license": "MIT",
+      "compatibility": "Project-specific CI/CD tooling and permissions.",
+      "notes": "Examples include dependency installs, migrations and remote deployments; require explicit authorization for external writes and production actions. Static review only; runtime not independently verified."
+    },
+    {
       "id": "addyosmani/agent-skills@code-simplification",
       "name": "code-simplification",
       "category": "software",
@@ -155,6 +195,26 @@
       "license": "MIT",
       "compatibility": "Project-specific tests; review overlap with other simplification skills.",
       "notes": "Static source review only; runtime behavior not independently verified."
+    },
+    {
+      "id": "addyosmani/agent-skills@deprecation-and-migration",
+      "name": "deprecation-and-migration",
+      "category": "software",
+      "description": "Plan staged migrations and retire obsolete systems with recovery paths.",
+      "source": {
+        "repository": "addyosmani/agent-skills",
+        "repository_url": "https://github.com/addyosmani/agent-skills",
+        "skill_path": "skills/deprecation-and-migration",
+        "skill_url": "https://github.com/addyosmani/agent-skills/blob/main/skills/deprecation-and-migration/SKILL.md",
+        "ref": "main",
+        "verified_blob_sha": "217ce3ea83dc3e97eb4eab392e35fad6f80135eb",
+        "verified_on": "2026-12-20",
+        "verified_commit_sha": "6d9652ef3c1d10676d2bd61284e66c86cd3c6b41"
+      },
+      "publisher_type": "community",
+      "license": "MIT",
+      "compatibility": "Project-specific migration tooling; related incremental-implementation skill.",
+      "notes": "Destructive schema changes require explicit authorization, backups and tested recovery; rollback is not guaranteed. Static review only; runtime not independently verified."
     },
     {
       "id": "addyosmani/agent-skills@documentation-and-adrs",
