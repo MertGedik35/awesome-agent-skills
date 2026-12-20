@@ -88,3 +88,11 @@ The following pinned references received further content review: floor-guard, ha
 - Ideation frameworks and refinement criteria: advisory methods, not mandatory product policies or permission to collect personal data.
 
 This follow-up records reviewed material only; remaining full-content checks, catalog reconciliation and final-head CI remain gates. Runtime verification remains not performed.
+
+## Supporting-file static review closure
+
+All 14 unique supporting Markdown blobs have now received content review, alongside the three previously statically inspected script blobs (29 paths / 17 unique blobs total). Earlier pending and signal-only descriptions above are historical checkpoints superseded for supporting-file content review by this section.
+
+Additional findings: idea-refine/examples contains hypothetical estimates and SMS/contact-data scenarios requiring consent and authorization; definition-of-done is project-specific; agent-first-clis requires optional tools and portable fallbacks; security-checklist package-manager version claims need independent verification before execution; performance-checklist includes unpinned npx and context-dependent caching advice; orchestration-patterns contains optional Claude-specific and potentially paid workflows; accessibility-checklist pins top-level tools but still requires execution authorization and manual accessibility checks.
+
+No catalog-blocking finding identified in this static supporting-file review. No upstream commands executed, no runtime verification, no independent validation of vendor-specific claims. Catalog compatibility reconciliation, generated evidence and final-head CI remain pending.
