@@ -8,6 +8,7 @@ from pathlib import Path
 from .catalog import github_json
 from .contributor_intake import read_catalog
 from .intake_pipeline import inspect_contribution
+from .intake_quota import SharedQuotaGuard
 
 
 def main():
@@ -21,12 +22,13 @@ def main():
     # Exclusive output creation avoids overwriting existing review artifacts.
     if args.output.exists():
         parser.error("Output already exists")
+    quota = SharedQuotaGuard()
     try:
         report, candidate, revisions = inspect_contribution(
             read_catalog(args.base), read_catalog(args.proposed),
             base_sha=args.base_sha, head_sha=args.head_sha,
             observed_on=datetime.datetime.now(datetime.timezone.utc).date().isoformat(),
-            request=github_json)
+            request=lambda path: quota.request(github_json, path))
     except Exception as exc:
         report = {"status": "blocked", "error_type": type(exc).__name__,
                   "base_sha": args.base_sha, "head_sha": args.head_sha}

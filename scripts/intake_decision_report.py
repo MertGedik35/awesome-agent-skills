@@ -19,6 +19,8 @@ def decision_report(stage, inspection=None, candidate=None):
     if inspection is not None:
         result.update(public_summary(inspection))
         result["status"] = "blocked"
+        if result.get("pause_reason") in ("shared_quota_reserve", "rate_limited", "server_retry_after"):
+            result["next_action"] = "retry_after_provider_pause"
     if stage == "complete":
         if candidate is None or inspection is None:
             raise ValueError("Missing completed inspection")

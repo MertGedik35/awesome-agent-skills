@@ -78,6 +78,9 @@ class BoundedRequests:
             try:
                 self.cache[path] = self.request(path)
                 return self.cache[path]
+            except CollectionPaused as exc:
+                self.pause = exc
+                raise
             except HTTPError as exc:
                 stop = pause_from_http(exc)
                 transient = exc.code in (500, 502, 503, 504)

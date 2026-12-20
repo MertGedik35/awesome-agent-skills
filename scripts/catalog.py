@@ -360,7 +360,7 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
         return None
 
 
-def github_json(path, *, recursive=False):
+def github_json(path, *, recursive=False, response_observer=None):
     check(path.startswith("/repos/") and not any(c in path for c in "\r\n?#\\"), "Unexpected GitHub API path")
     headers = {"Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "awesome-agent-skills-catalog"}
     token = os.environ.get("GITHUB_TOKEN")
@@ -368,6 +368,8 @@ def github_json(path, *, recursive=False):
         headers["Authorization"] = "Bearer " + token
     req = urllib.request.Request("https://api.github.com" + path + ("?recursive=1" if recursive else ""), headers=headers)
     with urllib.request.build_opener(NoRedirect()).open(req, timeout=30) as response:
+        if response_observer is not None:
+            response_observer(response.headers)
         data = response.read(32 * 1024 * 1024 + 1)
         check(len(data) <= 32 * 1024 * 1024, "GitHub API response too large")
         return json.loads(data)
