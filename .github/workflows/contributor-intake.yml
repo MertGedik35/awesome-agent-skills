@@ -27,6 +27,12 @@ jobs:
           [[ "$PR_NUMBER" =~ ^[0-9]+$ ]]
           git fetch --no-tags origin "refs/pull/$PR_NUMBER/head"
           test "$(git rev-parse FETCH_HEAD)" = "$HEAD_SHA"
+          test "$(git merge-base "$BASE_SHA" "$HEAD_SHA")" = "$BASE_SHA"
+          test "$(git diff --name-only "$BASE_SHA" "$HEAD_SHA")" = "skills.json"
+          for sha in "$BASE_SHA" "$HEAD_SHA"; do
+            test "$(git cat-file -t "$sha:skills.json")" = blob
+            test "$(git cat-file -s "$sha:skills.json")" -le 16777216
+          done
           git show "$BASE_SHA:skills.json" > "$RUNNER_TEMP/base.json"
           git show "$HEAD_SHA:skills.json" > "$RUNNER_TEMP/proposed.json"
-          python -m scripts.contributor_intake --base "$RUNNER_TEMP/base.json" --proposed "$RUNNER_TEMP/proposed.json" --base-sha "$BASE_SHA" --head-sha "$HEAD_SHA"
+          python -m scripts.intake_cli --output "$RUNNER_TEMP/intake.json" --base "$RUNNER_TEMP/base.json" --proposed "$RUNNER_TEMP/proposed.json" --base-sha "$BASE_SHA" --head-sha "$HEAD_SHA"
