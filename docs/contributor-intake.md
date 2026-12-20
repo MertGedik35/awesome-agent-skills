@@ -4,7 +4,7 @@ Contributors still submit a URL or an add-only skills.json pull request. No new 
 
 ## Review boundary
 
-The read-only intake workflow runs trusted base code, reads exact PR Git objects and never checks out or executes contributed code. Mixed-file submissions require manual review. Stale base/head identities require a fresh inspection.
+The read-only intake workflow runs trusted base code, reads exact PR Git objects and never checks out or executes contributed code. Submissions may change `skills.json` together with the known generated README, category pages, evidence revisions and selective evidence index paths. These generated files are **untrusted and ignored as inputs**; the candidate is regenerated from reviewed catalog data. Any other changed paths require manual review. The changed-path allowlist is checked against the PR's merge base so a contributor does not inherit unrelated changes that landed on `main` after the fork; the catalog itself is still compared against the exact recorded base SHA. A change to the PR's base/head identities requires fresh inspection.
 
 For a trusted local checkout, extract the exact base and head skills.json blobs into separate files and run:
 
