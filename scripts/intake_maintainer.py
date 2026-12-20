@@ -6,7 +6,7 @@ import subprocess
 import os
 from pathlib import Path
 from .intake_finalize import prepare_candidate
-from .intake_github import pr_metadata
+from .intake_github import pr_metadata, current_main
 from .intake_bound_approval import bound_approval
 from .contributor_intake import plan
 from .review_public_evidence import review_text
@@ -28,6 +28,8 @@ def main():
     metadata = pr_metadata(args.repository, args.pr)
     if any(report[key] != metadata[key] for key in ("base_sha", "head_sha")):
         parser.error("Stale inspection")
+    if current_main(args.repository) != metadata["base_sha"]:
+        parser.error("Main advanced; fresh inspection required")
     root = args.base_directory.resolve()
     def git_load(sha, path):
         raw = subprocess.run(["git", "show", sha + ":" + path],
@@ -79,6 +81,8 @@ def main():
     # Read-only automation therefore prepares the safe maintainer fallback.
     route = "maintainer" if args.route == "auto" else args.route
     decision = bound_approval(report, files, args.repository, args.pr, metadata, route)
+    if current_main(args.repository) != metadata["base_sha"] or pr_metadata(args.repository, args.pr) != metadata:
+        parser.error("Publication context changed during preparation")
     with os.fdopen(os.open(args.output, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w", encoding="utf-8") as stream:
         json.dump({"report": report, "files": files, "approval_payload": approval,
                    "repository": args.repository, "pr": args.pr,
