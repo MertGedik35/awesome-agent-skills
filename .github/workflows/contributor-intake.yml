@@ -10,18 +10,54 @@ on:
         description: 'Open PR number to inspect against its current main and exact submitted head'
         required: true
         type: number
+  workflow_call:
+    inputs:
+      pr_number:
+        required: true
+        type: number
+      expected_head:
+        required: true
+        type: string
+      retry_attempt:
+        required: true
+        type: number
 concurrency:
   group: contributor-intake-${{ github.event.pull_request.number || inputs.pr_number || github.run_id }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ !inputs.expected_head }}
 permissions:
   contents: read
   pull-requests: read
 jobs:
   inspect-delta:
-    if: github.event_name != 'workflow_dispatch' || github.ref == 'refs/heads/main'
+    if: github.repository == 'MertGedik35/awesome-agent-skills' && (github.event_name == 'pull_request_target' || github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
+      - name: Persist retry claim before inspecting
+        if: ${{ inputs.expected_head }}
+        id: claim
+        env:
+          PR_NUMBER: ${{ inputs.pr_number }}
+          EXPECTED_HEAD: ${{ inputs.expected_head }}
+          RETRY_ATTEMPT: ${{ inputs.retry_attempt }}
+        run: |
+          set -euo pipefail
+          [[ "$PR_NUMBER" =~ ^[1-9][0-9]{0,9}$ ]]
+          [[ "$EXPECTED_HEAD" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$RETRY_ATTEMPT" =~ ^[1-3]$ ]]
+          [[ "$GITHUB_RUN_ATTEMPT" =~ ^[1-9][0-9]{0,8}$ ]]
+          name="intake-retry-v1-p${PR_NUMBER}-h${EXPECTED_HEAD}-a${RETRY_ATTEMPT}-sclaimed-d0-r${GITHUB_RUN_ATTEMPT}"
+          mkdir -p "$RUNNER_TEMP/intake-claim"
+          printf '{"state":"claimed"}\n' > "$RUNNER_TEMP/intake-claim/claim.json"
+          printf 'name=%s\n' "$name" >> "$GITHUB_OUTPUT"
+      - name: Save durable claim
+        if: steps.claim.outputs.name != ''
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: ${{ steps.claim.outputs.name }}
+          path: ${{ runner.temp }}/intake-claim/claim.json
+          retention-days: 14
+          if-no-files-found: error
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           # Use trusted main workflow code even for PRs opened before intake was introduced.
@@ -36,7 +72,25 @@ jobs:
       - name: Inspect exact submitted data using base code only
         env:
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          EXPECTED_HEAD: ${{ inputs.expected_head }}
           PR_NUMBER: ${{ github.event.pull_request.number || inputs.pr_number }}
           GITHUB_TOKEN: ${{ github.token }}
           GH_TOKEN: ${{ github.token }}
         run: bash scripts/run_contributor_intake.sh
+      - name: Record safe queue outcome
+        if: always()
+        id: receipt
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          EXPECTED_HEAD: ${{ inputs.expected_head }}
+          RETRY_ATTEMPT: ${{ inputs.retry_attempt }}
+          PR_NUMBER: ${{ github.event.pull_request.number || inputs.pr_number }}
+        run: python -m scripts.intake_retry_queue record
+      - name: Save durable queue outcome
+        if: always() && steps.receipt.outputs.name != ''
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: ${{ steps.receipt.outputs.name }}
+          path: ${{ runner.temp }}/intake-queue-record.json
+          retention-days: 14
+          if-no-files-found: error

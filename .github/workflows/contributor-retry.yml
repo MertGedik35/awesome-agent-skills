@@ -1,0 +1,50 @@
+name: Deferred contributor intake
+on:
+  schedule:
+    - cron: '17,47 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+  pull-requests: read
+  actions: read
+concurrency:
+  group: contributor-retry-sweep
+  cancel-in-progress: false
+jobs:
+  plan:
+    if: github.repository == 'MertGedik35/awesome-agent-skills' && github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || (github.actor == 'MertGedik35' && github.triggering_actor == 'MertGedik35'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      matrix: ${{ steps.queue.outputs.matrix }}
+      count: ${{ steps.queue.outputs.count }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - name: Select bounded retry batch from trusted receipts
+        id: queue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python -m scripts.intake_retry_queue plan | tee -a "$GITHUB_STEP_SUMMARY"
+  retry:
+    needs: plan
+    if: needs.plan.outputs.count != '' && needs.plan.outputs.count != '0'
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    permissions:
+      contents: read
+      pull-requests: read
+    uses: ./.github/workflows/contributor-intake.yml
+    with:
+      pr_number: ${{ matrix.pr }}
+      expected_head: ${{ matrix.head }}
+      retry_attempt: ${{ matrix.attempt }}
