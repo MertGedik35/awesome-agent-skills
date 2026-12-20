@@ -20,7 +20,7 @@ jobs:
   inspect-delta:
     if: github.event_name != 'workflow_dispatch' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -80,3 +80,15 @@ jobs:
           test "$result" = 0
           python -m scripts.intake_maintainer --repository "$GITHUB_REPOSITORY" --pr "$PR_NUMBER" --bundle "$RUNNER_TEMP/intake.json" --base-directory . --route maintainer --output "$RUNNER_TEMP/approval.json"
           python -m scripts.intake_candidate_summary "$RUNNER_TEMP/approval.json" | tee -a "$GITHUB_STEP_SUMMARY"
+          # Overlay only generated outputs onto the trusted checkout, never PR code.
+          python -m scripts.intake_materialize "$RUNNER_TEMP/approval.json" .
+          python scripts/catalog.py check
+          python scripts/review_public_evidence.py --format json evidence > "$RUNNER_TEMP/evidence-review.json"
+          python scripts/validate_evidence.py --revisions evidence/revisions.json --evaluations evidence/evaluations.json
+          python scripts/validate_requirements.py
+          python scripts/evidence_index.py --check
+          python scripts/evidence_index.py --output "$RUNNER_TEMP/candidate-index"
+          diff -r evidence/index "$RUNNER_TEMP/candidate-index"
+          git show "$BASE_SHA:evidence/revisions.json" > "$RUNNER_TEMP/base-revisions.json"
+          python scripts/check_evidence_history.py "$RUNNER_TEMP/base-revisions.json" evidence/revisions.json
+          echo 'Candidate offline validation passed (Linux only; publication and exact-head CI pending).' >> "$GITHUB_STEP_SUMMARY"
