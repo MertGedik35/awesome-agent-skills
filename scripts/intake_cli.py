@@ -2,6 +2,7 @@
 import argparse
 import datetime
 import json
+import os
 from pathlib import Path
 
 from .catalog import github_json
@@ -29,7 +30,7 @@ def main():
         report = {"status": "blocked", "error_type": type(exc).__name__,
                   "base_sha": args.base_sha, "head_sha": args.head_sha}
         candidate = revisions = None
-    with args.output.open("x", encoding="utf-8") as stream:
+    with os.fdopen(os.open(args.output, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w", encoding="utf-8") as stream:
         json.dump({"report": report, "candidate": candidate, "revisions": revisions},
                   stream, ensure_ascii=True, indent=2)
         stream.write("\n")
