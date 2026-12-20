@@ -6,7 +6,9 @@ Contributors still submit a URL or an add-only skills.json pull request. No new 
 
 The read-only intake workflow runs trusted base code, reads exact PR Git objects and never checks out or executes contributed code. Submissions may change `skills.json` together with the known generated README, category pages, evidence revisions and selective evidence index paths. These generated files are **untrusted and ignored as inputs**; the candidate is regenerated from reviewed catalog data. Any other changed paths require manual review. The changed-path allowlist is checked against the PR's merge base so a contributor does not inherit unrelated changes that landed on `main` after the fork; the catalog itself is still compared against the exact recorded base SHA. A change to the PR's base/head identities requires fresh inspection.
 
-For a PR that predates this workflow, run **Contributor intake boundary** manually from the **main** branch in GitHub Actions and supply the open PR number. The guarded dispatch reads exact PR base/head identities with a read-only token, executes current trusted main code, and outputs only an aggregate Actions summary. It does not create a private bundle, publish a candidate, or contact the contributor. The PR may remain behind main; approval and merge checks must still account for that divergence. Non-catalog or unsafe paths cause a failed intake gate, not acceptance.\n\nFor a trusted local checkout, extract the exact base and head skills.json blobs into separate files and run:
+For a PR that predates this workflow, run **Contributor intake boundary** manually from the **main** branch in GitHub Actions and supply the open PR number. The guarded dispatch reads exact PR base/head identities with a read-only token, executes current trusted main code, and outputs only an aggregate Actions summary. It creates ephemeral restricted bundles on the runner but does not publish a candidate or contact the contributor. Preparation and publication require the recorded base to equal authoritative current main; stale candidates require fresh inspection. Non-catalog or unsafe paths cause a failed intake gate, not acceptance.
+
+For a trusted local checkout, extract the exact base and head skills.json blobs into separate files and run:
 
 ```sh
 python -m scripts.intake_cli --base base.json --proposed proposed.json --output intake.json --base-sha BASE_SHA --head-sha HEAD_SHA
@@ -53,3 +55,10 @@ Synthetic source tests and disposable local Git repositories do not establish li
 ### Automated read-only candidate preparation
 
 After successful inspection, the trusted Actions workflow invokes the existing maintainer preparation gate with pinned schema dependencies and the exact live PR identities. It regenerates candidate files and emits only a safe summary, candidate hash and route-bound decision digest. The maintainer route is used for preparation only; it does not establish fork permissions, approval, publication or candidate CI. Raw bundles remain ephemeral on the runner and are not uploaded to public artifacts. A later publication stage must securely reproduce or retain the exact reviewed candidate and revalidate live identities; the digest alone is not authorization.
+
+
+### Decision report and concurrency
+
+The workflow emits a single public-safe decision record on normal shell exit, including the failed stage or completed offline validation. Setup failures and cancellation may prevent a report. A completed record is not exact-candidate CI or owner authorization. Publication constructs the candidate tree from trusted base plus reviewed outputs, retaining the original contribution as its parent. Existing fallback branches are reused only for exact parent/tree matches; reconciliation checks older fallback PRs as well. Alternative PR creation remains manual.
+
+Transient read failures may be retried twice within the per-run request and cooperative time budgets; rate-limit and authorization pauses are not retried. There is no shared cross-run quota coordinator. Run `python -m scripts.benchmark_intake` for the offline 100-submission, 16-worker benchmark. It measures synthetic inspection only, not live API throughput, publication or merge capacity.
