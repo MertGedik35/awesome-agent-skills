@@ -5,6 +5,13 @@ import hashlib
 import unittest
 from unittest.mock import patch
 from scripts.intake_pipeline import inspect_contribution
+from scripts.intake_finalize import prepare_candidate
+from pathlib import Path
+import json
+
+
+def load(path):
+    return json.loads((Path(__file__).resolve().parents[1] / path).read_text(encoding="utf-8"))
 
 
 def blob(raw):
@@ -52,5 +59,30 @@ class PipelineTests(unittest.TestCase):
             self.assertEqual(run()[0]["status"], "blocked")
         with patch("scripts.intake_pipeline.MAX_INTAKE_ENTRIES", 0):
             self.assertEqual(run()[0]["status"], "blocked")
+        # Run the same immutable fixture against the actual catalog and registries.
+        real_base = load("skills.json")
+        real_proposed = copy.deepcopy(real_base)
+        skill = copy.deepcopy(real_base["skills"][0])
+        skill.update(id="example/sample@sample", name="sample",
+                     description="Sample local text skill", license="MIT",
+                     publisher_type="community", compatibility="Local text", notes="Synthetic test")
+        skill["source"] = dict(proposed["skills"][0]["source"],
+            repository_url="https://github.com/example/sample",
+            skill_url="https://github.com/example/sample/blob/main/sample/SKILL.md")
+        real_proposed["skills"].append(skill)
+        real_proposed["sources"].append(dict(repository="example/sample",
+            repository_license="MIT", license_url="https://github.com/example/sample/blob/main/LICENSE"))
+        real_report, real_candidate, real_evidence = inspect_contribution(
+            real_base, real_proposed, base_sha="a"*40, head_sha="b"*40,
+            observed_on="2026-12-20", request=lambda path: responses[path])
+        self.assertEqual(real_report["status"], "human_review_required")
+        args = (real_report, real_candidate, load("metrics.json"),
+                load("evidence/revisions.json"), real_evidence,
+                load("evidence/evaluations.json"), load("evidence/requirements.json"))
+        files, approval = prepare_candidate(*args)
+        self.assertEqual((files, approval), prepare_candidate(*args))
+        self.assertEqual(len(json.loads(files["skills.json"])["skills"]), len(real_base["skills"])+1)
+        previous = args[3]["records"]
+        self.assertEqual(json.loads(files["evidence/revisions.json"])["records"][:len(previous)], previous)
         root_entries.pop()
         self.assertEqual(run()[0]["status"], "blocked")
