@@ -17,7 +17,7 @@ def publish_candidate(route, files, backend):
     if not files or any(not isinstance(p, str) or not isinstance(v, str)
                         for p, v in files.items()):
         raise ValueError("Invalid candidate file map")
-    if not generated_only_delta(b"\0".join(p.encode("utf-8") for p in files) + b"\\0"):
+    if not generated_only_delta(b"\0".join(p.encode("utf-8") for p in files) + b"\0"):
         raise ValueError("Unexpected candidate output path")
     for path in files:
         if path not in ("skills.json", "README.md", "evidence/revisions.json") and not (
@@ -26,7 +26,7 @@ def publish_candidate(route, files, backend):
         if any(part in ("", ".", "..") for part in path.split("/")) or "\\" in path:
             raise ValueError("Unsafe candidate output path")
     # Backend stages immutable objects without changing a ref.
-    commit = checked_sha(backend.stage_commit(parent=head, files=files))
+    commit = checked_sha(backend.stage_commit(parent=head, files=files, base=base))
     if backend.current_pr_identities(route["pr_number"]) != (base, head):
         return {"status": "stale_reinspect"}
     if route["status"] == "fork_candidate":
