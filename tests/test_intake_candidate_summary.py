@@ -30,3 +30,17 @@ class CandidateSummaryTests(unittest.TestCase):
         bundle["route"] = "fork"
         with self.assertRaises(ValueError):
             candidate_summary(bundle)
+
+    def test_receipt_rejects_changed_report_or_destination(self):
+        from scripts.intake_receipt import verify_receipt
+        bundle = self.bundle()
+        receipt = candidate_summary(bundle)
+        self.assertTrue(verify_receipt(receipt, bundle))
+        for key, value in (("pr", 40), ("decision_digest", "d"*64)):
+            changed = dict(bundle, **{key: value})
+            with self.assertRaises(ValueError):
+                verify_receipt(receipt, changed)
+        bundle["report"]["warnings"] = ["changed"]
+        bundle["approval_payload"] = approval_payload(bundle["report"], bundle["files"])
+        with self.assertRaises(ValueError):
+            verify_receipt(receipt, bundle)
