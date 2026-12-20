@@ -137,6 +137,526 @@
       "notes": "Root repo LICENSE is CC-BY-4.0 for docs; skills/a7s-analytics/LICENSE is MIT; hosted A7s Analytics (A7s.ai) service and remote MCP are proprietary. Dual-track installation sends visitor telemetry to a7s.ai; confirm site key, URL privacy settings, and user approval before removing legacy trackers or invoking write/spend MCP scopes. Runtime behavior has not been independently verified."
     },
     {
+      "id": "addyosmani/agent-skills@accessibility-engineering",
+      "name": "accessibility-engineering",
+      "category": "design",
+      "description": "Audit accessibility and remediate WCAG violations.",
+      "source": {
+        "repository": "addyosmani/agent-skills",
+        "repository_url": "https://github.com/addyosmani/agent-skills",
+        "skill_path": "skills/accessibility-engineering",
+        "skill_url": "https://github.com/addyosmani/agent-skills/blob/main/skills/accessibility-engineering/SKILL.md",
+        "ref": "main",
+        "verified_blob_sha": "6ac467875c614a3354a4df1afa432ab02d4bc705",
+        "verified_on": "2026-12-20",
+        "verified_commit_sha": "6d9652ef3c1d10676d2bd61284e66c86cd3c6b41"
+      },
+      "publisher_type": "community",
+      "license": "MIT",
+      "compatibility": "Optional Bash, Node/npm, browser and network for bundled audit.",
+      "notes": "Audit only authorized targets; reports may contain sensitive HTML. Supporting files statically reviewed; runtime not independently verified."
+    },
+    {
+      "id": "addyosmani/agent-skills@api-and-interface-design",
+      "name": "api-and-interface-design",
+      "category": "architecture",
+      "description": "Design stable API and module contracts, error semantics and boundary validation.",
+      "source": {
+        "repository": "addyosmani/agent-skills",
+        "repository_url": "https://github.com/addyosmani/agent-skills",
+        "skill_path": "skills/api-and-interface-design",
+        "skill_url": "https://github.com/addyosmani/agent-skills/blob/main/skills/api-and-interface-design/SKILL.md",
+        "ref": "main",
+        "verified_blob_sha": "ce58d72ed0ee6568400f36564c94becfaeede717",
+        "verified_on": "2026-12-20",
+        "verified_commit_sha": "6d9652ef3c1d10676d2bd61284e66c86cd3c6b41"
+      },
+      "publisher_type": "community",
+      "license": "MIT",
+      "compatibility": "Project-specific tests and interface tooling.",
+      "notes": "Static source review only; runtime behavior not independently verified."
+    },
+    {
+      "id": "addyosmani/agent-skills@browser-testing-with-devtools",
+      "name": "browser-testing-with-devtools",
+      "category": "testing",
+      "description": "Inspect browser runtime behavior, console, network and visual output.",
+      "source": {
+        "repository": "addyosmani/agent-skills",
+        "repository_url": "https://github.com/addyosmani/agent-skills",
+        "skill_path": "skills/browser-testing-with-devtools",
+        "skill_url": "https://github.com/addyosmani/agent-skills/blob/main/skills/browser-testing-with-devtools/SKILL.md",
+        "ref": "main",
+        "verified_blob_sha": "2603f1b55e40d007fdd5cd4be2c1356497abda65",
+        "verified_on": "2026-12-20",
+        "verified_commit_sha": "6d9652ef3c1d10676d2bd61284e66c86cd3c6b41"
+      },
+      "publisher_type": "community",
+      "license": "MIT",
+      "compatibility": "Chrome DevTools MCP, Chrome, Node/npm for suggested setup.",
+      "notes": "Publisher setup uses mutable @latest; review package version, isolate browser profile, authorize targets and protect session data. Static review only; runtime not independently verified."
+    },
+    {
+      "id": "addyosmani/agent-skills@ci-cd-and-automation",
+      "name": "ci-cd-and-automation",
+      "category": "cloud",
+      "description": "Configure CI quality gates, test pipelines and deployment strategies.",
+      "source": {
+        "repository": "addyosmani/agent-skills",
+        "repository_url": "https://github.com/addyosmani/agent-skills",
+        "skill_path": "skills/ci-cd-and-automation",
+        "skill_url": "https://github.com/addyosmani/agent-skills/blob/main/skills/ci-cd-and-automation/SKILL.md",
+        "ref": "main",
+        "verified_blob_sha": "4518d187e608e30df5c3d891bce34063c0296cd4",
+        "verified_on": "2026-12-20",
+        "verified_commit_sha": "6d9652ef3c1d10676d2bd61284e66c86cd3c6b41"
+      },
+      "publisher_type": "community",
+      "license": "MIT",
+      "compatibility": "Project-specific CI/CD tooling and permissions.",
+      "notes": "Examples include dependency installs, migrations and remote deployments; require explicit authorization for external writes and production actions. Static review only; runtime not independently verified."
+    },
+    {
+      "id": "addyosmani/agent-skills@code-review-and-quality",
+      "name": "code-review-and-quality",
+      "category": "testing",
+      "description": "Review changes across correctness, maintainability and quality dimensions.",
+      "source": {
+        "repository": "addyosmani/agent-skills",
+        "repository_url": "https://github.com/addyosmani/agent-skills",
+        "skill_path": "skills/code-review-and-quality",
+        "skill_url": "https://github.com/addyosmani/agent-skills/blob/main/skills/code-review-and-quality/SKILL.md",
+        "ref": "main",
+        "verified_blob_sha": "24607e441094e345150cdf714bc86c11f928d987",
+        "verified_on": "2026-12-20",
+        "verified_commit_sha": "6d9652ef3c1d10676d2bd61284e66c86cd3c6b41"
+      },
+      "publisher_type": "community",
+      "license": "MIT",
+      "compatibility": "Project-specific review and test tools.",
+      "notes": "Review supporting checklists and CLI instructions before execution. Supporting files statically reviewed; runtime not independently verified."
+    },
+    {
+      "id": "addyosmani/agent-skills@code-simplification",
+      "name": "code-simplification",
+      "category": "software",
+      "description": "Reduce code complexity while preserving behavior.",
+      "source": {
+        "repository": "addyosmani/agent-skills",
+        "repository_url": "https://github.com/addyosmani/agent-skills",
+        "skill_path": "skills/code-simplification",
+        "skill_url": "https://github.com/addyosmani/agent-skills/blob/main/skills/code-simplification/SKILL.md",
+        "ref": "main",
+        "verified_blob_sha": "c4f794aa3fc63ea041989b30be7a3887c79c53ed",
+        "verified_on": "2026-12-20",
+        "verified_commit_sha": "6d9652ef3c1d10676d2bd61284e66c86cd3c6b41"
+      },
+      "publisher_type": "community",
+      "license": "MIT",
+      "compatibility": "Project-specific tests; review overlap with other simplification skills.",
+      "notes": "Static source review only; runtime behavior not independently verified."
+    },
+    {
+      "id": "addyosmani/agent-skills@constraint-driven-development",
+      "name": "constraint-driven-development",
+      "category": "planning",
+      "description": "Define and enforce project quality constraints.",
+      "source": {
+        "repository": "addyosmani/agent-skills",
+        "repository_url": "https://github.com/addyosmani/agent-skills",
+        "skill_path": "skills/constraint-driven-development",
+        "skill_url": "https://github.com/addyosmani/agent-skills/blob/main/skills/constraint-driven-development/SKILL.md",
+        "ref": "main",
+        "verified_blob_sha": "843ed4533ca6a2a45538df7ca5130660aa98e4cb",
+        "verified_on": "2026-12-20",
+        "verified_commit_sha": "6d9652ef3c1d10676d2bd61284e66c86cd3c6b41"
+      },
+      "publisher_type": "community",
+      "license": "MIT",
+      "compatibility": "Node for bundled report gate; project-specific scanners.",
+      "notes": "May modify project policies and install scanners; authorize changes. Supporting files statically reviewed; runtime not independently verified."
+    },
+    {
+      "id": "addyosmani/agent-skills@context-engineering",
+      "name": "context-engineering",
+      "category": "agents",
+      "description": "Manage agent context, instructions and tool selection.",
+      "source": {
+        "repository": "addyosmani/agent-skills",
+        "repository_url": "https://github.com/addyosmani/agent-skills",
+        "skill_path": "skills/context-engineering",
+        "skill_url": "https://github.com/addyosmani/agent-skills/blob/main/skills/context-engineering/SKILL.md",
+        "ref": "main",
+        "verified_blob_sha": "7c8084e595107679326e5beed531f2cd3a1a8b84",
+        "verified_on": "2026-12-20",
+        "verified_commit_sha": "6d9652ef3c1d10676d2bd61284e66c86cd3c6b41"
+      },
+      "publisher_type": "community",
+      "license": "MIT",
+      "compatibility": "Host-specific context capabilities; optional MCP.",
+      "notes": "Protect private context and authorize external integrations. Supporting files statically reviewed; runtime not independently verified."
+    },
+    {
+      "id": "addyosmani/agent-skills@debugging-and-error-recovery",
+      "name": "debugging-and-error-recovery",
+      "category": "testing",
+      "description": "Reproduce, isolate and fix failures with regression guards.",
+      "source": {
+        "repository": "addyosmani/agent-skills",
+        "repository_url": "https://github.com/addyosmani/agent-skills",
+        "skill_path": "skills/debugging-and-error-recovery",
+        "skill_url": "https://github.com/addyosmani/agent-skills/blob/main/skills/debugging-and-error-recovery/SKILL.md",
+        "ref": "main",
+        "verified_blob_sha": "cd94378e451f46a1a51469c82047b8e72d232247",
+        "verified_on": "2026-12-20",
+        "verified_commit_sha": "6d9652ef3c1d10676d2bd61284e66c86cd3c6b41"
+      },
+      "publisher_type": "community",
+      "license": "MIT",
+      "compatibility": "Project-specific debugging and test tools.",
+      "notes": "Review CLI commands and protect logs. Supporting files statically reviewed; runtime not independently verified."
+    },
+    {
+      "id": "addyosmani/agent-skills@deprecation-and-migration",
+      "name": "deprecation-and-migration",
+      "category": "software",
+      "description": "Plan staged migrations and retire obsolete systems with recovery paths.",
+      "source": {
+        "repository": "addyosmani/agent-skills",
+        "repository_url": "https://github.com/addyosmani/agent-skills",
+        "skill_path": "skills/deprecation-and-migration",
+        "skill_url": "https://github.com/addyosmani/agent-skills/blob/main/skills/deprecation-and-migration/SKILL.md",
+        "ref": "main",
+        "verified_blob_sha": "217ce3ea83dc3e97eb4eab392e35fad6f80135eb",
+        "verified_on": "2026-12-20",
+        "verified_commit_sha": "6d9652ef3c1d10676d2bd61284e66c86cd3c6b41"
+      },
+      "publisher_type": "community",
+      "license": "MIT",
+      "compatibility": "Project-specific migration tooling; related incremental-implementation skill.",
+      "notes": "Destructive schema changes require explicit authorization, backups and tested recovery; rollback is not guaranteed. Static review only; runtime not independently verified."
+    },
+    {
+      "id": "addyosmani/agent-skills@documentation-and-adrs",
+      "name": "documentation-and-adrs",
+      "category": "writing",
+      "description": "Document architectural decisions, APIs and implementation rationale.",
+      "source": {
+        "repository": "addyosmani/agent-skills",
+        "repository_url": "https://github.com/addyosmani/agent-skills",
+        "skill_path": "skills/documentation-and-adrs",
+        "skill_url": "https://github.com/addyosmani/agent-skills/blob/main/skills/documentation-and-adrs/SKILL.md",
+        "ref": "main",
+        "verified_blob_sha": "8c144fa000889ac149fc79303cb0d4cb5faaf2c8",
+        "verified_on": "2026-12-20",
+        "verified_commit_sha": "6d9652ef3c1d10676d2bd61284e66c86cd3c6b41"
+      },
+      "publisher_type": "community",
+      "license": "MIT",
+      "compatibility": "Authorized project documentation edits.",
+      "notes": "Static source review only; runtime behavior not independently verified."
+    },
+    {
+      "id": "addyosmani/agent-skills@doubt-driven-development",
+      "name": "doubt-driven-development",
+      "category": "software",
+      "description": "Challenge nontrivial engineering decisions through independent review.",
+      "source": {
+        "repository": "addyosmani/agent-skills",
+        "repository_url": "https://github.com/addyosmani/agent-skills",
+        "skill_path": "skills/doubt-driven-development",
+        "skill_url": "https://github.com/addyosmani/agent-skills/blob/main/skills/doubt-driven-development/SKILL.md",
+        "ref": "main",
+        "verified_blob_sha": "482bb4253ad86e1abdc2a55ee759b7139aaf35da",
+        "verified_on": "2026-12-20",
+        "verified_commit_sha": "6d9652ef3c1d10676d2bd61284e66c86cd3c6b41"
+      },
+      "publisher_type": "community",
+      "license": "MIT",
+      "compatibility": "Fresh-context review capability; optional cross-model escalation.",
+      "notes": "External model use requires authorization and privacy review. Supporting files statically reviewed; runtime not independently verified."
+    },
+    {
+      "id": "addyosmani/agent-skills@frontend-ui-engineering",
+      "name": "frontend-ui-engineering",
+      "category": "frontend",
+      "description": "Design maintainable responsive and accessible user interfaces.",
+      "source": {
+        "repository": "addyosmani/agent-skills",
+        "repository_url": "https://github.com/addyosmani/agent-skills",
+        "skill_path": "skills/frontend-ui-engineering",
+        "skill_url": "https://github.com/addyosmani/agent-skills/blob/main/skills/frontend-ui-engineering/SKILL.md",
+        "ref": "main",
+        "verified_blob_sha": "c5ec02757954ef063fbe312a6dfd4f983f80e1f5",
+        "verified_on": "2026-12-20",
+        "verified_commit_sha": "6d9652ef3c1d10676d2bd61284e66c86cd3c6b41"
+      },
+      "publisher_type": "community",
+      "license": "MIT",
+      "compatibility": "Project-specific frontend tooling.",
+      "notes": "Review accessibility checklist and verify actual UI. Supporting files statically reviewed; runtime not independently verified."
+    },
+    {
+      "id": "addyosmani/agent-skills@git-workflow-and-versioning",
+      "name": "git-workflow-and-versioning",
+      "category": "devtools",
+      "description": "Organize atomic commits and version-control workflows.",
+      "source": {
+        "repository": "addyosmani/agent-skills",
+        "repository_url": "https://github.com/addyosmani/agent-skills",
+        "skill_path": "skills/git-workflow-and-versioning",
+        "skill_url": "https://github.com/addyosmani/agent-skills/blob/main/skills/git-workflow-and-versioning/SKILL.md",
+        "ref": "main",
+        "verified_blob_sha": "29032bb413f69037f13a3a0c1b0ecea2336be514",
+        "verified_on": "2026-12-20",
+        "verified_commit_sha": "6d9652ef3c1d10676d2bd61284e66c86cd3c6b41"
+      },
+      "publisher_type": "community",
+      "license": "MIT",
+      "compatibility": "Git and repository permissions.",
+      "notes": "Remote writes and destructive operations require authorization. Supporting files statically reviewed; runtime not independently verified."
+    },
+    {
+      "id": "addyosmani/agent-skills@idea-refine",
+      "name": "idea-refine",
+      "category": "planning",
+      "description": "Refine concepts into concrete alternatives and decision criteria.",
+      "source": {
+        "repository": "addyosmani/agent-skills",
+        "repository_url": "https://github.com/addyosmani/agent-skills",
+        "skill_path": "skills/idea-refine",
+        "skill_url": "https://github.com/addyosmani/agent-skills/blob/main/skills/idea-refine/SKILL.md",
+        "ref": "main",
+        "verified_blob_sha": "e2a2be0bead74b2916979bfddde38eff24a67ba6",
+        "verified_on": "2026-12-20",
+        "verified_commit_sha": "6d9652ef3c1d10676d2bd61284e66c86cd3c6b41"
+      },
+      "publisher_type": "community",
+      "license": "MIT",
+      "compatibility": "Optional Bash helper.",
+      "notes": "Helper creates docs/ideas; authorize project writes. Supporting files statically reviewed; runtime not independently verified."
+    },
+    {
+      "id": "addyosmani/agent-skills@incremental-implementation",
+      "name": "incremental-implementation",
+      "category": "software",
+      "description": "Implement changes in small verifiable increments.",
+      "source": {
+        "repository": "addyosmani/agent-skills",
+        "repository_url": "https://github.com/addyosmani/agent-skills",
+        "skill_path": "skills/incremental-implementation",
+        "skill_url": "https://github.com/addyosmani/agent-skills/blob/main/skills/incremental-implementation/SKILL.md",
+        "ref": "main",
+        "verified_blob_sha": "141010b667e6771779c1cc50a1b7d3b39ad300a3",
+        "verified_on": "2026-12-20",
+        "verified_commit_sha": "6d9652ef3c1d10676d2bd61284e66c86cd3c6b41"
+      },
+      "publisher_type": "community",
+      "license": "MIT",
+      "compatibility": "Project-specific build and test tools.",
+      "notes": "Review definition-of-done reference. Supporting files statically reviewed; runtime not independently verified."
+    },
+    {
+      "id": "addyosmani/agent-skills@interview-me",
+      "name": "interview-me",
+      "category": "planning",
+      "description": "Clarify underspecified requirements through sequential questions.",
+      "source": {
+        "repository": "addyosmani/agent-skills",
+        "repository_url": "https://github.com/addyosmani/agent-skills",
+        "skill_path": "skills/interview-me",
+        "skill_url": "https://github.com/addyosmani/agent-skills/blob/main/skills/interview-me/SKILL.md",
+        "ref": "main",
+        "verified_blob_sha": "200f9186ffa234708aa5deec1946c6dfcb7a7335",
+        "verified_on": "2026-12-20",
+        "verified_commit_sha": "6d9652ef3c1d10676d2bd61284e66c86cd3c6b41"
+      },
+      "publisher_type": "community",
+      "license": "MIT",
+      "compatibility": "Interactive conversation.",
+      "notes": "Static source review only; runtime behavior not independently verified."
+    },
+    {
+      "id": "addyosmani/agent-skills@observability-and-instrumentation",
+      "name": "observability-and-instrumentation",
+      "category": "cloud",
+      "description": "Plan instrumentation, logs, metrics and operational visibility.",
+      "source": {
+        "repository": "addyosmani/agent-skills",
+        "repository_url": "https://github.com/addyosmani/agent-skills",
+        "skill_path": "skills/observability-and-instrumentation",
+        "skill_url": "https://github.com/addyosmani/agent-skills/blob/main/skills/observability-and-instrumentation/SKILL.md",
+        "ref": "main",
+        "verified_blob_sha": "7cfd593d226bf66bdd557a2f248e6f95780d618e",
+        "verified_on": "2026-12-20",
+        "verified_commit_sha": "6d9652ef3c1d10676d2bd61284e66c86cd3c6b41"
+      },
+      "publisher_type": "community",
+      "license": "MIT",
+      "compatibility": "Project-specific telemetry tooling.",
+      "notes": "Protect sensitive telemetry; authorize external destinations. Supporting files statically reviewed; runtime not independently verified."
+    },
+    {
+      "id": "addyosmani/agent-skills@performance-optimization",
+      "name": "performance-optimization",
+      "category": "software",
+      "description": "Measure bottlenecks and optimize with evidence.",
+      "source": {
+        "repository": "addyosmani/agent-skills",
+        "repository_url": "https://github.com/addyosmani/agent-skills",
+        "skill_path": "skills/performance-optimization",
+        "skill_url": "https://github.com/addyosmani/agent-skills/blob/main/skills/performance-optimization/SKILL.md",
+        "ref": "main",
+        "verified_blob_sha": "f0f266ca3f07f012718876d7575adecedd10de44",
+        "verified_on": "2026-12-20",
+        "verified_commit_sha": "6d9652ef3c1d10676d2bd61284e66c86cd3c6b41"
+      },
+      "publisher_type": "community",
+      "license": "MIT",
+      "compatibility": "Project-specific profiling and benchmark tools.",
+      "notes": "Authorize load tests and protect production systems. Supporting files statically reviewed; runtime not independently verified."
+    },
+    {
+      "id": "addyosmani/agent-skills@planning-and-task-breakdown",
+      "name": "planning-and-task-breakdown",
+      "category": "planning",
+      "description": "Break specifications into actionable tasks and verification steps.",
+      "source": {
+        "repository": "addyosmani/agent-skills",
+        "repository_url": "https://github.com/addyosmani/agent-skills",
+        "skill_path": "skills/planning-and-task-breakdown",
+        "skill_url": "https://github.com/addyosmani/agent-skills/blob/main/skills/planning-and-task-breakdown/SKILL.md",
+        "ref": "main",
+        "verified_blob_sha": "a30ecd63ffb7009dc9b4187918fc8838c5697354",
+        "verified_on": "2026-12-20",
+        "verified_commit_sha": "6d9652ef3c1d10676d2bd61284e66c86cd3c6b41"
+      },
+      "publisher_type": "community",
+      "license": "MIT",
+      "compatibility": "Project-specific planning workflow.",
+      "notes": "Authorize external task-system writes. Supporting files statically reviewed; runtime not independently verified."
+    },
+    {
+      "id": "addyosmani/agent-skills@security-and-hardening",
+      "name": "security-and-hardening",
+      "category": "security",
+      "description": "Review security boundaries and harden application behavior.",
+      "source": {
+        "repository": "addyosmani/agent-skills",
+        "repository_url": "https://github.com/addyosmani/agent-skills",
+        "skill_path": "skills/security-and-hardening",
+        "skill_url": "https://github.com/addyosmani/agent-skills/blob/main/skills/security-and-hardening/SKILL.md",
+        "ref": "main",
+        "verified_blob_sha": "03e427de05f2780d7b4618542be9ed1c03ea84a9",
+        "verified_on": "2026-12-20",
+        "verified_commit_sha": "6d9652ef3c1d10676d2bd61284e66c86cd3c6b41"
+      },
+      "publisher_type": "community",
+      "license": "MIT",
+      "compatibility": "Project-specific security tooling.",
+      "notes": "Scan only authorized targets; protect findings and secrets. Supporting files statically reviewed; runtime not independently verified."
+    },
+    {
+      "id": "addyosmani/agent-skills@shipping-and-launch",
+      "name": "shipping-and-launch",
+      "category": "cloud",
+      "description": "Prepare release readiness checks and launch decisions.",
+      "source": {
+        "repository": "addyosmani/agent-skills",
+        "repository_url": "https://github.com/addyosmani/agent-skills",
+        "skill_path": "skills/shipping-and-launch",
+        "skill_url": "https://github.com/addyosmani/agent-skills/blob/main/skills/shipping-and-launch/SKILL.md",
+        "ref": "main",
+        "verified_blob_sha": "8fbcaf25fe99f602fc7bab5590b0c2d88decefe4",
+        "verified_on": "2026-12-20",
+        "verified_commit_sha": "6d9652ef3c1d10676d2bd61284e66c86cd3c6b41"
+      },
+      "publisher_type": "community",
+      "license": "MIT",
+      "compatibility": "Project-specific release and verification tools.",
+      "notes": "Production deployment and external writes require authorization. Supporting files statically reviewed; runtime not independently verified."
+    },
+    {
+      "id": "addyosmani/agent-skills@source-driven-development",
+      "name": "source-driven-development",
+      "category": "software",
+      "description": "Ground framework and library decisions in authoritative documentation.",
+      "source": {
+        "repository": "addyosmani/agent-skills",
+        "repository_url": "https://github.com/addyosmani/agent-skills",
+        "skill_path": "skills/source-driven-development",
+        "skill_url": "https://github.com/addyosmani/agent-skills/blob/main/skills/source-driven-development/SKILL.md",
+        "ref": "main",
+        "verified_blob_sha": "6fa3f7080e1536ab68b5dbad8cdd4c38e8a96a1a",
+        "verified_on": "2026-12-20",
+        "verified_commit_sha": "6d9652ef3c1d10676d2bd61284e66c86cd3c6b41"
+      },
+      "publisher_type": "community",
+      "license": "MIT",
+      "compatibility": "Access to authoritative documentation; network may be needed.",
+      "notes": "Static source review only; runtime behavior not independently verified."
+    },
+    {
+      "id": "addyosmani/agent-skills@spec-driven-development",
+      "name": "spec-driven-development",
+      "category": "planning",
+      "description": "Define requirements, constraints and verification before implementation.",
+      "source": {
+        "repository": "addyosmani/agent-skills",
+        "repository_url": "https://github.com/addyosmani/agent-skills",
+        "skill_path": "skills/spec-driven-development",
+        "skill_url": "https://github.com/addyosmani/agent-skills/blob/main/skills/spec-driven-development/SKILL.md",
+        "ref": "main",
+        "verified_blob_sha": "b96b9f757adcff8c71ab9da3bce638791763a8fa",
+        "verified_on": "2026-12-20",
+        "verified_commit_sha": "6d9652ef3c1d10676d2bd61284e66c86cd3c6b41"
+      },
+      "publisher_type": "community",
+      "license": "MIT",
+      "compatibility": "Authorized project specification edits.",
+      "notes": "Static source review only; runtime behavior not independently verified."
+    },
+    {
+      "id": "addyosmani/agent-skills@test-driven-development",
+      "name": "test-driven-development",
+      "category": "testing",
+      "description": "Implement behavior using failing tests followed by fixes and refactoring.",
+      "source": {
+        "repository": "addyosmani/agent-skills",
+        "repository_url": "https://github.com/addyosmani/agent-skills",
+        "skill_path": "skills/test-driven-development",
+        "skill_url": "https://github.com/addyosmani/agent-skills/blob/main/skills/test-driven-development/SKILL.md",
+        "ref": "main",
+        "verified_blob_sha": "aa28050a4533a06fdd02e50102649705878e0b24",
+        "verified_on": "2026-12-20",
+        "verified_commit_sha": "6d9652ef3c1d10676d2bd61284e66c86cd3c6b41"
+      },
+      "publisher_type": "community",
+      "license": "MIT",
+      "compatibility": "Project test runner; browser workflow may require DevTools MCP.",
+      "notes": "Review test scope and avoid destructive environments. Supporting files statically reviewed; runtime not independently verified."
+    },
+    {
+      "id": "addyosmani/agent-skills@using-agent-skills",
+      "name": "using-agent-skills",
+      "category": "agents",
+      "description": "Select engineering workflows from this publisher's skill collection.",
+      "source": {
+        "repository": "addyosmani/agent-skills",
+        "repository_url": "https://github.com/addyosmani/agent-skills",
+        "skill_path": "skills/using-agent-skills",
+        "skill_url": "https://github.com/addyosmani/agent-skills/blob/main/skills/using-agent-skills/SKILL.md",
+        "ref": "main",
+        "verified_blob_sha": "30e644445003bb0a73cd38965ca8f11166333734",
+        "verified_on": "2026-12-20",
+        "verified_commit_sha": "6d9652ef3c1d10676d2bd61284e66c86cd3c6b41"
+      },
+      "publisher_type": "community",
+      "license": "MIT",
+      "compatibility": "Related publisher skills as needed.",
+      "notes": "Pack-specific coordinator, not mandatory catalog policy. Supporting files statically reviewed; runtime not independently verified."
+    },
+    {
       "id": "angular/skills@angular-developer",
       "name": "angular-developer",
       "category": "frontend",
@@ -4152,6 +4672,11 @@
       "repository": "GoogleChrome/modern-web-guidance",
       "repository_license": "Apache-2.0",
       "license_url": "https://github.com/GoogleChrome/modern-web-guidance/blob/main/LICENSE"
+    },
+    {
+      "repository": "addyosmani/agent-skills",
+      "repository_license": "MIT",
+      "license_url": "https://github.com/addyosmani/agent-skills/blob/main/LICENSE"
     }
   ]
 }
