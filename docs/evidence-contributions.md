@@ -22,7 +22,7 @@ For functional tests, follow [the pilot protocol](functional-evaluation-pilot.md
 
 Create evaluations.json with schema_version 1.0.0 and a records array. Follow schemas/evaluation.schema.json. Copy skill_id, commit and directory_tree from the revision observation. Choose static, installation, activation or functional according to what was actually tested. Set application_mode to manual, native, not_applicable or unknown. A passing activation observation requires native mode and supporting evidence; the validator checks structure, not truth. Record host, host version, model, model version, OS and tools; use null for unknown nullable fields. Describe the method, outcome (pass, fail or unknown), UTC observation date, reporter, affiliation, HTTPS evidence URL and limitations.
 
-Evidence should contain reproducible steps and expected versus observed behavior. Redact credentials, private prompts and personal information. Disclose publisher or maintainer affiliation. A free or commercial evaluation tool is optional; no particular vendor is required.
+Evidence should contain reproducible steps and expected versus observed behavior. Redact credentials, private prompts, personal paths and personal information, including JSON-escaped forms of those values. Disclose publisher or maintainer affiliation. A free or commercial evaluation tool is optional; no particular vendor is required. Maintainers may run `python scripts/review_public_evidence.py` on submitted files; that optional check is not a contributor prerequisite and is not certification.
 
 ## Validate and submit
 
