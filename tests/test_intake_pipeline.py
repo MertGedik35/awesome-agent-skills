@@ -104,6 +104,11 @@ class PipelineTests(unittest.TestCase):
             head_sha = git("rev-parse", "HEAD")
             remote = str(Path(directory) / "remote.git")
             git("init", "--bare", remote)
+            # Disable background maintenance in disposable repositories so cleanup
+            # cannot race with receive-pack auto-gc.
+            for repo in (str(work), remote):
+                git("-C", repo, "config", "gc.auto", "0")
+                git("-C", repo, "config", "maintenance.auto", "false")
             git("push", remote, "HEAD:refs/heads/contribution")
             backend = GitBackend(work, lambda n: (base_sha, head_sha),
                                  lambda repo: remote, remote)
