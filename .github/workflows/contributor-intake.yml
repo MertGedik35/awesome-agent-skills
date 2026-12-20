@@ -40,4 +40,7 @@ jobs:
           git show "$BASE_SHA:skills.json" > "$RUNNER_TEMP/base.json"
           git show "$HEAD_SHA:skills.json" > "$RUNNER_TEMP/proposed.json"
           umask 077
-          python -m scripts.intake_cli --output "$RUNNER_TEMP/intake.json" --base "$RUNNER_TEMP/base.json" --proposed "$RUNNER_TEMP/proposed.json" --base-sha "$BASE_SHA" --head-sha "$HEAD_SHA"
+          result=0
+          python -m scripts.intake_cli --output "$RUNNER_TEMP/intake.json" --base "$RUNNER_TEMP/base.json" --proposed "$RUNNER_TEMP/proposed.json" --base-sha "$BASE_SHA" --head-sha "$HEAD_SHA" || result=$?
+          python -m scripts.intake_summary "$RUNNER_TEMP/intake.json" >> "$GITHUB_STEP_SUMMARY"
+          exit "$result"
