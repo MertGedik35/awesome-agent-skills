@@ -20,3 +20,7 @@ Do not publish secrets or sensitive logs. Maintainers may remove or flag a link 
 - Different skills can share a name or conflicting instructions. Compare selections and inspect existing agent configuration; do not silently overwrite or enable competing skills.
 
 Repository and skill license fields are distinct. A missing license or unclear bundled terms mean permission is not established; consult the upstream terms before copying or redistributing content.
+
+## External services and contributions
+
+Disclose known account, metered cost, credential, network and data-transfer requirements before selection. Obtain authorization before transmitting private data, incurring charges or writing to external systems. Email verification is not marketing consent. Use synthetic or sanitized evidence; never publish private project identifiers, customer records or credentials. Contributors are not required to execute skills or purchase services to submit them.
