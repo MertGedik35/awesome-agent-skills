@@ -226,6 +226,9 @@ def render(c, m):
         "",
         "These are observations, not editorial quality scores. Install figures come from skills.sh and are not counts of unique people or all installations. Stars and forks belong to the **source repository**, not to each individual skill. Rounded display counts stay labeled as such; dates and provenance are in [metrics.json](metrics.json).",
         "",
+        "<details>",
+        "<summary>Most installed skills in this catalog (top 20)</summary>",
+        "",
         "### Most installed skills in this catalog",
         "",
         "| Skill | Source repository | Category | Reported installs | Observed |",
@@ -237,7 +240,9 @@ def render(c, m):
         metric = by_skill[s["id"]]
         lines.append(f"| {link_skill(s)} | [{repo}](https://github.com/{repo}) | {category_labels[s['category']]} | {format_metric(metric, 'installs')} | {metric['observed_on']} |")
     lines += [
-        "", "### Most starred source repositories", "",
+        "", "</details>", "", "<details>",
+        "<summary>Most starred source repositories (top 20)</summary>", "",
+        "### Most starred source repositories", "",
         "| Repository | Stars | Forks | Listed skills | Observed |",
         "| --- | ---: | ---: | ---: | --- |",
     ]
@@ -246,7 +251,7 @@ def render(c, m):
         metric = by_repo.get(repo, {})
         lines.append(f"| [{repo}](https://github.com/{repo}) | {format_metric(metric, 'stars')} | {format_metric(metric, 'forks')} | {counts[repo]} | {metric.get('observed_on', '—')} |")
     lines += [
-        "", "For current ecosystem-wide discovery beyond this selected catalog, see the [skills.sh live leaderboard](https://skills.sh/), including its trending view. To compare recent repository growth in this catalog, run the optional metrics refresh twice on different dates; no historical growth is invented.",
+        "", "</details>", "", "For current ecosystem-wide discovery beyond this selected catalog, see the [skills.sh live leaderboard](https://skills.sh/), including its trending view. To compare recent repository growth in this catalog, run the optional metrics refresh twice on different dates; no historical growth is invented.",
         "", "## Skill catalog", "",
         "First-party = published by the organization behind the relevant tool or collection. Community = independently maintained. A listed skill does not imply an audit, endorsement, or verified cross-host compatibility. Review the upstream license and runtime requirements.",
     ]
