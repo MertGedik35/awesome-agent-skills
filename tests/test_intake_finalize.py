@@ -20,6 +20,9 @@ class Backend:
     def compare_and_swap(self, **kwargs):
         self.writes.append(kwargs)
 
+    def existing_candidate(self, **kwargs):
+        return None
+
     def create_branch(self, **kwargs):
         self.writes.append(kwargs)
 
