@@ -1,6 +1,8 @@
 """Prepare an approval bundle locally; never publish implicitly."""
 import argparse
 import json
+import subprocess
+import os
 from pathlib import Path
 from .intake_finalize import prepare_candidate
 from .intake_github import pr_metadata
@@ -21,13 +23,18 @@ def main():
     metadata = pr_metadata(args.repository, args.pr)
     if any(report[key] != metadata[key] for key in ("base_sha", "head_sha")):
         parser.error("Stale inspection")
-    # The base directory must be an independently verified trusted snapshot.
-    root = args.base_directory
+    root = args.base_directory.resolve()
+    def base_load(path):
+        raw = subprocess.run(["git", "show", metadata["base_sha"] + ":" + path],
+                             cwd=root, capture_output=True, check=True, timeout=30).stdout
+        if len(raw) > 32 * 1024 * 1024:
+            raise ValueError("Base registry exceeds size limit")
+        return json.loads(raw)
     files, approval = prepare_candidate(report, bundle["candidate"],
-        load(root / "metrics.json"), load(root / "evidence/revisions.json"),
-        bundle["revisions"], load(root / "evidence/evaluations.json"),
-        load(root / "evidence/requirements.json"))
-    with args.output.open("x", encoding="utf-8") as stream:
+        base_load("metrics.json"), base_load("evidence/revisions.json"),
+        bundle["revisions"], base_load("evidence/evaluations.json"),
+        base_load("evidence/requirements.json"))
+    with os.fdopen(os.open(args.output, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w", encoding="utf-8") as stream:
         json.dump({"report": report, "files": files, "approval_payload": approval,
                    "repository": args.repository, "pr": args.pr}, stream, ensure_ascii=True)
     return 0
