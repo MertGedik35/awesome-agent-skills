@@ -63,3 +63,15 @@ The pinned tree contains 26 paths under skill-local references/ and scripts/, re
 | testing-patterns.md | 86abe519a60566535ec2b3092bf6a04a0f6722f7 | Signal scan: JavaScript/TypeScript examples, not cross-language runtime evidence. |
 
 No upstream commands executed. Remaining gate: complete content review of partial/signal-only references and other supporting files, reconcile compatibility notes, and rerun checks on the final head. Do not interpret this checkpoint as acceptance or a security audit.
+
+## Complete supporting-file inventory scope
+
+The pinned skill tree contains 29 non-manifest files representing 17 unique blobs, including the three files outside references/ and scripts/ below. The previous 26-path/14-blob count applies only to those two subdirectories. All three additional files received a heading and risk-signal scan, not a full content audit.
+
+| File | Blob | Signal review |
+|---|---|---|
+| idea-refine/examples.md | a797d22c69cb248d718713633f42d4ee7a4d01d7 | Illustrative ideation scenarios and hypothetical business estimates; SMS example is not authorization for outreach. |
+| idea-refine/frameworks.md | 0e7fc8fe203bd6aabfba0f79cb6fa98c76d92e28 | Ideation frameworks; no execution-related matches in the targeted scan. |
+| idea-refine/refinement-criteria.md | 53e79c725b7aa0a4a39389056bd71b1689aa8740 | Evaluation and MVP scoping criteria; no execution-related matches in the targeted scan. |
+
+The complete non-manifest inventory is now covered by at least a static signal review (including the three previously inspected scripts). Full review of partially inspected Markdown remains pending. No runtime claims or changes to upstream content.
