@@ -3,6 +3,7 @@ import base64
 import copy
 import hashlib
 import unittest
+from unittest.mock import patch
 from scripts.intake_pipeline import inspect_contribution
 
 
@@ -45,5 +46,11 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(proposed["skills"][0]["source"]["verified_on"], "2099-01-01")
         self.assertEqual(evidence["records"][0]["directory_tree"], subtree)
         self.assertFalse(report["publication_authorized"])
+        self.assertEqual(report["inventory_bytes"], len(manifest))
+        self.assertEqual(report["inventory_entries"], 1)
+        with patch("scripts.intake_pipeline.MAX_INTAKE_REVIEW_BYTES", len(manifest)-1):
+            self.assertEqual(run()[0]["status"], "blocked")
+        with patch("scripts.intake_pipeline.MAX_INTAKE_ENTRIES", 0):
+            self.assertEqual(run()[0]["status"], "blocked")
         root_entries.pop()
         self.assertEqual(run()[0]["status"], "blocked")
