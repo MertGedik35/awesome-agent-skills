@@ -28,3 +28,11 @@ def pr_metadata(repository, number, request=gh_request):
     return {"base_sha": checked_sha(base["sha"]), "head_sha": checked_sha(head["sha"]),
             "fork_repository": fork, "fork_branch": head["ref"],
             "maintainer_can_modify": obj.get("maintainer_can_modify") is True}
+
+
+def current_main(repository, request=gh_request):
+    repo, _ = source_location(repository, "metadata")
+    ref = request("/repos/" + repo + "/git/ref/heads/main")
+    if ref.get("ref") != "refs/heads/main" or ref["object"]["type"] != "commit":
+        raise ValueError("Unexpected main ref")
+    return checked_sha(ref["object"]["sha"])
