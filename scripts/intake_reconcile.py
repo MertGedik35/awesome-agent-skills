@@ -12,7 +12,8 @@ def reconcile(original, alternatives, *, repository, number, approved_head, cand
     branch = "maintainer/intake-" + str(number) + "-" + approved_head[:12]
     family = "maintainer/intake-" + str(number) + "-"
     related = [pr for pr in alternatives
-               if pr["head"]["repo"]["full_name"].lower() == repository.lower()
+               if pr["head"]["repo"] is not None
+               and pr["head"]["repo"]["full_name"].lower() == repository.lower()
                and pr["head"]["ref"].startswith(family)]
     if any(pr.get("merged_at") or (pr["state"] == "open" and pr["head"]["ref"] != branch)
            for pr in related):
