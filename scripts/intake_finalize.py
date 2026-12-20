@@ -3,6 +3,7 @@ from .intake_approval import approval_payload, verify_approval
 from .intake_generate import generate_candidate
 from .intake_publication import publication_plan
 from .intake_publish import publish_candidate
+from .intake_identity import authenticate_owner
 
 
 def prepare_candidate(report, candidate, metrics, previous_revisions,
@@ -19,10 +20,10 @@ def prepare_candidate(report, candidate, metrics, previous_revisions,
     return files, approval_payload(report, files)
 
 
-def publish_reviewed(report, files, approval, *, authenticated_owner,
+def publish_reviewed(report, files, approval, *, identity_request, repository, expected_owner,
                      pr_number, fork_repository, fork_branch,
                      fork_write_authorized, backend):
-    if authenticated_owner is not True or not verify_approval(approval, report, files):
+    if not authenticate_owner(identity_request, repository, expected_owner) or not verify_approval(approval, report, files):
         return {"status": "blocked_pending_review"}
     base, head = backend.current_pr_identities(pr_number)
     route = publication_plan(
