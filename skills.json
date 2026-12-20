@@ -117,6 +117,26 @@
   ],
   "skills": [
     {
+      "id": "a7s-ai/a7s@a7s-analytics",
+      "name": "a7s-analytics",
+      "description": "Inventory existing web analytics SDKs and custom events in a codebase, build a dual-track migration plan, and verify parity with A7s Analytics (A7s.ai).",
+      "category": "data",
+      "source": {
+        "repository": "A7s-AI/a7s",
+        "repository_url": "https://github.com/A7s-AI/a7s",
+        "skill_path": "skills/a7s-analytics",
+        "skill_url": "https://github.com/A7s-AI/a7s/blob/main/skills/a7s-analytics/SKILL.md",
+        "ref": "main",
+        "verified_blob_sha": "adac6187cf0c0573671bd2191c0610ce727aa66a",
+        "verified_on": "2026-12-20",
+        "verified_commit_sha": "2ebe5f17458cd4c5c026d88a8c0442d3f89e6ce7"
+      },
+      "publisher_type": "first-party",
+      "license": "MIT",
+      "compatibility": "Local read-only inventory script requires Node.js 18+ with zero external packages and no network access. Optional dual-track deployment and parity checks require an A7s Analytics (A7s.ai) workspace, public site key, network access to https://a7s.ai, and optionally the remote MCP server (https://a7s.ai/mcp, OAuth 2.1 or API key). Free tier ($0, no card) covers 5 sites, 100K human page views/mo, and 100 MCP/API queries/mo; paid plans add higher limits, payment attribution, and metered credits.",
+      "notes": "Root repo LICENSE is CC-BY-4.0 for docs; skills/a7s-analytics/LICENSE is MIT; hosted A7s Analytics (A7s.ai) service and remote MCP are proprietary. Dual-track installation sends visitor telemetry to a7s.ai; confirm site key, URL privacy settings, and user approval before removing legacy trackers or invoking write/spend MCP scopes. Runtime behavior has not been independently verified."
+    },
+    {
       "id": "angular/skills@angular-developer",
       "name": "angular-developer",
       "category": "frontend",
@@ -3968,6 +3988,11 @@
     }
   ],
   "sources": [
+    {
+      "repository": "A7s-AI/a7s",
+      "repository_license": "CC-BY-4.0",
+      "license_url": "https://github.com/A7s-AI/a7s/blob/main/LICENSE"
+    },
     {
       "repository": "angular/skills",
       "repository_license": null,
