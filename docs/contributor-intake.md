@@ -4,9 +4,9 @@ Contributors still submit a URL or an add-only skills.json pull request. No new 
 
 ## Review boundary
 
-The read-only intake workflow runs trusted base code, reads exact PR Git objects and never checks out or executes contributed code. Mixed-file submissions require manual review. Stale base/head identities require a fresh inspection.
+The read-only intake workflow runs trusted base code, reads exact PR Git objects and never checks out or executes contributed code. Submissions may change `skills.json` together with the known generated README, category pages, evidence revisions and selective evidence index paths. These generated files are **untrusted and ignored as inputs**; the candidate is regenerated from reviewed catalog data. Any other changed paths require manual review. The changed-path allowlist is checked against the PR's merge base so a contributor does not inherit unrelated changes that landed on `main` after the fork; the catalog itself is still compared against the exact recorded base SHA. A change to the PR's base/head identities requires fresh inspection.
 
-For a trusted local checkout, extract the exact base and head skills.json blobs into separate files and run:
+For a PR that predates this workflow, run **Contributor intake boundary** manually from the **main** branch in GitHub Actions and supply the open PR number. The guarded dispatch reads exact PR base/head identities with a read-only token, executes current trusted main code, and outputs only an aggregate Actions summary. It does not create a private bundle, publish a candidate, or contact the contributor. The PR may remain behind main; approval and merge checks must still account for that divergence. Non-catalog or unsafe paths cause a failed intake gate, not acceptance.\n\nFor a trusted local checkout, extract the exact base and head skills.json blobs into separate files and run:
 
 ```sh
 python -m scripts.intake_cli --base base.json --proposed proposed.json --output intake.json --base-sha BASE_SHA --head-sha HEAD_SHA
