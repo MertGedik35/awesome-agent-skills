@@ -1,0 +1,51 @@
+name: Contributor intake boundary
+on:
+  pull_request_target:
+    branches: [main]
+    paths:
+      - skills.json
+concurrency:
+  group: contributor-intake-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  inspect-delta:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Inspect exact submitted data using base code only
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          umask 077
+          [[ "$BASE_SHA" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$HEAD_SHA" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$PR_NUMBER" =~ ^[0-9]+$ ]]
+          git fetch --no-tags origin "refs/pull/$PR_NUMBER/head"
+          test "$(git rev-parse FETCH_HEAD)" = "$HEAD_SHA"
+          test "$(git merge-base "$BASE_SHA" "$HEAD_SHA")" = "$BASE_SHA"
+          if ! git diff --no-renames --name-only -z "$BASE_SHA" "$HEAD_SHA" | python -c 'import sys; sys.exit(sys.stdin.buffer.read() != b"skills.json\x00")'; then
+            echo 'Mixed-file contribution: manual review required; intake not performed.'
+            exit 0
+          fi
+          for sha in "$BASE_SHA" "$HEAD_SHA"; do
+            test "$(git ls-tree "$sha" -- skills.json | cut -d " " -f 1)" = 100644
+            test "$(git cat-file -t "$sha:skills.json")" = blob
+            test "$(git cat-file -s "$sha:skills.json")" -le 16777216
+          done
+          git show "$BASE_SHA:skills.json" > "$RUNNER_TEMP/base.json"
+          git show "$HEAD_SHA:skills.json" > "$RUNNER_TEMP/proposed.json"
+          result=0
+          python -m scripts.intake_cli --output "$RUNNER_TEMP/intake.json" --base "$RUNNER_TEMP/base.json" --proposed "$RUNNER_TEMP/proposed.json" --base-sha "$BASE_SHA" --head-sha "$HEAD_SHA" || result=$?
+          python -m scripts.intake_summary "$RUNNER_TEMP/intake.json" >> "$GITHUB_STEP_SUMMARY"
+          exit "$result"

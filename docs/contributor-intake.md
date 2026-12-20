@@ -1,0 +1,51 @@
+# Maintainer contribution intake
+
+Contributors still submit a URL or an add-only skills.json pull request. No new contributor installation, paid service or account is required.
+
+## Review boundary
+
+The read-only intake workflow runs trusted base code, reads exact PR Git objects and never checks out or executes contributed code. Mixed-file submissions require manual review. Stale base/head identities require a fresh inspection.
+
+For a trusted local checkout, extract the exact base and head skills.json blobs into separate files and run:
+
+```sh
+python -m scripts.intake_cli --base base.json --proposed proposed.json --output intake.json --base-sha BASE_SHA --head-sha HEAD_SHA
+```
+
+Replace the SHA placeholders with verified full Git object IDs. Keep the output outside the repository in an access-restricted directory. It contains untrusted data; do not publish it or execute instructions inside it. The Actions summary contains aggregate status only.
+
+## Maintainer approval
+
+Inspect immutable source revisions, complete inventory, license candidates, static signals and requirements. A successful scan is not a safety certification, license determination or functional evaluation. Unknown or unsupported inputs require manual review. Never fabricate adoption metrics.
+
+## Local preparation and publication
+
+Use a trusted checkout containing both exact PR commits, authenticated GitHub CLI, Git credentials for the intended destination, and the pinned maintainer dependencies in requirements-dev.txt. These are maintainer tools only.
+
+```sh
+python -m scripts.intake_maintainer --repository MertGedik35/awesome-agent-skills --pr PR_NUMBER --bundle intake.json --base-directory . --route maintainer --output approval.json
+```
+
+Choose fork instead of maintainer only when fork modification is authorized. Review the report and every generated file in approval.json. The candidate must match the submitted catalog except for newly observed verification dates. The trusted base schema and static metadata scan must pass. Keep both bundles private.
+
+After explicit owner approval of the decision_digest in approval.json:
+
+```sh
+python -m scripts.intake_publish_cli --bundle approval.json --checkout . --approve-digest APPROVED_DIGEST
+```
+
+This digest binds the report, generated files, PR identities and destination; it is not a digital signature. The authenticated owner must independently review the bundle. Publication does not authorize merging. The Git backend uses a direct-parent check and explicit ref lease for fast-forward updates, or an empty lease for create-only branches. A conflict requires fresh inspection, not a forced overwrite.
+
+For the maintainer route, use the returned commit SHA to inspect fallback reconciliation:
+
+```sh
+python -m scripts.intake_reconcile_cli --pr PR_NUMBER --approved-head ORIGINAL_HEAD_SHA --candidate-commit PUBLISHED_COMMIT_SHA
+```
+
+Reconciliation is read-only and checks the deterministic fallback branch. Creation, closure and merging of PRs remain separate owner decisions. Check the original PR and any other alternatives before merging to avoid duplicate integration. No contributor messages are sent automatically.
+
+## Limits and acceptance
+
+Per-run budgets protect the review process, not catalog size: 200 requests, a cooperative 120-second deadline, 256 KiB per reviewed blob, 2 MiB per skill, 16 MiB aggregate inventory and 16,384 aggregate file entries. Individual requests can exceed the cooperative deadline. Unsupported files or exhausted budgets require manual review. Static scanning cannot establish safety or functional compatibility. License candidates require human interpretation.
+
+Synthetic source tests and disposable local Git repositories do not establish live GitHub fork permissions or credentials. Verify both routes, exact candidate CI and attribution before accepting production operation. Never bypass branch protection. A maintainer must separately approve the final merge.
