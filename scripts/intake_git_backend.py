@@ -61,3 +61,24 @@ class GitBackend:
         self.git("check-ref-format", ref)
         self.git("push", "--no-verify", "--force-with-lease=" + ref + ":",
                  "--", self.maintainer_remote, commit + ":" + ref)
+
+    def existing_candidate(self, *, branch, staged, parent):
+        """Reuse only an exact parent/tree match; never overwrite a conflict."""
+        ref = "refs/heads/" + branch
+        self.git("check-ref-format", ref)
+        rows = self.git("ls-remote", "--refs", "--", self.maintainer_remote, ref)
+        if not rows:
+            return None
+        parts = rows.split()
+        if len(parts) != 2 or parts[1] != ref:
+            raise ValueError("Unexpected remote ref")
+        existing = checked_sha(parts[0])
+        self.git("fetch", "--no-tags", "--no-recurse-submodules", "--",
+                 self.maintainer_remote, ref)
+        if self.git("rev-parse", "FETCH_HEAD") != existing:
+            raise ValueError("Remote candidate moved")
+        if self.git("rev-list", "--parents", "-n", "1", existing).split() != [existing, parent]:
+            raise ValueError("Existing candidate parent mismatch")
+        if self.git("rev-parse", existing + "^{tree}") != self.git("rev-parse", staged + "^{tree}"):
+            raise ValueError("Existing candidate tree mismatch")
+        return existing
