@@ -84,5 +84,40 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(len(json.loads(files["skills.json"])["skills"]), len(real_base["skills"])+1)
         previous = args[3]["records"]
         self.assertEqual(json.loads(files["evidence/revisions.json"])["records"][:len(previous)], previous)
+        # Publish the generated candidate only to a disposable local Git remote.
+        import subprocess
+        import tempfile
+        from scripts.intake_git_backend import GitBackend
+        from scripts.intake_publish import publish_candidate
+        with tempfile.TemporaryDirectory() as directory:
+            work = Path(directory) / "work"
+            work.mkdir()
+            def git(*args):
+                return subprocess.run(["git", *args], cwd=work, check=True,
+                                      capture_output=True, text=True).stdout.strip()
+            git("init", "-b", "main")
+            git("config", "user.email", "test@example.invalid")
+            git("config", "user.name", "Intake test")
+            git("commit", "--allow-empty", "-m", "base")
+            base_sha = git("rev-parse", "HEAD")
+            git("commit", "--allow-empty", "-m", "submission")
+            head_sha = git("rev-parse", "HEAD")
+            remote = str(Path(directory) / "remote.git")
+            git("init", "--bare", remote)
+            git("push", remote, "HEAD:refs/heads/contribution")
+            backend = GitBackend(work, lambda n: (base_sha, head_sha),
+                                 lambda repo: remote, remote)
+            route = dict(status="fork_candidate", base_sha=base_sha,
+                         head_sha=head_sha, pr_number=7, repository="example/fork",
+                         branch="contribution")
+            result = publish_candidate(route, files, backend)
+            self.assertEqual(result["status"], "candidate_published")
+            self.assertEqual(git("show", result["commit"] + ":skills.json"),
+                             files["skills.json"].strip())
+            fallback = dict(route, status="maintainer_candidate", branch="candidate")
+            self.assertEqual(publish_candidate(fallback, files, backend)["status"],
+                             "candidate_published")
+            self.assertEqual(git("rev-parse", "HEAD"), head_sha)
+            self.assertEqual(git("status", "--porcelain"), "")
         root_entries.pop()
         self.assertEqual(run()[0]["status"], "blocked")
