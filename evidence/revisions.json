@@ -4002,6 +4002,18 @@
       "observed_on": "2026-12-19"
     },
     {
+      "skill_id": "leadsets/leadsets-skills@outbound-prospect-list",
+      "commit": "cc01ac40ba69ec0b19852bf938195ab4c41200ed",
+      "manifest_blob": "bff4cc79384cec9bc9de1716a4e47d0ae4ce216d",
+      "directory_tree": "17cf6d93dcc5879655a4526795a3134f286217bf",
+      "declared_version": "1.0",
+      "observed_on": "2026-12-20",
+      "source": {
+        "repository": "leadsets/leadsets-skills",
+        "skill_path": "skills/outbound-prospect-list"
+      }
+    },
+    {
       "skill_id": "googlechrome/modern-web-guidance@modern-web-guidance",
       "commit": "f86bda736bdb4cf7391e097b74adb0c2c8b700d0",
       "manifest_blob": "17be89da28ec66494b5b1653ef9cd2b0b7d661f5",
