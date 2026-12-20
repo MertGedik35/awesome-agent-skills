@@ -17,7 +17,7 @@ Root license: MIT. All 26 manifest paths and directory identities inventoried in
 - Publisher evaluation cases are not independent outcomes.
 - Keep URL-only discovery and existing category structure; no mandatory plugin, MCP or package installation.
 
-Catalog changes and generated evidence remain pending. This is an intake record, not a security certification.
+Catalog changes and generated evidence are staged in PR #31. This is an intake record, not a security certification.
 
 ## Initial candidate metadata
 
@@ -30,7 +30,7 @@ Catalog changes and generated evidence remain pending. This is an intake record,
 | source-driven-development | software | Requires access to relevant authoritative documentation; network access may be needed. |
 | spec-driven-development | planning | Project specification writes; respect existing user and repository boundaries. |
 
-These six directories contain only SKILL.md. Initial static signal review completed; no runtime execution or exhaustive safety claim. Category assignments are maintainer proposals. Registry and generated evidence updates remain pending.
+These six directories contain only SKILL.md. Initial static signal review completed; no runtime execution or exhaustive safety claim. Category assignments are maintainer proposals. Registry and generated evidence updates are staged.
 
 ## Additional single-manifest candidates
 
@@ -41,3 +41,25 @@ These six directories contain only SKILL.md. Initial static signal review comple
 | interview-me | planning | Interactive requirements clarification; host-specific question tools should not be assumed available. |
 
 Initial static signal review only; runtime not verified.
+
+## Catalog and supporting-file review checkpoint
+
+All 26 candidates are staged with pinned manifest and directory evidence. Catalog totals: 228 skills, 33 sources, 28 categories, 428 revision records and 143 selective evidence buckets. Catalog checks run 50605064995 passed on Linux Python 3.10/3.12 and Windows for commit b4a03efe325574f0fa26407f9bc51da61d2fb69d. This is catalog validation, not upstream execution.
+
+The pinned tree contains 26 paths under skill-local references/ and scripts/, representing 14 unique Git blobs. Reuse review findings only for identical blobs; review other directory files separately. This is not a count of all supporting files.
+
+| Reference | Blob | Review signal |
+|---|---|---|
+| security-checklist.md | a20660c3b4d99a50a7298e3860dee6456cf404ec | Authorization, install-script gates, secrets and path safety; examples require project-specific validation. |
+| performance-checklist.md | 81f754909440211c3a925a770abccf2da6d1d0fc | Unpinned npx examples require dependency review before execution. |
+| agent-first-clis.md | b10dcb010c66f22d8db94e13e5189ca460c2cee0 | Optional tools and fallback, read-only discovery before mutation. |
+| orchestration-patterns.md | 09cddd31d52a95be1d9bca814547d184b9945e44 | Claude Code-specific examples and optional multi-agent costs; not universal requirements. |
+| floor-guard.md | 431bd6e848ced077336801d1bd954f32447ef59b | Partial content review; regex-based guard, not a security boundary. |
+| accessibility-checklist.md | 48f15da2526662bf14c3f0703c2920b5b0e40ce5 | Pinned top-level npm tools; network and execution approval still needed. |
+| definition-of-done.md | 35e39f9e15f6dd0ff4725a6e5cbce7f2aa69064a | Human review before merge/deploy; project-specific quality gates. |
+| observability-checklist.md | ad40d7aa3fca5d2091fa45be234c14aee22c3588 | Signal scan: redact secrets and personal data in telemetry. |
+| optimization-patterns.md | 253a88544de596b1506e37bfed9825909b3c2d4c | Signal scan: tenant-aware cache keys and correctness constraints. |
+| hardening-patterns.md | a15a72bca7b7261c8830e95eb66a9dd74220ab5e | Signal scan: SSRF connection-time validation, path races, credential handling. |
+| testing-patterns.md | 86abe519a60566535ec2b3092bf6a04a0f6722f7 | Signal scan: JavaScript/TypeScript examples, not cross-language runtime evidence. |
+
+No upstream commands executed. Remaining gate: complete content review of partial/signal-only references and other supporting files, reconcile compatibility notes, and rerun checks on the final head. Do not interpret this checkpoint as acceptance or a security audit.
