@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 from .intake_finalize import prepare_candidate
 from .intake_github import pr_metadata
+from .intake_bound_approval import bound_approval
 
 
 def main():
@@ -14,6 +15,7 @@ def main():
     parser.add_argument("--pr", type=int, required=True)
     parser.add_argument("--bundle", type=Path, required=True)
     parser.add_argument("--base-directory", type=Path, required=True)
+    parser.add_argument("--route", choices=("fork", "maintainer"), required=True)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     def load(path):
@@ -34,9 +36,11 @@ def main():
         base_load("metrics.json"), base_load("evidence/revisions.json"),
         bundle["revisions"], base_load("evidence/evaluations.json"),
         base_load("evidence/requirements.json"))
+    decision = bound_approval(report, files, args.repository, args.pr, metadata, args.route)
     with os.fdopen(os.open(args.output, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w", encoding="utf-8") as stream:
         json.dump({"report": report, "files": files, "approval_payload": approval,
-                   "repository": args.repository, "pr": args.pr}, stream, ensure_ascii=True)
+                   "repository": args.repository, "pr": args.pr,
+                   "route": args.route, "decision_digest": decision}, stream, ensure_ascii=True)
     return 0
 
 
