@@ -16,7 +16,7 @@ class Backend:
         self.staged = False
     def current_pr_identities(self, number):
         return self.identities
-    def stage_commit(self, *, parent, files, base):
+    def stage_commit(self, *, parent, files, base, maintainer=False):
         self.staged = True
         return "d"*40
     def existing_candidate(self, **kwargs):
@@ -64,7 +64,7 @@ class WorkflowPublishTests(unittest.TestCase):
         self.assertNotIn("report", transfer)
         self.assertEqual(publish_verified(transfer, self.approved, 39, self.metadata,
                                           self.files, self.backend)["status"], "candidate_published")
-        self.assertEqual(self.backend.writes, [{"branch": "maintainer/intake-39-" + self.head[:12],
+        self.assertEqual(self.backend.writes, [{"branch": "maintainer/intake-39-" + self.head[:12] + "-" + self.base[:12],
                                                "commit": "d"*40}])
 
     def test_bad_digest_or_report_prevents_handoff(self):

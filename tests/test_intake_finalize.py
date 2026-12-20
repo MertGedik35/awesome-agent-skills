@@ -52,4 +52,4 @@ class FinalizeTests(unittest.TestCase):
         self.assertEqual(run()["status"], "candidate_published")
         self.assertEqual(backend.writes[-1]["expected"], B)
         self.assertEqual(run(fork=False)["status"], "candidate_published")
-        self.assertEqual(backend.writes[-1]["branch"], "maintainer/intake-7-" + B[:12])
+        self.assertEqual(backend.writes[-1]["branch"], "maintainer/intake-7-" + B[:12] + "-" + A[:12])

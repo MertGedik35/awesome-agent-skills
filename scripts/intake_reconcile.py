@@ -1,15 +1,16 @@
 """Fail-closed reconciliation plan; never create, close or merge a PR implicitly."""
 from .revision_source import checked_sha
+from .intake_publication import maintainer_branch
 
 
-def reconcile(original, alternatives, *, repository, number, approved_head, candidate_commit):
+def reconcile(original, alternatives, *, repository, number, approved_head, candidate_commit, approved_base=None):
     checked_sha(approved_head)
     checked_sha(candidate_commit)
     if original.get("number") != number or original.get("state") != "open":
         return {"status": "blocked_original_not_open"}
     if original["head"]["sha"] != approved_head:
         return {"status": "stale_reinspect"}
-    branch = "maintainer/intake-" + str(number) + "-" + approved_head[:12]
+    branch = maintainer_branch(number, approved_head, approved_base)
     family = "maintainer/intake-" + str(number) + "-"
     related = [pr for pr in alternatives
                if pr["head"]["repo"] is not None
@@ -25,7 +26,10 @@ def reconcile(original, alternatives, *, repository, number, approved_head, cand
         return {"status": "blocked_duplicate"}
     if matches:
         pr = matches[0]
-        if pr["state"] != "open" or pr["head"]["sha"] != candidate_commit:
+        if (pr["state"] != "open" or pr["head"]["sha"] != candidate_commit
+                or (approved_base is not None and
+                    (pr["base"]["ref"] != "main" or
+                     pr["base"]["repo"]["full_name"].lower() != repository.lower()))):
             return {"status": "blocked_existing_alternative"}
         return {"status": "reuse_existing", "pr": pr["number"], "merge_authorized": False}
     return {"status": "manual_creation_required", "branch": branch,

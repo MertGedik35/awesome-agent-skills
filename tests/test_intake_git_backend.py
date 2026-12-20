@@ -80,3 +80,17 @@ class GitBackendTests(unittest.TestCase):
         other = self.backend.stage_commit(parent=self.head, base=self.head, files={"skills.json": "[]"})
         with self.assertRaises(ValueError):
             self.backend.existing_candidate(branch="candidate", staged=other, parent=self.head)
+
+
+    def test_maintainer_commit_preserves_both_ancestries(self):
+        base = self.head
+        self.git("commit", "--allow-empty", "-m", "submission")
+        head = self.git("rev-parse", "HEAD")
+        candidate = self.backend.stage_commit(parent=head, base=base,
+                    files={"skills.json": "{}"}, maintainer=True)
+        self.assertEqual(self.git("rev-list", "--parents", "-n", "1", candidate).split(),
+                         [candidate, base, head])
+        self.assertEqual(self.git("diff", "--name-only", base, candidate), "skills.json")
+        self.backend.create_branch(branch="versioned", commit=candidate)
+        self.assertEqual(self.backend.existing_candidate(branch="versioned",
+                         staged=candidate, parent=head), candidate)

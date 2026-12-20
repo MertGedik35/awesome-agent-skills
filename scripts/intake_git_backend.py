@@ -29,7 +29,7 @@ class GitBackend:
     def current_pr_identities(self, number):
         return self.identities(number)
 
-    def stage_commit(self, *, parent, files, base=None):
+    def stage_commit(self, *, parent, files, base=None, maintainer=False):
         checked_sha(parent)
         if base is not None:
             checked_sha(base)
@@ -41,7 +41,10 @@ class GitBackend:
                 self.git("update-index", "--add", "--cacheinfo",
                          "100644," + checked_sha(blob) + "," + path, index=index)
             tree = checked_sha(self.git("write-tree", index=index))
-            return checked_sha(self.git("commit-tree", tree, "-p", parent,
+            parents = ["-p", parent]
+            if maintainer and base != parent:
+                parents = ["-p", checked_sha(base), "-p", parent]
+            return checked_sha(self.git("commit-tree", tree, *parents,
                                         "-m", "Prepare reviewed catalog contribution"))
 
     def compare_and_swap(self, *, repository, branch, expected, commit):
@@ -79,7 +82,8 @@ class GitBackend:
                  self.maintainer_remote, ref)
         if self.git("rev-parse", "FETCH_HEAD") != existing:
             raise ValueError("Remote candidate moved")
-        if self.git("rev-list", "--parents", "-n", "1", existing).split() != [existing, parent]:
+        expected = self.git("rev-list", "--parents", "-n", "1", staged).split()[1:]
+        if parent not in expected or self.git("rev-list", "--parents", "-n", "1", existing).split()[1:] != expected:
             raise ValueError("Existing candidate parent mismatch")
         if self.git("rev-parse", existing + "^{tree}") != self.git("rev-parse", staged + "^{tree}"):
             raise ValueError("Existing candidate tree mismatch")
