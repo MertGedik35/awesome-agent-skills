@@ -75,3 +75,16 @@ The pinned skill tree contains 29 non-manifest files representing 17 unique blob
 | idea-refine/refinement-criteria.md | 53e79c725b7aa0a4a39389056bd71b1689aa8740 | Evaluation and MVP scoping criteria; no execution-related matches in the targeted scan. |
 
 The complete non-manifest inventory is now covered by at least a static signal review (including the three previously inspected scripts). Full review of partially inspected Markdown remains pending. No runtime claims or changes to upstream content.
+
+## Follow-up static content review
+
+The following pinned references received further content review: floor-guard, hardening-patterns, testing-patterns, optimization-patterns, observability-checklist, idea-refine/frameworks and idea-refine/refinement-criteria. No upstream code was executed.
+
+- Floor guard: heuristic regex checks are not a security boundary; authorize local file reads and avoid sensitive output.
+- Hardening: SSRF prevalidation alone is incomplete; enforce destination policy at connection time. Path checks require race-safe authorization. External rate-limit services are optional examples.
+- Testing: JS/TS examples are stack-specific; use authorized test environments and synthetic credentials.
+- Optimization: authorize database changes, measure results, isolate tenant caches and treat external services as optional.
+- Observability: allowlist and redact telemetry; authorize outbound destinations and staging tests.
+- Ideation frameworks and refinement criteria: advisory methods, not mandatory product policies or permission to collect personal data.
+
+This follow-up records reviewed material only; remaining full-content checks, catalog reconciliation and final-head CI remain gates. Runtime verification remains not performed.
