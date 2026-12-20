@@ -4,6 +4,7 @@ The injected backend must implement atomic expected-head updates and must
 never force push. This module does not merge or send messages.
 """
 from .revision_source import checked_sha
+from .intake_changed_paths import generated_only_delta
 
 
 def publish_candidate(route, files, backend):
@@ -16,6 +17,8 @@ def publish_candidate(route, files, backend):
     if not files or any(not isinstance(p, str) or not isinstance(v, str)
                         for p, v in files.items()):
         raise ValueError("Invalid candidate file map")
+    if not generated_only_delta(b"\0".join(p.encode("utf-8") for p in files) + b"\\0"):
+        raise ValueError("Unexpected candidate output path")
     for path in files:
         if path not in ("skills.json", "README.md", "evidence/revisions.json") and not (
                 path.startswith("docs/categories/") or path.startswith("evidence/index/")):
