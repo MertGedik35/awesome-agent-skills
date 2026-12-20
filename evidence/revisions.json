@@ -4228,6 +4228,114 @@
         "repository": "addyosmani/agent-skills",
         "skill_path": "skills/git-workflow-and-versioning"
       }
+    },
+    {
+      "skill_id": "addyosmani/agent-skills@idea-refine",
+      "commit": "6d9652ef3c1d10676d2bd61284e66c86cd3c6b41",
+      "manifest_blob": "e2a2be0bead74b2916979bfddde38eff24a67ba6",
+      "directory_tree": "0c75c3e2a5c7579c2f40491963375a00acdb8d42",
+      "declared_version": null,
+      "observed_on": "2026-12-20",
+      "source": {
+        "repository": "addyosmani/agent-skills",
+        "skill_path": "skills/idea-refine"
+      }
+    },
+    {
+      "skill_id": "addyosmani/agent-skills@incremental-implementation",
+      "commit": "6d9652ef3c1d10676d2bd61284e66c86cd3c6b41",
+      "manifest_blob": "141010b667e6771779c1cc50a1b7d3b39ad300a3",
+      "directory_tree": "14b65b99ad49530423806aaef3a18d0497a7bf5b",
+      "declared_version": null,
+      "observed_on": "2026-12-20",
+      "source": {
+        "repository": "addyosmani/agent-skills",
+        "skill_path": "skills/incremental-implementation"
+      }
+    },
+    {
+      "skill_id": "addyosmani/agent-skills@observability-and-instrumentation",
+      "commit": "6d9652ef3c1d10676d2bd61284e66c86cd3c6b41",
+      "manifest_blob": "7cfd593d226bf66bdd557a2f248e6f95780d618e",
+      "directory_tree": "4bc76abba5f1da6938e3c9026dbd27dc33db053f",
+      "declared_version": null,
+      "observed_on": "2026-12-20",
+      "source": {
+        "repository": "addyosmani/agent-skills",
+        "skill_path": "skills/observability-and-instrumentation"
+      }
+    },
+    {
+      "skill_id": "addyosmani/agent-skills@performance-optimization",
+      "commit": "6d9652ef3c1d10676d2bd61284e66c86cd3c6b41",
+      "manifest_blob": "f0f266ca3f07f012718876d7575adecedd10de44",
+      "directory_tree": "c831870d50f898dceef150129045387faf2f4cbc",
+      "declared_version": null,
+      "observed_on": "2026-12-20",
+      "source": {
+        "repository": "addyosmani/agent-skills",
+        "skill_path": "skills/performance-optimization"
+      }
+    },
+    {
+      "skill_id": "addyosmani/agent-skills@planning-and-task-breakdown",
+      "commit": "6d9652ef3c1d10676d2bd61284e66c86cd3c6b41",
+      "manifest_blob": "a30ecd63ffb7009dc9b4187918fc8838c5697354",
+      "directory_tree": "78a685ef05e26464f612b8b08415878cd086cf58",
+      "declared_version": null,
+      "observed_on": "2026-12-20",
+      "source": {
+        "repository": "addyosmani/agent-skills",
+        "skill_path": "skills/planning-and-task-breakdown"
+      }
+    },
+    {
+      "skill_id": "addyosmani/agent-skills@security-and-hardening",
+      "commit": "6d9652ef3c1d10676d2bd61284e66c86cd3c6b41",
+      "manifest_blob": "03e427de05f2780d7b4618542be9ed1c03ea84a9",
+      "directory_tree": "54f8c9d0a8ddf101c6f60f7b9491f5f178fcd4c4",
+      "declared_version": null,
+      "observed_on": "2026-12-20",
+      "source": {
+        "repository": "addyosmani/agent-skills",
+        "skill_path": "skills/security-and-hardening"
+      }
+    },
+    {
+      "skill_id": "addyosmani/agent-skills@shipping-and-launch",
+      "commit": "6d9652ef3c1d10676d2bd61284e66c86cd3c6b41",
+      "manifest_blob": "8fbcaf25fe99f602fc7bab5590b0c2d88decefe4",
+      "directory_tree": "7621d8e8ab98df92413d4fd0076d0d7a42a7187d",
+      "declared_version": null,
+      "observed_on": "2026-12-20",
+      "source": {
+        "repository": "addyosmani/agent-skills",
+        "skill_path": "skills/shipping-and-launch"
+      }
+    },
+    {
+      "skill_id": "addyosmani/agent-skills@test-driven-development",
+      "commit": "6d9652ef3c1d10676d2bd61284e66c86cd3c6b41",
+      "manifest_blob": "aa28050a4533a06fdd02e50102649705878e0b24",
+      "directory_tree": "bcd143425480f3ee2740e4fbdf3bb6d5d29c915d",
+      "declared_version": null,
+      "observed_on": "2026-12-20",
+      "source": {
+        "repository": "addyosmani/agent-skills",
+        "skill_path": "skills/test-driven-development"
+      }
+    },
+    {
+      "skill_id": "addyosmani/agent-skills@using-agent-skills",
+      "commit": "6d9652ef3c1d10676d2bd61284e66c86cd3c6b41",
+      "manifest_blob": "30e644445003bb0a73cd38965ca8f11166333734",
+      "directory_tree": "e85d7eed879eba506ce48b8c014b903b2359a686",
+      "declared_version": null,
+      "observed_on": "2026-12-20",
+      "source": {
+        "repository": "addyosmani/agent-skills",
+        "skill_path": "skills/using-agent-skills"
+      }
     }
   ]
 }
