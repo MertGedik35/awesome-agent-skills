@@ -4132,6 +4132,102 @@
         "repository": "addyosmani/agent-skills",
         "skill_path": "skills/deprecation-and-migration"
       }
+    },
+    {
+      "skill_id": "addyosmani/agent-skills@accessibility-engineering",
+      "commit": "6d9652ef3c1d10676d2bd61284e66c86cd3c6b41",
+      "manifest_blob": "6ac467875c614a3354a4df1afa432ab02d4bc705",
+      "directory_tree": "6f11b889e66d5d7a680bf4d832990a57c1b2b200",
+      "declared_version": null,
+      "observed_on": "2026-12-20",
+      "source": {
+        "repository": "addyosmani/agent-skills",
+        "skill_path": "skills/accessibility-engineering"
+      }
+    },
+    {
+      "skill_id": "addyosmani/agent-skills@code-review-and-quality",
+      "commit": "6d9652ef3c1d10676d2bd61284e66c86cd3c6b41",
+      "manifest_blob": "24607e441094e345150cdf714bc86c11f928d987",
+      "directory_tree": "0019a7c5b6809318468f78caf8625b8b36115517",
+      "declared_version": null,
+      "observed_on": "2026-12-20",
+      "source": {
+        "repository": "addyosmani/agent-skills",
+        "skill_path": "skills/code-review-and-quality"
+      }
+    },
+    {
+      "skill_id": "addyosmani/agent-skills@constraint-driven-development",
+      "commit": "6d9652ef3c1d10676d2bd61284e66c86cd3c6b41",
+      "manifest_blob": "843ed4533ca6a2a45538df7ca5130660aa98e4cb",
+      "directory_tree": "18513a0554b053f24227808e8541bfda5c658060",
+      "declared_version": null,
+      "observed_on": "2026-12-20",
+      "source": {
+        "repository": "addyosmani/agent-skills",
+        "skill_path": "skills/constraint-driven-development"
+      }
+    },
+    {
+      "skill_id": "addyosmani/agent-skills@context-engineering",
+      "commit": "6d9652ef3c1d10676d2bd61284e66c86cd3c6b41",
+      "manifest_blob": "7c8084e595107679326e5beed531f2cd3a1a8b84",
+      "directory_tree": "832e0da13e4f6e786eb245966441905438c38a43",
+      "declared_version": null,
+      "observed_on": "2026-12-20",
+      "source": {
+        "repository": "addyosmani/agent-skills",
+        "skill_path": "skills/context-engineering"
+      }
+    },
+    {
+      "skill_id": "addyosmani/agent-skills@debugging-and-error-recovery",
+      "commit": "6d9652ef3c1d10676d2bd61284e66c86cd3c6b41",
+      "manifest_blob": "cd94378e451f46a1a51469c82047b8e72d232247",
+      "directory_tree": "2b3752dc81eaffb557c53d8c28894a2171b5f9bb",
+      "declared_version": null,
+      "observed_on": "2026-12-20",
+      "source": {
+        "repository": "addyosmani/agent-skills",
+        "skill_path": "skills/debugging-and-error-recovery"
+      }
+    },
+    {
+      "skill_id": "addyosmani/agent-skills@doubt-driven-development",
+      "commit": "6d9652ef3c1d10676d2bd61284e66c86cd3c6b41",
+      "manifest_blob": "482bb4253ad86e1abdc2a55ee759b7139aaf35da",
+      "directory_tree": "1355f19cedf0f7b5ff8c49555f66c8263a297484",
+      "declared_version": null,
+      "observed_on": "2026-12-20",
+      "source": {
+        "repository": "addyosmani/agent-skills",
+        "skill_path": "skills/doubt-driven-development"
+      }
+    },
+    {
+      "skill_id": "addyosmani/agent-skills@frontend-ui-engineering",
+      "commit": "6d9652ef3c1d10676d2bd61284e66c86cd3c6b41",
+      "manifest_blob": "c5ec02757954ef063fbe312a6dfd4f983f80e1f5",
+      "directory_tree": "303ae787dcc902cafcefd724780be18b9c9ff9f3",
+      "declared_version": null,
+      "observed_on": "2026-12-20",
+      "source": {
+        "repository": "addyosmani/agent-skills",
+        "skill_path": "skills/frontend-ui-engineering"
+      }
+    },
+    {
+      "skill_id": "addyosmani/agent-skills@git-workflow-and-versioning",
+      "commit": "6d9652ef3c1d10676d2bd61284e66c86cd3c6b41",
+      "manifest_blob": "29032bb413f69037f13a3a0c1b0ecea2336be514",
+      "directory_tree": "04ffa0aec0cc270cf41fe837640f576ab85d8a44",
+      "declared_version": null,
+      "observed_on": "2026-12-20",
+      "source": {
+        "repository": "addyosmani/agent-skills",
+        "skill_path": "skills/git-workflow-and-versioning"
+      }
     }
   ]
 }
