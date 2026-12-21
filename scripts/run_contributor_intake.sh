@@ -6,18 +6,22 @@ finish() {
   rc=$?
   trap - EXIT
   if [[ "$rc" != 0 && "$stage" == complete ]]; then stage=identity_recheck; fi
-  python -m scripts.intake_decision_report --stage "$stage" --inspection "$RUNNER_TEMP/intake.json" --candidate "$RUNNER_TEMP/approval.json" | tee -a "$GITHUB_STEP_SUMMARY" || exit 1
+  python -m scripts.intake_decision_report --stage "$stage" --inspection "$RUNNER_TEMP/intake.json" --candidate "$RUNNER_TEMP/approval.json" | tee "$RUNNER_TEMP/intake-decision.json" | tee -a "$GITHUB_STEP_SUMMARY" || exit 1
   exit "$rc"
 }
 trap finish EXIT
 [[ "$PR_NUMBER" =~ ^[0-9]+$ ]]
-if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]]; then
+if [[ "$GITHUB_EVENT_NAME" != "pull_request_target" ]]; then
   # Read the open PR's exact identities with a read-only token.
   metadata="$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER")"
   test "$(jq -r '.state' <<<"$metadata")" = open
   test "$(jq -r '.base.ref' <<<"$metadata")" = main
   test "$(jq -r '.base.repo.full_name' <<<"$metadata")" = "$GITHUB_REPOSITORY"
   HEAD_SHA="$(jq -r '.head.sha' <<<"$metadata")"
+fi
+if [[ -n "${EXPECTED_HEAD:-}" ]]; then
+  [[ "$EXPECTED_HEAD" =~ ^[0-9a-f]{40}$ ]]
+  test "$HEAD_SHA" = "$EXPECTED_HEAD"
 fi
 BASE_SHA="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)"
 [[ "$BASE_SHA" =~ ^[0-9a-f]{40}$ ]]
