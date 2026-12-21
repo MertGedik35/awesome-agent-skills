@@ -70,7 +70,8 @@ def parse_artifact(artifact):
         return None
     number, head, attempt, state, due, run_attempt = match.groups()
     if ((state == "deferred") != (int(due) > 0) or
-            (state == "deferred" and int(attempt) >= MAX_RETRIES)):
+            (state == "deferred" and int(attempt) >= MAX_RETRIES)
+            or (state == "claimed" and int(attempt) == 0)):
         return None
     run = artifact.get("workflow_run")
     if not isinstance(run, dict) or type(run.get("id")) is not int or run["id"] < 1:
@@ -134,6 +135,16 @@ def artifacts(api):
         raise ValueError("Artifact history exceeds scan limit")
 
 
+def retry_due(row):
+    if row["state"] == "deferred":
+        return row["due"]
+    if row["state"] == "claimed" and row["attempt"] < MAX_RETRIES:
+        # A completed run with a durable claim but no terminal receipt has
+        # consumed that attempt. Wait before a fresh read-only inspection.
+        return int(row["order"][0]) + max(1800, 900 * 2 ** row["attempt"])
+    return None
+
+
 def plan(api, now):
     workflows = {}
     for file in ("contributor-intake.yml", "contributor-retry.yml"):
@@ -164,11 +175,13 @@ def plan(api, now):
             return None
         return run
 
-    # Filter by due time first; terminal/claim receipts suppress earlier deferred
-    # records from the same PR and submitted head only after provenance checks.
-    eligible = [(min(row["due"] for row in rows if row["state"] == "deferred"), key, rows)
-                for key, rows in grouped.items()
-                if any(row["state"] == "deferred" and row["due"] <= now for row in rows)]
+    # Filter by due time first; a terminal receipt suppresses earlier records,
+    # while a completed claim can consume its attempt and recover after grace.
+    eligible = []
+    for key, rows in grouped.items():
+        due = [value for row in rows if (value := retry_due(row)) is not None and value <= now]
+        if due:
+            eligible.append((min(due), key, rows))
     # Rotate a bounded window across due groups so stale/terminal history
     # cannot permanently crowd out later contributions. Each group uses at
     # most four run lookups and one live PR lookup (<=75 plus list calls).
@@ -186,7 +199,10 @@ def plan(api, now):
             if run is not None:
                 latest = row if run.get("status") == "completed" else None
                 break
-        if latest is None or latest["state"] != "deferred" or latest["due"] > now:
+        if latest is None:
+            continue
+        due = retry_due(latest)
+        if due is None or due > now:
             continue
         if number not in live:
             live[number] = api(PREFIX + "/pulls/" + str(number))

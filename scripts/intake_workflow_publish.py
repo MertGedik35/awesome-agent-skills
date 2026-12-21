@@ -155,9 +155,13 @@ def main():
         root = Path(os.environ["RUNNER_TEMP"])
         def load(name):
             return json.loads((root / name).read_text(encoding="utf-8"))
-        encoded = make_handoff(load("intake.json"), load("approval.json"), approved, number, metadata)
+        inspection, bundle = load("intake.json"), load("approval.json")
+        encoded = make_handoff(inspection, bundle, approved, number, metadata)
+        from .intake_review_report import summarize
+        decision = json.dumps(summarize(inspection, bundle), separators=(",", ":"), sort_keys=True)
         with Path(os.environ["GITHUB_OUTPUT"]).open("a", encoding="utf-8") as stream:
             stream.write("registry=" + encoded + "\n")
+            stream.write("decision=" + decision + "\n")
         return 0
 
     from .intake_git_backend import GitBackend
@@ -185,6 +189,7 @@ def main():
         with Path(os.environ["GITHUB_OUTPUT"]).open("a", encoding="utf-8") as stream:
             stream.write("candidate=" + checked_sha(result["commit"]) + "\n")
             stream.write("original_head=" + checked_sha(metadata["head_sha"]) + "\n")
+            stream.write("report_hash=" + transfer["payload"]["report_sha256"] + "\n")
     print(json.dumps(dict(result, merge_authorized=False), sort_keys=True))
     return 0 if result["status"] == "candidate_published" else 1
 
