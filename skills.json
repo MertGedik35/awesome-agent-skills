@@ -137,6 +137,26 @@
       "notes": "Root repo LICENSE is CC-BY-4.0 for docs; skills/a7s-analytics/LICENSE is MIT; hosted A7s Analytics (A7s.ai) service and remote MCP are proprietary. Dual-track installation sends visitor telemetry to a7s.ai; confirm site key, URL privacy settings, and user approval before removing legacy trackers or invoking write/spend MCP scopes. Runtime behavior has not been independently verified. Static review: regex-based detection is heuristic; output includes the absolute repository path; Windows test-directory filtering may be incomplete. Redact sensitive output before sharing."
     },
     {
+      "id": "acedatacloud/skills@ace-music",
+      "name": "ace-music",
+      "description": "Generate songs from a short brief or supplied lyrics, import reference material, and retrieve the original task before deciding whether to retry.",
+      "category": "media",
+      "source": {
+        "repository": "AceDataCloud/Skills",
+        "repository_url": "https://github.com/AceDataCloud/Skills",
+        "skill_path": "skills/ace-music",
+        "skill_url": "https://github.com/AceDataCloud/Skills/blob/main/skills/ace-music/SKILL.md",
+        "ref": "main",
+        "verified_blob_sha": "042875544b8b8517233ce658226814190021054f",
+        "verified_on": "2026-12-21",
+        "verified_commit_sha": "e7c79bfe129fbef0b78e416d93fb372ffb8811ca"
+      },
+      "publisher_type": "first-party",
+      "license": "Apache-2.0",
+      "compatibility": "An agent with HTTPS access to the Ace Data Cloud API, an account with service access, and an API key. Examples use curl. Generation, reference imports, and lyrics assistance can incur separate charges.",
+      "notes": "Prompts, lyrics, and selected reference URLs are sent to Ace Data Cloud. Confirm rights and costs before importing media. Source and manifest reviewed, service execution untested."
+    },
+    {
       "id": "addyosmani/agent-skills@accessibility-engineering",
       "name": "accessibility-engineering",
       "category": "design",
@@ -4632,6 +4652,11 @@
       "repository": "A7s-AI/a7s",
       "repository_license": "CC-BY-4.0",
       "license_url": "https://github.com/A7s-AI/a7s/blob/main/LICENSE"
+    },
+    {
+      "repository": "AceDataCloud/Skills",
+      "repository_license": "Apache-2.0",
+      "license_url": "https://github.com/AceDataCloud/Skills/blob/main/LICENSE"
     },
     {
       "repository": "addyosmani/agent-skills",
