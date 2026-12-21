@@ -1,4 +1,5 @@
 import unittest
+from datetime import datetime, timezone
 from scripts.intake_retry_queue import (MAX_BATCH, MAX_RETRIES, PREFIX, REPO,
                                         artifacts, plan, receipt, parse_artifact)
 
@@ -38,7 +39,7 @@ class QueueTests(unittest.TestCase):
 
     def row(self, number=39, attempt=0, state="deferred", due=NOW-1, run=10, ident=1, head=HEAD):
         return {"id": ident, "name": f"intake-retry-v1-p{number}-h{head}-a{attempt}-s{state}-d{due}-r1",
-                "expired": False, "created_at": "2026-12-21T00:00:00Z",
+                "expired": False, "created_at": datetime.fromtimestamp(NOW, timezone.utc).isoformat(),
                 "workflow_run": {"id": run}}
 
     def api(self, rows, *, bad_runs=(), closed=(), moved=(), active=()):
@@ -48,7 +49,8 @@ class QueueTests(unittest.TestCase):
             if path.endswith("/workflows/contributor-retry.yml"):
                 return {"id": 2, "path": ".github/workflows/contributor-retry.yml"}
             if path.endswith("/actions/artifacts"):
-                return {"total_count": len(rows), "artifacts": rows}
+                start = (fields["page"] - 1) * fields["per_page"]
+                return {"total_count": len(rows), "artifacts": rows[start:start + fields["per_page"]]}
             if "/actions/runs/" in path:
                 rid = int(path.rsplit("/", 1)[1])
                 return {"id": rid, "workflow_id": 99 if rid in bad_runs else 1,
@@ -111,3 +113,31 @@ class QueueTests(unittest.TestCase):
         second = plan(self.api(rows), NOW+1800)
         self.assertTrue(first and second)
         self.assertTrue({x["pr"] for x in first}.isdisjoint(x["pr"] for x in second))
+
+
+    def test_interrupted_claim_recovery_consumes_attempt(self):
+        old = self.row()
+        claim = self.row(attempt=1, state="claimed", due=0, run=11, ident=2)
+        self.assertEqual(plan(self.api([old,claim]), NOW+1799), [])
+        self.assertEqual(plan(self.api([old,claim]), NOW+1800), [{"pr":39,"head":HEAD,"attempt":2}])
+        self.assertEqual(plan(self.api([old,claim],active=(11,)), NOW+1800), [])
+        exhausted = self.row(attempt=3, state="claimed", due=0, run=12, ident=3)
+        self.assertEqual(plan(self.api([old,claim,exhausted]), NOW+86400), [])
+        self.assertEqual(plan(self.api([old,claim],moved=(39,)), NOW+1800), [])
+
+
+    def test_hundred_queued_submissions_drain_in_bounded_batches(self):
+        rows = [self.row(number=n, ident=n, run=n) for n in range(1,101)]
+        completed = set()
+        for sweep in range(150):
+            batch = plan(self.api(rows), NOW + sweep*1800)
+            self.assertLessEqual(len(batch), MAX_BATCH)
+            for item in batch:
+                number = item["pr"]
+                self.assertNotIn(number, completed)
+                completed.add(number)
+                rows.append(self.row(number=number, attempt=1, state="terminal", due=0,
+                                     run=100+number, ident=100+number))
+            if len(completed) == 100:
+                break
+        self.assertEqual(len(completed), 100)

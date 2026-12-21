@@ -24,6 +24,7 @@ jobs:
       pull-requests: read
     outputs:
       registry: ${{ steps.handoff.outputs.registry }}
+      decision: ${{ steps.handoff.outputs.decision }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -58,6 +59,7 @@ jobs:
     outputs:
       candidate: ${{ steps.publish.outputs.candidate }}
       original_head: ${{ steps.publish.outputs.original_head }}
+      report_hash: ${{ steps.publish.outputs.report_hash }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -84,7 +86,7 @@ jobs:
           python -m scripts.intake_workflow_publish publish | tee -a "$GITHUB_STEP_SUMMARY"
 
   review:
-    needs: publish
+    needs: [reproduce, publish]
     if: github.repository == 'MertGedik35/awesome-agent-skills' && github.ref == 'refs/heads/main' && github.actor == 'MertGedik35' && github.triggering_actor == 'MertGedik35' && needs.publish.outputs.candidate != ''
     runs-on: ubuntu-latest
     timeout-minutes: 25
@@ -106,6 +108,8 @@ jobs:
           PR_NUMBER: ${{ inputs.pr_number }}
           ORIGINAL_HEAD: ${{ needs.publish.outputs.original_head }}
           CANDIDATE: ${{ needs.publish.outputs.candidate }}
+          DECISION_SUMMARY: ${{ needs.reproduce.outputs.decision }}
+          REPORT_HASH: ${{ needs.publish.outputs.report_hash }}
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail

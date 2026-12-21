@@ -20,8 +20,11 @@ def main():
         parser.error("Unexpected repository")
     if args.approve_digest != bundle["decision_digest"]:
         parser.error("Explicit approval digest mismatch")
+    initial = live_metadata(repo, bundle["pr"])
     def identities(number):
         live = live_metadata(repo, number)
+        if number != bundle["pr"] or live != initial:
+            raise ValueError("Live publication destination changed")
         return live["base_sha"], live["head_sha"]
     def remote(repository):
         normalized, _ = source_location(repository, "metadata")

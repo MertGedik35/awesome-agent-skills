@@ -6,6 +6,7 @@ or fork writes are supported. Failed or ambiguous operations stop for review.
 import json
 import os
 import subprocess
+import re
 import time
 
 from .intake_changed_paths import generated_only_delta
@@ -14,17 +15,21 @@ from .intake_publication import maintainer_branch
 from .intake_reconcile import reconcile
 from .intake_workflow_publish import owner_context, REPO
 from .revision_source import checked_sha
+from .intake_review_report import START, END, format_report, replace_report, validate
 
 PREFIX = "/repos/" + REPO
 WORKFLOW = PREFIX + "/actions/workflows/catalog.yml"
 JOBS = {"validate (3.10)", "validate (3.12)", "validate-windows"}
 
 
-def api(path, *, fields=None, body=None):
+def api(path, *, fields=None, body=None, patch=False):
     if not path.startswith(PREFIX + "/") or any(c in path for c in "\r\n?#\\"):
         raise ValueError("Invalid repository endpoint")
+    if patch and (not re.fullmatch(re.escape(PREFIX) + r"/pulls/[1-9][0-9]*", path) or
+                  not isinstance(body, dict) or set(body) != {"body"}):
+        raise ValueError("Only decision body updates are allowed")
     cmd = ["gh", "api", "--hostname", "github.com", "--method",
-           "POST" if body is not None else "GET", path]
+           "PATCH" if patch else ("POST" if body is not None else "GET"), path]
     for key, value in (fields or {}).items():
         cmd += ["-f", f"{key}={value}"]
     if body is not None:
@@ -154,6 +159,36 @@ def catalog_ci(branch, candidate, check, request=api, pause=time.sleep):
     raise ValueError("CI not verified within deadline; resume after completion")
 
 
+def sync_report(pr, number, base, head, candidate, branch, summary, ci, run=None,
+                request=api, check=live):
+    if type(pr) is not int or pr < 1 or pr == number:
+        raise ValueError("Unexpected review destination")
+    path = PREFIX + "/pulls/" + str(pr)
+    def exact(obj):
+        if (obj.get("number") != pr or obj.get("state") != "open" or obj.get("draft") is not True
+                or obj["head"]["ref"] != branch or obj["head"]["sha"] != candidate
+                or obj["head"]["repo"]["full_name"].lower() != REPO
+                or obj["base"]["ref"] != "main" or obj["base"]["repo"]["full_name"].lower() != REPO):
+            raise ValueError("Review PR identity changed")
+    check(number, base, head, candidate, branch)
+    obj = request(path)
+    exact(obj)
+    old = obj["body"] or ""
+    new = replace_report(old, format_report(summary, number, candidate, ci, run))
+    if new == old or (ci == "pending" and START in old and END in old):
+        return False
+    check(number, base, head, candidate, branch)
+    current = request(path)
+    exact(current)
+    if (current["body"] or "") != old:
+        raise ValueError("PR body changed during update")
+    result = request(path, body={"body": new}, patch=True)
+    exact(result)
+    if result["body"] != new:
+        raise ValueError("Decision body update could not be confirmed")
+    return True
+
+
 def main():
     if not owner_context(os.environ):
         raise ValueError("Explicit repository owner dispatch required")
@@ -162,11 +197,18 @@ def main():
     head = checked_sha(os.environ["ORIGINAL_HEAD"])
     candidate = checked_sha(os.environ["CANDIDATE"])
     branch = maintainer_branch(number, head, base)
+    summary = validate(json.loads(os.environ["DECISION_SUMMARY"]), base, head, os.environ["REPORT_HASH"])
     verify_tree(number, base, head, candidate, branch)
     pr = draft(number, base, head, candidate, branch)
     print(json.dumps({"status": "review_pr_available", "pr": pr, "candidate": candidate,
                       "merge_authorized": False}), flush=True)
-    run = catalog_ci(branch, candidate, lambda: live(number, base, head, candidate, branch))
+    sync_report(pr, number, base, head, candidate, branch, summary, "pending")
+    try:
+        run = catalog_ci(branch, candidate, lambda: live(number, base, head, candidate, branch))
+    except Exception:
+        sync_report(pr, number, base, head, candidate, branch, summary, "not_verified")
+        raise
+    sync_report(pr, number, base, head, candidate, branch, summary, "passed", run)
     print(json.dumps({"status": "candidate_ci_verified", "pr": pr, "run": run,
                       "candidate": candidate, "merge_authorized": False}), flush=True)
 
