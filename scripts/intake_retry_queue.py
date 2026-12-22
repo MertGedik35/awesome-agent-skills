@@ -198,8 +198,10 @@ def plan(api, now, *, discover=False):
         start = ((now // 1800) * group_limit) % len(eligible)
         eligible = (eligible + eligible)[start:start + group_limit]
     chosen = []
+    # Reserve one slot for new submissions even under continuous retry load.
+    retry_limit = MAX_BATCH - 1 if discover else MAX_BATCH
     for _, (number, head), rows in eligible:
-        if len(chosen) >= MAX_BATCH:
+        if len(chosen) >= retry_limit:
             break
         latest = None
         for row in sorted(rows, key=lambda r: r["order"], reverse=True)[:MAX_PROVENANCE_ROWS]:
@@ -230,7 +232,8 @@ def plan(api, now, *, discover=False):
             raise ValueError("Invalid open PR listing")
         # Rotate across all pages reported by GitHub pagination.
         tick = now // 1800
-        page = 1 + tick % max(1, getattr(api, "last_page", 1))
+        page_count = max(1, getattr(api, "last_page", 1))
+        page = 1 + tick % page_count
         rows = first if page == 1 or len(first) < 20 else api(
             PREFIX + "/pulls", dict(fields, page=page))
         if not isinstance(rows, list) or len(rows) > 20:
@@ -238,7 +241,9 @@ def plan(api, now, *, discover=False):
         if not rows:
             rows = first
         if rows:
-            offset = (now // 1800) % len(rows)
+            # Advance within a page on each full traversal, independently
+            # of the page index (avoids common-divisor starvation).
+            offset = (tick // page_count) % len(rows)
             rows = rows[offset:] + rows[:offset]
         for pr in rows[:4]:
             if len(chosen) >= MAX_BATCH:
