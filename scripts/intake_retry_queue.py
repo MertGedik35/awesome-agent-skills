@@ -71,7 +71,7 @@ def parse_artifact(artifact):
     number, head, attempt, state, due, run_attempt = match.groups()
     if ((state == "deferred") != (int(due) > 0) or
             (state == "deferred" and int(attempt) >= MAX_RETRIES)
-            or (state == "claimed" and int(attempt) == 0)):
+            or (state == "claimed" and int(attempt) > MAX_RETRIES)):
         return None
     run = artifact.get("workflow_run")
     if not isinstance(run, dict) or type(run.get("id")) is not int or run["id"] < 1:
@@ -145,7 +145,7 @@ def retry_due(row):
     return None
 
 
-def plan(api, now):
+def plan(api, now, *, discover=False):
     workflows = {}
     for file in ("contributor-intake.yml", "contributor-retry.yml"):
         row = api(PREFIX + "/actions/workflows/" + file)
@@ -186,9 +186,10 @@ def plan(api, now):
     # cannot permanently crowd out later contributions. Each group uses at
     # most four run lookups and one live PR lookup (<=75 plus list calls).
     eligible.sort()
-    if len(eligible) > MAX_GROUPS:
-        start = ((now // 1800) * MAX_GROUPS) % len(eligible)
-        eligible = (eligible + eligible)[start:start + MAX_GROUPS]
+    group_limit = 10 if discover else MAX_GROUPS
+    if len(eligible) > group_limit:
+        start = ((now // 1800) * group_limit) % len(eligible)
+        eligible = (eligible + eligible)[start:start + group_limit]
     chosen = []
     for _, (number, head), rows in eligible:
         if len(chosen) >= MAX_BATCH:
@@ -212,6 +213,48 @@ def plan(api, now):
                 or pr["base"]["ref"] != "main" or pr["head"]["sha"] != head):
             continue
         chosen.append({"pr": number, "head": head, "attempt": latest["attempt"] + 1})
+    if discover and len(chosen) < MAX_BATCH:
+        # Rotate across open PR pages; never trust contributor code or titles.
+        # A receipt suppresses discovery only after trusted run provenance.
+        fields = {"state": "open", "base": "main", "sort": "created",
+                  "direction": "asc", "per_page": 20, "page": 1}
+        first = api(PREFIX + "/pulls", fields)
+        if not isinstance(first, list) or len(first) > 20:
+            raise ValueError("Invalid open PR listing")
+        # Bounded discovery window rotates over up to five pages.
+        page = 1 + (now // 1800) % 5
+        rows = first if page == 1 or len(first) < 20 else api(
+            PREFIX + "/pulls", dict(fields, page=page))
+        if not isinstance(rows, list) or len(rows) > 20:
+            raise ValueError("Invalid discovery page")
+        if not rows:
+            rows = first
+        if rows:
+            offset = (now // 1800) % len(rows)
+            rows = rows[offset:] + rows[:offset]
+        for pr in rows[:4]:
+            if len(chosen) >= MAX_BATCH:
+                break
+            number = pr["number"]
+            if (type(number) is not int or not 1 <= number <= 9999999999
+                    or pr["state"] != "open" or pr["base"]["ref"] != "main"
+                    or pr["base"]["repo"]["full_name"].lower() != REPO
+                    or pr.get("draft") is not False):
+                continue
+            head = checked_sha(pr["head"]["sha"])
+            if any(item["pr"] == number for item in chosen):
+                continue
+            history = grouped.get((number, head), [])
+            # Fail closed on ambiguous history rather than bypassing retry limits.
+            if history:
+                continue
+            files = api(PREFIX + "/pulls/" + str(number) + "/files",
+                        {"per_page": 100, "page": 1})
+            if not isinstance(files, list) or len(files) > 100:
+                raise ValueError("Invalid PR file listing")
+            if not any(f.get("filename") == "skills.json" for f in files):
+                continue
+            chosen.append({"pr": number, "head": head, "attempt": 0})
     return chosen
 
 
@@ -226,7 +269,7 @@ def main():
     if args.mode == "plan":
         if env.get("GITHUB_REF") != "refs/heads/main" or env.get("GITHUB_EVENT_NAME") not in ("schedule", "workflow_dispatch"):
             raise ValueError("Trusted main schedule required")
-        chosen = plan(API(), int(time.time()))
+        chosen = plan(API(), int(time.time()), discover=True)
         with output.open("a", encoding="utf-8") as stream:
             stream.write("matrix=" + json.dumps({"include": chosen}, separators=(",", ":")) + "\n")
             stream.write("count=" + str(len(chosen)) + "\n")

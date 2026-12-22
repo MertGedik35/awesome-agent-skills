@@ -141,3 +141,20 @@ class QueueTests(unittest.TestCase):
             if len(completed) == 100:
                 break
         self.assertEqual(len(completed), 100)
+
+    def test_discovery_initial_claim_and_catalog_filter(self):
+        base = self.api([])
+        def read(path, fields=None):
+            if path == PREFIX + "/pulls":
+                return [{"number": n, "state": "open", "draft": False,
+                         "base": {"ref": "main", "repo": {"full_name": REPO}},
+                         "head": {"sha": HEAD}} for n in (50, 53, 56, 57)]
+            if path.endswith("/files"):
+                return [{"filename": "skills.json" if "/57/" not in path else "README.md"}]
+            return base(path, fields)
+        batch = plan(read, NOW, discover=True)
+        self.assertEqual({x["pr"] for x in batch}, {50, 53, 56})
+        self.assertTrue(all(x["attempt"] == 0 for x in batch))
+        claim = self.row(number=50, attempt=0, state="claimed", due=0)
+        self.assertEqual(plan(self.api([claim]), NOW+1800),
+                         [{"pr": 50, "head": HEAD, "attempt": 1}])
