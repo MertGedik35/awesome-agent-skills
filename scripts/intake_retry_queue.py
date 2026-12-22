@@ -90,6 +90,7 @@ def parse_artifact(artifact):
 class API:
     def __init__(self):
         self.count = 0
+        self.last_page = 1
         self.guard = SharedQuotaGuard()
 
     def __call__(self, path, fields=None):
@@ -108,6 +109,12 @@ class API:
             "User-Agent": "awesome-agent-skills-intake-retry"})
         with urllib.request.build_opener(NoRedirect()).open(req, timeout=30) as response:
             self.guard.observe(response.headers)
+            if path == PREFIX + "/pulls":
+                self.last_page = 1
+                for link in response.headers.get("Link", "").split(","):
+                    match = re.search(r"[?&]page=([0-9]+)[^>]*>;\s*rel=\"last\"", link)
+                    if match:
+                        self.last_page = max(1, int(match.group(1)))
             raw = response.read(4 * 1024 * 1024 + 1)
             if len(raw) > 4 * 1024 * 1024:
                 raise ValueError("Queue API response exceeds limit")
@@ -186,7 +193,7 @@ def plan(api, now, *, discover=False):
     # cannot permanently crowd out later contributions. Each group uses at
     # most four run lookups and one live PR lookup (<=75 plus list calls).
     eligible.sort()
-    group_limit = 10 if discover else MAX_GROUPS
+    group_limit = 9 if discover else MAX_GROUPS
     if len(eligible) > group_limit:
         start = ((now // 1800) * group_limit) % len(eligible)
         eligible = (eligible + eligible)[start:start + group_limit]
@@ -221,8 +228,9 @@ def plan(api, now, *, discover=False):
         first = api(PREFIX + "/pulls", fields)
         if not isinstance(first, list) or len(first) > 20:
             raise ValueError("Invalid open PR listing")
-        # Bounded discovery window rotates over up to five pages.
-        page = 1 + (now // 1800) % 5
+        # Rotate across all pages reported by GitHub pagination.
+        tick = now // 1800
+        page = 1 + tick % max(1, getattr(api, "last_page", 1))
         rows = first if page == 1 or len(first) < 20 else api(
             PREFIX + "/pulls", dict(fields, page=page))
         if not isinstance(rows, list) or len(rows) > 20:
@@ -245,9 +253,13 @@ def plan(api, now, *, discover=False):
             if any(item["pr"] == number for item in chosen):
                 continue
             history = grouped.get((number, head), [])
-            # Fail closed on ambiguous history rather than bypassing retry limits.
+            # Only verified provenance can suppress a fresh submission.
             if history:
-                continue
+                recent = sorted(history, key=lambda r: r["order"], reverse=True)
+                if any(trusted(row) is not None for row in recent[:MAX_PROVENANCE_ROWS]):
+                    continue
+                if len(recent) > MAX_PROVENANCE_ROWS:
+                    continue
             files = api(PREFIX + "/pulls/" + str(number) + "/files",
                         {"per_page": 100, "page": 1})
             if not isinstance(files, list) or len(files) > 100:

@@ -158,3 +158,20 @@ class QueueTests(unittest.TestCase):
         claim = self.row(number=50, attempt=0, state="claimed", due=0)
         self.assertEqual(plan(self.api([claim]), NOW+1800),
                          [{"pr": 50, "head": HEAD, "attempt": 1}])
+
+    def test_discovery_rotates_beyond_first_hundred(self):
+        base = self.api([])
+        def read(path, fields=None):
+            if path == PREFIX + "/pulls":
+                page = fields["page"]
+                read.last_page = 12
+                return [{"number": (page-1)*20+n, "state": "open", "draft": False,
+                         "base": {"ref": "main", "repo": {"full_name": REPO}},
+                         "head": {"sha": HEAD}} for n in range(1,21)]
+            if path.endswith("/files"):
+                return [{"filename": "skills.json"}]
+            return base(path, fields)
+        seen = set()
+        for sweep in range(12):
+            seen.update(x["pr"] for x in plan(read, NOW+sweep*1800, discover=True))
+        self.assertTrue(any(n > 200 for n in seen))
