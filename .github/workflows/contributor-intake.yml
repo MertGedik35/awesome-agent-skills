@@ -5,7 +5,7 @@ on:
       pr_number:
         description: 'Open PR number to inspect against its current main and exact submitted head'
         required: true
-        type: number
+        type: string
   workflow_call:
     inputs:
       pr_number:
