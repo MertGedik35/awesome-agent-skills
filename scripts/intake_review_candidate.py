@@ -3,6 +3,7 @@
 Only trusted main executes this script. No merge, original PR closure, contributor message,
 or fork writes are supported. Failed or ambiguous operations stop for review.
 """
+from functools import partial
 import json
 import os
 import subprocess
@@ -23,7 +24,7 @@ WORKFLOW = PREFIX + "/actions/workflows/catalog.yml"
 JOBS = {"validate (3.10)", "validate (3.12)", "validate-windows"}
 
 
-def api(path, *, fields=None, body=None, patch=False):
+def api(path, *, fields=None, body=None, patch=False, creation_token=""):
     if not path.startswith(PREFIX + "/") or any(c in path for c in "\r\n?#\\"):
         raise ValueError("Invalid repository endpoint")
     if patch and (not re.fullmatch(re.escape(PREFIX) + r"/pulls/[1-9][0-9]*", path) or
@@ -36,9 +37,9 @@ def api(path, *, fields=None, body=None, patch=False):
     if body is not None:
         cmd += ["--input", "-"]
     env = os.environ.copy()
-    token = env.pop("INTAKE_PR_TOKEN", "")
-    if token and path == PREFIX + "/pulls" and body is not None and not patch:
-        env["GH_TOKEN"] = token
+    env.pop("INTAKE_PR_TOKEN", "")
+    if creation_token and path == PREFIX + "/pulls" and not patch and isinstance(body, dict) and body.get("draft") is True:
+        env["GH_TOKEN"] = creation_token
     response = subprocess.run(cmd, env=env, input=None if body is None else json.dumps(body).encode(),
                               capture_output=True, check=True, timeout=30)
     if len(response.stdout) > 4 * 1024 * 1024:
@@ -231,14 +232,11 @@ def native_ci(pr, branch, candidate, check, request=api, pause=time.sleep):
         matches = [row for row in rows if row["event"] == "pull_request"
                    and row["head_sha"] == candidate and row["head_branch"] == branch
                    and row["head_repository"]["full_name"].casefold() == REPO
-                   and (row["pull_requests"] == [] or
-                        any(p["number"] == pr for p in row["pull_requests"]))]
+                   and [p["number"] for p in row["pull_requests"]] == [pr]]
         if len(matches) > 1:
             raise ValueError("Ambiguous PR CI history")
         if matches and matches[0]["status"] == "completed":
             run = matches[0]
-            # GitHub may omit the association. Require the unique versioned
-            # candidate branch and recheck the live destination in either case.
             obj = request(PREFIX + f"/pulls/{pr}")
             if (obj["number"] != pr or obj["state"] != "open" or not obj["draft"]
                     or obj["head"]["sha"] != candidate or obj["head"]["ref"] != branch
@@ -265,10 +263,13 @@ def main():
     candidate = checked_sha(os.environ["CANDIDATE"])
     branch = maintainer_branch(number, head, base)
     summary = validate(json.loads(os.environ["DECISION_SUMMARY"]), base, head, os.environ["REPORT_HASH"])
+    creation_token = os.environ.pop("INTAKE_PR_TOKEN", "")
     verify_tree(number, base, head, candidate, branch)
     pr = draft(number, base, head, candidate, branch,
+               request=partial(api, creation_token=creation_token),
                supersede=os.environ.get("SUPERSEDE_PR", ""))
-    automatic = bool(os.environ.pop("INTAKE_PR_TOKEN", ""))
+    automatic = bool(creation_token)
+    del creation_token
     print(json.dumps({"status": "review_pr_available", "pr": pr, "candidate": candidate,
                       "merge_authorized": False}), flush=True)
     sync_report(pr, number, base, head, candidate, branch, summary, "pending")

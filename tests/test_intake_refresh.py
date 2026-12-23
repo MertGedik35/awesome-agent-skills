@@ -84,7 +84,7 @@ class Refresh(unittest.TestCase):
                 ("/pulls", None, False, "default"), ("/pulls", {"draft": True}, False, "distinct"),
                 ("/pulls/63", {"state": "closed"}, True, "default"),
                 ("/actions/workflows/catalog.yml/dispatches", {"ref": BRANCH}, False, "default")]:
-            api(PREFIX + path, body=body, patch=patching)
+            api(PREFIX + path, body=body, patch=patching, creation_token="distinct")
             env = run.call_args.kwargs["env"]
             self.assertEqual(env["GH_TOKEN"], token)
             self.assertNotIn("INTAKE_PR_TOKEN", env)
@@ -92,7 +92,7 @@ class Refresh(unittest.TestCase):
     def test_native_checks(self):
         run = dict(id=9, head_sha=SHA, head_branch=self.old["head"]["ref"],
                    head_repository=dict(full_name=REPO), event="pull_request",
-                   pull_requests=[], status="completed", conclusion="success")
+                   pull_requests=[dict(number=63)], status="completed", conclusion="success")
         def request(path, **kw):
             if path.endswith("/runs"):
                 return dict(total_count=1, workflow_runs=[run])
@@ -102,6 +102,11 @@ class Refresh(unittest.TestCase):
         def verify():
             return native_ci(63, run["head_branch"], SHA, lambda: None, request, lambda _: None)
         self.assertEqual(verify(), 9)
+        for links in ([], [dict(number=63), dict(number=66)]):
+            run.update(pull_requests=links)
+            with self.assertRaises(ValueError):
+                verify()
+        run.update(pull_requests=[dict(number=63)])
         run["conclusion"] = "action_required"
         with self.assertRaises(ValueError):
             verify()
