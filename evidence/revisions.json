@@ -4420,6 +4420,18 @@
         "repository": "alapha888/agent-skills-en",
         "skill_path": "skills/tech-writing-proofread"
       }
+    },
+    {
+      "skill_id": "acedatacloud/skills@ace-music",
+      "commit": "e7c79bfe129fbef0b78e416d93fb372ffb8811ca",
+      "manifest_blob": "042875544b8b8517233ce658226814190021054f",
+      "directory_tree": "59ebd359e3ebceb4e585fec74121e3cd5488635b",
+      "declared_version": null,
+      "observed_on": "2026-12-23",
+      "source": {
+        "repository": "AceDataCloud/Skills",
+        "skill_path": "skills/ace-music"
+      }
     }
   ]
 }
