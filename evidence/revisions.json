@@ -4420,6 +4420,18 @@
         "repository": "alapha888/agent-skills-en",
         "skill_path": "skills/tech-writing-proofread"
       }
+    },
+    {
+      "skill_id": "lynote-ai/ai-study-agent@ai-tutor",
+      "commit": "b3eb53e690e30ce166ef1077a28ebbafeefaebf6",
+      "manifest_blob": "fb753f184b63f8b68dc25186bacbbd44dfc0dec8",
+      "directory_tree": "87f3994d09832a96c85296f6e9a08b0f3eb73475",
+      "declared_version": null,
+      "observed_on": "2026-12-23",
+      "source": {
+        "repository": "lynote-ai/ai-study-agent",
+        "skill_path": "skills/ai-tutor"
+      }
     }
   ]
 }
