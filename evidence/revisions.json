@@ -4420,6 +4420,18 @@
         "repository": "alapha888/agent-skills-en",
         "skill_path": "skills/tech-writing-proofread"
       }
+    },
+    {
+      "skill_id": "al-global-org/martllm@uberllm",
+      "commit": "c8b851bca5c7cd2e04dffa4e154a7cf498da2f3c",
+      "manifest_blob": "da7a6c893047209bdff98edac44980b6763513ea",
+      "directory_tree": "26d1b3631555b0c2841dc98fd72a5e98be99cde2",
+      "declared_version": null,
+      "observed_on": "2026-12-23",
+      "source": {
+        "repository": "AL-Global-Org/martllm",
+        "skill_path": "skills/uberllm"
+      }
     }
   ]
 }
