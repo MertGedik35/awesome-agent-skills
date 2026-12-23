@@ -4665,6 +4665,26 @@
       "license": "MIT",
       "compatibility": "Python 3 and a host that loads Agent Skills; Claude Code installation is documented. The host supplies model access. The separate chapter-path app requires Docker and a model API key for own-material generation.",
       "notes": "Writes local learner state through tutor.py; permission registry gates confirmation and restricted actions. Mock benchmark ran without a key; no independent learning-outcome or native-tool-call evaluation is claimed. Optional real-model benchmark/app calls transfer submitted material to the configured endpoint and may incur charges."
+    },
+    {
+      "id": "taskade/skills@taskade-launch-app",
+      "name": "taskade-launch-app",
+      "description": "Turn a one-sentence goal into a Taskade Genesis app with a live link. The skill copies an app kit that fits, or sends a build request to Taskade EVE, then reads the live address of the app.",
+      "category": "software",
+      "source": {
+        "repository": "taskade/skills",
+        "repository_url": "https://github.com/taskade/skills",
+        "skill_path": "plugins/taskade/skills/taskade-launch-app",
+        "skill_url": "https://github.com/taskade/skills/blob/main/plugins/taskade/skills/taskade-launch-app/SKILL.md",
+        "ref": "main",
+        "verified_blob_sha": "317eba3f45ad63358549343d513c9a535c15db3a",
+        "verified_on": "2026-12-23",
+        "verified_commit_sha": "4012e0c9c2a563d9a23b1b68d5a76a6fa19ac930"
+      },
+      "publisher_type": "first-party",
+      "license": "MIT",
+      "compatibility": "Requires a Taskade account, network access and an agent that connects to the remote Taskade MCP server at https://www.taskade.com/mcp with OAuth. The skill has no scripts.",
+      "notes": "Publisher self-submission. A build with Taskade EVE spends AI credits of the workspace. A kit copy spends none. The skill asks for a yes before it sends a build. Workspace data and the build request go to the hosted Taskade service. Runtime behavior has not been independently verified."
     }
   ],
   "sources": [
@@ -4857,6 +4877,11 @@
       "repository": "lynote-ai/ai-study-agent",
       "repository_license": "MIT",
       "license_url": "https://github.com/lynote-ai/ai-study-agent/blob/main/LICENSE"
+    },
+    {
+      "repository": "taskade/skills",
+      "repository_license": "MIT",
+      "license_url": "https://github.com/taskade/skills/blob/main/LICENSE"
     }
   ]
 }
