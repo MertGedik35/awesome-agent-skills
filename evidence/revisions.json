@@ -4432,6 +4432,18 @@
         "repository": "AceDataCloud/Skills",
         "skill_path": "skills/ace-music"
       }
+    },
+    {
+      "skill_id": "taskade/skills@taskade-launch-app",
+      "commit": "4012e0c9c2a563d9a23b1b68d5a76a6fa19ac930",
+      "manifest_blob": "317eba3f45ad63358549343d513c9a535c15db3a",
+      "directory_tree": "a2ec1b6c7eb10e5ae685f427b793d4fa12af14ff",
+      "declared_version": null,
+      "observed_on": "2026-12-23",
+      "source": {
+        "repository": "taskade/skills",
+        "skill_path": "plugins/taskade/skills/taskade-launch-app"
+      }
     }
   ]
 }

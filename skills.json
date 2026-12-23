@@ -4645,6 +4645,26 @@
       "license": "Apache-2.0",
       "compatibility": "An agent with HTTPS access to the Ace Data Cloud API, an account with service access, and an API key. Examples use curl. Generation, reference imports, and lyrics assistance can incur separate charges.",
       "notes": "Prompts, lyrics, and selected reference URLs are sent to Ace Data Cloud. Confirm rights and costs before importing media. Source and manifest reviewed, service execution untested."
+    },
+    {
+      "id": "taskade/skills@taskade-launch-app",
+      "name": "taskade-launch-app",
+      "description": "Turn a one-sentence goal into a Taskade Genesis app with a live link. The skill copies an app kit that fits, or sends a build request to Taskade EVE, then reads the live address of the app.",
+      "category": "software",
+      "source": {
+        "repository": "taskade/skills",
+        "repository_url": "https://github.com/taskade/skills",
+        "skill_path": "plugins/taskade/skills/taskade-launch-app",
+        "skill_url": "https://github.com/taskade/skills/blob/main/plugins/taskade/skills/taskade-launch-app/SKILL.md",
+        "ref": "main",
+        "verified_blob_sha": "317eba3f45ad63358549343d513c9a535c15db3a",
+        "verified_on": "2026-12-23",
+        "verified_commit_sha": "4012e0c9c2a563d9a23b1b68d5a76a6fa19ac930"
+      },
+      "publisher_type": "first-party",
+      "license": "MIT",
+      "compatibility": "Requires a Taskade account, network access and an agent that connects to the remote Taskade MCP server at https://www.taskade.com/mcp with OAuth. The skill has no scripts.",
+      "notes": "Publisher self-submission. A build with Taskade EVE spends AI credits of the workspace. A kit copy spends none. The skill asks for a yes before it sends a build. Workspace data and the build request go to the hosted Taskade service. Runtime behavior has not been independently verified."
     }
   ],
   "sources": [
@@ -4832,6 +4852,11 @@
       "repository": "AceDataCloud/Skills",
       "repository_license": "Apache-2.0",
       "license_url": "https://github.com/AceDataCloud/Skills/blob/main/LICENSE"
+    },
+    {
+      "repository": "taskade/skills",
+      "repository_license": "MIT",
+      "license_url": "https://github.com/taskade/skills/blob/main/LICENSE"
     }
   ]
 }
