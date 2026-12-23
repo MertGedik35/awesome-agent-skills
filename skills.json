@@ -4649,7 +4649,7 @@
     {
       "id": "al-global-org/martllm@uberllm",
       "name": "uberllm",
-      "description": "Use MartLLM, an OpenAI- and Anthropic-compatible API, to pick a model and generate images, video, music or speech. Media calls are quoted at a hard maximum before they run.",
+      "description": "Access chat and media generation models through the MartLLM API.",
       "category": "media",
       "source": {
         "repository": "AL-Global-Org/martllm",
@@ -4663,8 +4663,8 @@
       },
       "publisher_type": "first-party",
       "license": "MIT",
-      "compatibility": "Requires network access and a MartLLM API key (`ull_...`, sent as a Bearer token) for any real call; the hosted MCP server is at https://api.martllm.com/mcp over Streamable HTTP and the CLI runs via `npx martllm`. Prepaid only, no free tier, so a working key needs credit on it. `https://api.martllm.com/mcp/public` answers initialize and tools_list without a key. Claude Code, Codex and Gemini CLI install paths are documented; the skill is plain Markdown with no scripts of its own.",
-      "notes": "Vendor submission (MartLLM, formerly UberLLM). GitHub prices are seller-sourced: each request goes to a third-party seller's offer served through that seller's own provider account, so model fidelity, upstream identity and billing are not independently tested. MartLLM cannot see sellers' costs or contracts, and a seller may be able to read request content in its provider account logs. Media calls spend money; send max_cost to bound each one, and set per-key spend limits for the running total. Failed requests are not billed. Runtime behaviour not independently evaluated."
+      "compatibility": "Requires network access, a MartLLM API key and prepaid credit for authenticated requests. Hosted MCP and CLI access are documented. Claude Code setup can change project-local or user-wide settings.",
+      "notes": "Vendor submission. Requests and session content may reach third-party sellers and model providers; avoid sensitive repositories and customer data. Seller onboarding transmits upstream API credentials and configures payout details; confirm resale rights and obtain explicit approval before listing capacity. Remote installers and statusline scripts can execute code and change local settings; inspect and verify downloaded scripts before execution, prefer project-local setup, and obtain approval. Use the reviewed pinned revision rather than mutable website instructions. Paid calls require approval and appropriate spending limits. Seller pricing, model identity, billing, credential handling and runtime behavior have not been independently verified."
     }
   ],
   "sources": [
