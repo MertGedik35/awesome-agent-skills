@@ -10,6 +10,10 @@ on:
         description: 'Exact decision digest from the completed intake receipt'
         required: true
         type: string
+      supersede_pr:
+        description: 'Optional stale maintainer draft number to close before replacement'
+        required: false
+        type: string
 permissions: {}
 concurrency:
   group: contributor-publish-${{ inputs.pr_number }}
@@ -86,10 +90,11 @@ jobs:
           python -m scripts.intake_workflow_publish publish | tee -a "$GITHUB_STEP_SUMMARY"
 
   review:
+    environment: intake-review
     needs: [reproduce, publish]
     if: github.repository == 'MertGedik35/awesome-agent-skills' && github.ref == 'refs/heads/main' && github.actor == 'MertGedik35' && github.triggering_actor == 'MertGedik35' && needs.publish.outputs.candidate != ''
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 35
     permissions:
       contents: read
       pull-requests: write
@@ -106,6 +111,8 @@ jobs:
       - name: Create or reuse a draft PR and verify exact candidate CI
         env:
           PR_NUMBER: ${{ inputs.pr_number }}
+          SUPERSEDE_PR: ${{ inputs.supersede_pr }}
+          INTAKE_PR_TOKEN: ${{ secrets.INTAKE_PR_TOKEN }}
           ORIGINAL_HEAD: ${{ needs.publish.outputs.original_head }}
           CANDIDATE: ${{ needs.publish.outputs.candidate }}
           DECISION_SUMMARY: ${{ needs.reproduce.outputs.decision }}

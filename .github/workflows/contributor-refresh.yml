@@ -1,0 +1,54 @@
+name: Refresh stale intake decisions
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pull-requests: read
+concurrency:
+  group: intake-refresh-${{ github.event_name }}
+  cancel-in-progress: true
+jobs:
+  plan:
+    if: github.repository == 'MertGedik35/awesome-agent-skills' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || (github.actor == 'MertGedik35' && github.triggering_actor == 'MertGedik35'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      count: ${{ steps.plan.outputs.count }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python -m scripts.intake_refresh
+  inspect:
+    needs: plan
+    if: needs.plan.outputs.count != '0' && needs.plan.outputs.count != ''
+    name: Inspect original ${{ matrix.pr }} after draft ${{ matrix.previous }}
+    strategy:
+      max-parallel: 2
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements-dev.txt
+      - env:
+          PR_NUMBER: ${{ matrix.pr }}
+          EXPECTED_HEAD: ${{ matrix.head }}
+          GITHUB_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/run_contributor_intake.sh
