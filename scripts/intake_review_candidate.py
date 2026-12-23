@@ -1,6 +1,6 @@
 """Open/reuse a draft maintainer PR and dispatch catalog CI for an approved candidate.
 
-Only trusted main executes this script. No merge, close, contributor message,
+Only trusted main executes this script. No merge, original PR closure, contributor message,
 or fork writes are supported. Failed or ambiguous operations stop for review.
 """
 import json
@@ -13,6 +13,7 @@ from .intake_changed_paths import generated_only_delta
 from .intake_github import live_metadata, gh_request
 from .intake_publication import maintainer_branch
 from .intake_reconcile import reconcile
+from .intake_refresh import stale
 from .intake_workflow_publish import owner_context, REPO
 from .revision_source import checked_sha
 from .intake_review_report import START, END, format_report, replace_report, validate
@@ -26,15 +27,19 @@ def api(path, *, fields=None, body=None, patch=False):
     if not path.startswith(PREFIX + "/") or any(c in path for c in "\r\n?#\\"):
         raise ValueError("Invalid repository endpoint")
     if patch and (not re.fullmatch(re.escape(PREFIX) + r"/pulls/[1-9][0-9]*", path) or
-                  not isinstance(body, dict) or set(body) != {"body"}):
-        raise ValueError("Only decision body updates are allowed")
+                  not isinstance(body, dict) or (set(body) != {"body"} and body != {"state": "closed"})):
+        raise ValueError("Unsupported PR update")
     cmd = ["gh", "api", "--hostname", "github.com", "--method",
            "PATCH" if patch else ("POST" if body is not None else "GET"), path]
     for key, value in (fields or {}).items():
         cmd += ["-f", f"{key}={value}"]
     if body is not None:
         cmd += ["--input", "-"]
-    response = subprocess.run(cmd, input=None if body is None else json.dumps(body).encode(),
+    env = os.environ.copy()
+    token = env.pop("INTAKE_PR_TOKEN", "")
+    if token and path == PREFIX + "/pulls" and body is not None and not patch:
+        env["GH_TOKEN"] = token
+    response = subprocess.run(cmd, env=env, input=None if body is None else json.dumps(body).encode(),
                               capture_output=True, check=True, timeout=30)
     if len(response.stdout) > 4 * 1024 * 1024:
         raise ValueError("API response exceeds limit")
@@ -89,17 +94,39 @@ def live(number, base, head, candidate, branch):
         raise ValueError("Candidate ref moved")
 
 
-def draft(number, base, head, candidate, branch, request=api, check=live):
-    def plan():
+def draft(number, base, head, candidate, branch, request=api, check=live, supersede=""):
+    def plan(exclude=None):
         alternatives = [pr for pr in history(request)
                         if pr["head"]["ref"].startswith(f"maintainer/intake-{number}-")]
         original = request(PREFIX + "/pulls/" + str(number))
-        return reconcile(original, alternatives, repository=REPO, number=number,
+        return reconcile(original, [p for p in alternatives if p["number"] != exclude], repository=REPO, number=number,
                          approved_head=head, candidate_commit=candidate, approved_base=base)
     result = plan()
     check(number, base, head, candidate, branch)
     if result["status"] == "reuse_existing":
         return result["pr"]
+    if supersede and result["status"] == "blocked_duplicate":
+        if not re.fullmatch(r"[1-9][0-9]{0,9}", supersede) or int(supersede) == number:
+            raise ValueError("Invalid replacement target")
+        target = int(supersede)
+        path = PREFIX + "/pulls/" + supersede
+        old = request(path)
+        if (old["number"] != target or old["state"] != "open"
+                or not stale(old, number, head, base)
+                or plan(target)["status"] != "manual_creation_required"):
+            raise ValueError("Not a unique stale intake draft")
+        check(number, base, head, candidate, branch)
+        current = request(path)
+        if (current["number"] != target or current["state"] != "open"
+                or not stale(current, number, head, base)
+                or current["body"] != old["body"]):
+            raise ValueError("Stale draft changed")
+        closed = request(path, body={"state": "closed"}, patch=True)
+        if (closed["number"] != target or closed["state"] != "closed"
+                or closed.get("merged_at", True) is not None):
+            raise ValueError("Closure not confirmed")
+        result = plan()
+        check(number, base, head, candidate, branch)
     if result["status"] != "manual_creation_required":
         raise ValueError(result["status"])
     created = request(PREFIX + "/pulls", body={
@@ -132,6 +159,16 @@ def catalog_runs(branch, candidate, request=api):
     return sorted(rows, key=lambda row: row["id"])
 
 
+def verify_jobs(run, request):
+    data = request(PREFIX + f"/actions/runs/{run['id']}/jobs",
+                   fields={"per_page": 100})
+    jobs = data["jobs"]
+    if (data["total_count"] != len(jobs) or len(jobs) != len(JOBS)
+            or {j["name"] for j in jobs} != JOBS
+            or any(j["conclusion"] != "success" for j in jobs)):
+        raise ValueError("Incomplete required CI checks")
+
+
 def catalog_ci(branch, candidate, check, request=api, pause=time.sleep):
     rows = catalog_runs(branch, candidate, request)
     if not rows:
@@ -145,13 +182,7 @@ def catalog_ci(branch, candidate, check, request=api, pause=time.sleep):
             run = rows[0]
             if run["conclusion"] != "success":
                 raise ValueError("Candidate CI did not pass")
-            data = request(PREFIX + f"/actions/runs/{run['id']}/jobs",
-                           fields={"per_page": 100})
-            jobs = data["jobs"]
-            if (data["total_count"] != len(jobs) or len(jobs) != len(JOBS)
-                    or {j["name"] for j in jobs} != JOBS
-                    or any(j["conclusion"] != "success" for j in jobs)):
-                raise ValueError("Incomplete required CI checks")
+            verify_jobs(run, request)
             check()
             return run["id"]
         if i < 89:
@@ -189,6 +220,42 @@ def sync_report(pr, number, base, head, candidate, branch, summary, ci, run=None
     return True
 
 
+def native_ci(pr, branch, candidate, check, request=api, pause=time.sleep):
+    """Verify GitHub's own PR run independently of the dispatch run."""
+    for attempt in range(60):
+        data = request(WORKFLOW + "/runs", fields={
+            "event": "pull_request", "head_sha": candidate, "per_page": 100})
+        rows = data["workflow_runs"]
+        if data["total_count"] != len(rows):
+            raise ValueError("Incomplete PR CI history")
+        matches = [row for row in rows if row["event"] == "pull_request"
+                   and row["head_sha"] == candidate and row["head_branch"] == branch
+                   and row["head_repository"]["full_name"].casefold() == REPO
+                   and (row["pull_requests"] == [] or
+                        any(p["number"] == pr for p in row["pull_requests"]))]
+        if len(matches) > 1:
+            raise ValueError("Ambiguous PR CI history")
+        if matches and matches[0]["status"] == "completed":
+            run = matches[0]
+            # GitHub may omit the association. Require the unique versioned
+            # candidate branch and recheck the live destination in either case.
+            obj = request(PREFIX + f"/pulls/{pr}")
+            if (obj["number"] != pr or obj["state"] != "open" or not obj["draft"]
+                    or obj["head"]["sha"] != candidate or obj["head"]["ref"] != branch
+                    or obj["head"]["repo"]["full_name"].casefold() != REPO
+                    or obj["base"]["ref"] != "main"
+                    or obj["base"]["repo"]["full_name"].casefold() != REPO):
+                raise ValueError("PR CI destination moved")
+            if run["conclusion"] != "success":
+                raise ValueError("PR CI: " + str(run["conclusion"]))
+            verify_jobs(run, request)
+            check()
+            return run["id"]
+        if attempt < 59:
+            pause(10)
+    raise ValueError("Native PR CI not verified")
+
+
 def main():
     if not owner_context(os.environ):
         raise ValueError("Explicit repository owner dispatch required")
@@ -199,12 +266,19 @@ def main():
     branch = maintainer_branch(number, head, base)
     summary = validate(json.loads(os.environ["DECISION_SUMMARY"]), base, head, os.environ["REPORT_HASH"])
     verify_tree(number, base, head, candidate, branch)
-    pr = draft(number, base, head, candidate, branch)
+    pr = draft(number, base, head, candidate, branch,
+               supersede=os.environ.get("SUPERSEDE_PR", ""))
+    automatic = bool(os.environ.pop("INTAKE_PR_TOKEN", ""))
     print(json.dumps({"status": "review_pr_available", "pr": pr, "candidate": candidate,
                       "merge_authorized": False}), flush=True)
     sync_report(pr, number, base, head, candidate, branch, summary, "pending")
     try:
         run = catalog_ci(branch, candidate, lambda: live(number, base, head, candidate, branch))
+        if automatic:
+            native = native_ci(pr, branch, candidate, lambda: live(number, base, head, candidate, branch))
+            print(json.dumps({"native_pr_ci_verified": native}))
+        else:
+            print("INTAKE_PR_TOKEN absent. Native PR CI requires manual verification.")
     except Exception:
         sync_report(pr, number, base, head, candidate, branch, summary, "not_verified")
         raise
