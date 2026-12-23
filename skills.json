@@ -4645,6 +4645,26 @@
       "license": "Apache-2.0",
       "compatibility": "An agent with HTTPS access to the Ace Data Cloud API, an account with service access, and an API key. Examples use curl. Generation, reference imports, and lyrics assistance can incur separate charges.",
       "notes": "Prompts, lyrics, and selected reference URLs are sent to Ace Data Cloud. Confirm rights and costs before importing media. Source and manifest reviewed, service execution untested."
+    },
+    {
+      "id": "al-global-org/martllm@uberllm",
+      "name": "uberllm",
+      "description": "Use MartLLM, an OpenAI- and Anthropic-compatible API, to pick a model and generate images, video, music or speech. Media calls are quoted at a hard maximum before they run.",
+      "category": "media",
+      "source": {
+        "repository": "AL-Global-Org/martllm",
+        "repository_url": "https://github.com/AL-Global-Org/martllm",
+        "skill_path": "skills/uberllm",
+        "skill_url": "https://github.com/AL-Global-Org/martllm/blob/main/skills/uberllm/SKILL.md",
+        "ref": "main",
+        "verified_blob_sha": "da7a6c893047209bdff98edac44980b6763513ea",
+        "verified_on": "2026-12-23",
+        "verified_commit_sha": "c8b851bca5c7cd2e04dffa4e154a7cf498da2f3c"
+      },
+      "publisher_type": "first-party",
+      "license": "MIT",
+      "compatibility": "Requires network access and a MartLLM API key (`ull_...`, sent as a Bearer token) for any real call; the hosted MCP server is at https://api.martllm.com/mcp over Streamable HTTP and the CLI runs via `npx martllm`. Prepaid only, no free tier, so a working key needs credit on it. `https://api.martllm.com/mcp/public` answers initialize and tools_list without a key. Claude Code, Codex and Gemini CLI install paths are documented; the skill is plain Markdown with no scripts of its own.",
+      "notes": "Vendor submission (MartLLM, formerly UberLLM). GitHub prices are seller-sourced: each request goes to a third-party seller's offer served through that seller's own provider account, so model fidelity, upstream identity and billing are not independently tested. MartLLM cannot see sellers' costs or contracts, and a seller may be able to read request content in its provider account logs. Media calls spend money; send max_cost to bound each one, and set per-key spend limits for the running total. Failed requests are not billed. Runtime behaviour not independently evaluated."
     }
   ],
   "sources": [
@@ -4832,6 +4852,11 @@
       "repository": "AceDataCloud/Skills",
       "repository_license": "Apache-2.0",
       "license_url": "https://github.com/AceDataCloud/Skills/blob/main/LICENSE"
+    },
+    {
+      "repository": "AL-Global-Org/martllm",
+      "repository_license": "MIT",
+      "license_url": "https://github.com/AL-Global-Org/martllm/blob/main/LICENSE"
     }
   ]
 }
