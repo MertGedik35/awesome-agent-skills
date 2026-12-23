@@ -4685,6 +4685,26 @@
       "license": "MIT",
       "compatibility": "Requires a Taskade account, network access and an agent that connects to the remote Taskade MCP server at https://www.taskade.com/mcp with OAuth. The skill has no scripts.",
       "notes": "Publisher self-submission. A build with Taskade EVE spends AI credits of the workspace. A kit copy spends none. The skill asks for a yes before it sends a build. Workspace data and the build request go to the hosted Taskade service. Runtime behavior has not been independently verified."
+    },
+    {
+      "id": "taskade/skills@taskade-api",
+      "name": "taskade-api",
+      "description": "Write code that calls the Taskade API: REST API v1, Action API v2, OAuth 2.0 with PKCE and signed webhooks. The skill reads the live spec before it writes a call, and it keeps each token out of the code.",
+      "category": "backend",
+      "source": {
+        "repository": "taskade/skills",
+        "repository_url": "https://github.com/taskade/skills",
+        "skill_path": "plugins/taskade/skills/taskade-api",
+        "skill_url": "https://github.com/taskade/skills/blob/main/plugins/taskade/skills/taskade-api/SKILL.md",
+        "ref": "main",
+        "verified_blob_sha": "87aa4026040b66e3bb476fe441897f9a86ce93db",
+        "verified_on": "2026-12-23",
+        "verified_commit_sha": "4cc74886f817bec54600aea8824fe449c2ef5ad9"
+      },
+      "publisher_type": "first-party",
+      "license": "MIT",
+      "compatibility": "Requires a Taskade account, network access and a personal access token or an OAuth application. The skill uses no MCP server and has no scripts.",
+      "notes": "Publisher self-submission. Test calls go to www.taskade.com over HTTPS with the token of the user. The skill asks for a yes before a test call that writes. A promptAgent call spends AI credits of the workspace. Signed webhooks need the Pro plan or higher. On a workspace of the Free plan, the calls of a personal access token have a daily limit. Runtime behavior has not been independently verified."
     }
   ],
   "sources": [
