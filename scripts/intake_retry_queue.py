@@ -265,12 +265,10 @@ def plan(api, now, *, discover=False):
                     continue
                 if len(recent) > MAX_PROVENANCE_ROWS:
                     continue
-            files = api(PREFIX + "/pulls/" + str(number) + "/files",
-                        {"per_page": 100, "page": 1})
-            if not isinstance(files, list) or len(files) > 100:
-                raise ValueError("Invalid PR file listing")
-            if not any(f.get("filename") == "skills.json" for f in files):
-                continue
+            # Inspect the exact catalog delta in the trusted intake job.
+            # A first-page file filter can silently miss supported large PRs.
+            # Discovery is intentionally metadata-only; non-catalog PRs
+            # receive a terminal boundary decision without upstream review.
             chosen.append({"pr": number, "head": head, "attempt": 0})
     return chosen
 

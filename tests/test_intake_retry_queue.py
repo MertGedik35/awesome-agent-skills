@@ -142,7 +142,7 @@ class QueueTests(unittest.TestCase):
                 break
         self.assertEqual(len(completed), 100)
 
-    def test_discovery_initial_claim_and_catalog_filter(self):
+    def test_discovery_initial_claim_without_truncated_file_filter(self):
         base = self.api([])
         def read(path, fields=None):
             if path == PREFIX + "/pulls":
@@ -150,10 +150,10 @@ class QueueTests(unittest.TestCase):
                          "base": {"ref": "main", "repo": {"full_name": REPO}},
                          "head": {"sha": HEAD}} for n in (50, 53, 56, 57)]
             if path.endswith("/files"):
-                return [{"filename": "skills.json" if "/57/" not in path else "README.md"}]
+                raise AssertionError("Discovery must not exclude PRs using truncated file lists")
             return base(path, fields)
         batch = plan(read, NOW, discover=True)
-        self.assertEqual({x["pr"] for x in batch}, {50, 53, 56})
+        self.assertEqual({x["pr"] for x in batch}, {50, 53, 56, 57})
         self.assertTrue(all(x["attempt"] == 0 for x in batch))
         claim = self.row(number=50, attempt=0, state="claimed", due=0)
         self.assertEqual(plan(self.api([claim]), NOW+1800),
