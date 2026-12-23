@@ -71,7 +71,7 @@ def parse_artifact(artifact):
     number, head, attempt, state, due, run_attempt = match.groups()
     if ((state == "deferred") != (int(due) > 0) or
             (state == "deferred" and int(attempt) >= MAX_RETRIES)
-            or (state == "claimed" and int(attempt) == 0)):
+            or (state == "claimed" and int(attempt) > MAX_RETRIES)):
         return None
     run = artifact.get("workflow_run")
     if not isinstance(run, dict) or type(run.get("id")) is not int or run["id"] < 1:
@@ -90,6 +90,7 @@ def parse_artifact(artifact):
 class API:
     def __init__(self):
         self.count = 0
+        self.last_page = 1
         self.guard = SharedQuotaGuard()
 
     def __call__(self, path, fields=None):
@@ -108,6 +109,12 @@ class API:
             "User-Agent": "awesome-agent-skills-intake-retry"})
         with urllib.request.build_opener(NoRedirect()).open(req, timeout=30) as response:
             self.guard.observe(response.headers)
+            if path == PREFIX + "/pulls":
+                self.last_page = 1
+                for link in response.headers.get("Link", "").split(","):
+                    match = re.search(r"[?&]page=([0-9]+)[^>]*>;\s*rel=\"last\"", link)
+                    if match:
+                        self.last_page = max(1, int(match.group(1)))
             raw = response.read(4 * 1024 * 1024 + 1)
             if len(raw) > 4 * 1024 * 1024:
                 raise ValueError("Queue API response exceeds limit")
@@ -145,7 +152,7 @@ def retry_due(row):
     return None
 
 
-def plan(api, now):
+def plan(api, now, *, discover=False):
     workflows = {}
     for file in ("contributor-intake.yml", "contributor-retry.yml"):
         row = api(PREFIX + "/actions/workflows/" + file)
@@ -186,12 +193,15 @@ def plan(api, now):
     # cannot permanently crowd out later contributions. Each group uses at
     # most four run lookups and one live PR lookup (<=75 plus list calls).
     eligible.sort()
-    if len(eligible) > MAX_GROUPS:
-        start = ((now // 1800) * MAX_GROUPS) % len(eligible)
-        eligible = (eligible + eligible)[start:start + MAX_GROUPS]
+    group_limit = 9 if discover else MAX_GROUPS
+    if len(eligible) > group_limit:
+        start = ((now // 1800) * group_limit) % len(eligible)
+        eligible = (eligible + eligible)[start:start + group_limit]
     chosen = []
+    # Reserve one slot for new submissions even under continuous retry load.
+    retry_limit = MAX_BATCH - 1 if discover else MAX_BATCH
     for _, (number, head), rows in eligible:
-        if len(chosen) >= MAX_BATCH:
+        if len(chosen) >= retry_limit:
             break
         latest = None
         for row in sorted(rows, key=lambda r: r["order"], reverse=True)[:MAX_PROVENANCE_ROWS]:
@@ -212,6 +222,54 @@ def plan(api, now):
                 or pr["base"]["ref"] != "main" or pr["head"]["sha"] != head):
             continue
         chosen.append({"pr": number, "head": head, "attempt": latest["attempt"] + 1})
+    if discover and len(chosen) < MAX_BATCH:
+        # Rotate across open PR pages; never trust contributor code or titles.
+        # A receipt suppresses discovery only after trusted run provenance.
+        fields = {"state": "open", "base": "main", "sort": "created",
+                  "direction": "asc", "per_page": 20, "page": 1}
+        first = api(PREFIX + "/pulls", fields)
+        if not isinstance(first, list) or len(first) > 20:
+            raise ValueError("Invalid open PR listing")
+        # Rotate across all pages reported by GitHub pagination.
+        tick = now // 1800
+        page_count = max(1, getattr(api, "last_page", 1))
+        page = 1 + tick % page_count
+        rows = first if page == 1 or len(first) < 20 else api(
+            PREFIX + "/pulls", dict(fields, page=page))
+        if not isinstance(rows, list) or len(rows) > 20:
+            raise ValueError("Invalid discovery page")
+        if not rows:
+            rows = first
+        if rows:
+            # Advance within a page on each full traversal, independently
+            # of the page index (avoids common-divisor starvation).
+            offset = (tick // page_count) % len(rows)
+            rows = rows[offset:] + rows[:offset]
+        for pr in rows[:4]:
+            if len(chosen) >= MAX_BATCH:
+                break
+            number = pr["number"]
+            if (type(number) is not int or not 1 <= number <= 9999999999
+                    or pr["state"] != "open" or pr["base"]["ref"] != "main"
+                    or pr["base"]["repo"]["full_name"].lower() != REPO
+                    or pr.get("draft") is not False):
+                continue
+            head = checked_sha(pr["head"]["sha"])
+            if any(item["pr"] == number for item in chosen):
+                continue
+            history = grouped.get((number, head), [])
+            # Only verified provenance can suppress a fresh submission.
+            if history:
+                recent = sorted(history, key=lambda r: r["order"], reverse=True)
+                if any(trusted(row) is not None for row in recent[:MAX_PROVENANCE_ROWS]):
+                    continue
+                if len(recent) > MAX_PROVENANCE_ROWS:
+                    continue
+            # Inspect the exact catalog delta in the trusted intake job.
+            # A first-page file filter can silently miss supported large PRs.
+            # Discovery is intentionally metadata-only; non-catalog PRs
+            # receive a terminal boundary decision without upstream review.
+            chosen.append({"pr": number, "head": head, "attempt": 0})
     return chosen
 
 
@@ -226,7 +284,7 @@ def main():
     if args.mode == "plan":
         if env.get("GITHUB_REF") != "refs/heads/main" or env.get("GITHUB_EVENT_NAME") not in ("schedule", "workflow_dispatch"):
             raise ValueError("Trusted main schedule required")
-        chosen = plan(API(), int(time.time()))
+        chosen = plan(API(), int(time.time()), discover=True)
         with output.open("a", encoding="utf-8") as stream:
             stream.write("matrix=" + json.dumps({"include": chosen}, separators=(",", ":")) + "\n")
             stream.write("count=" + str(len(chosen)) + "\n")

@@ -23,6 +23,10 @@ Example suggestion (illustrative, not a real listing):
 
 Never share credentials, real customer records or private project details. Do not run untrusted code or spend money to prepare a contribution. Email verification does not establish permission to send marketing messages.
 
+## Who does what
+
+For a catalog PR, submit the proposed `skills.json` entry. Generated files and revision evidence are maintainer responsibilities; contributors may include generated files if they already ran the tools. Do not invent missing pins or license details: use an issue when a schema-required value is unknown. A PR may need maintainer preparation even if its initial checks fail. The trusted intake workflow inspects the exact submitted data, prepares revision evidence and generated outputs, and produces a decision report. Publication and merge require maintainer approval; a green check alone is not acceptance. No contributor needs to run the intake workflow or pay for a service test.
+
 ## Optional technical workflow
 
 Use the canonical lowercase `owner/repo@manifest-name` ID. Check duplicates and the original manifest and license. Add a source license reference for a new repository; root and skill-specific licenses may differ. Record the actual reviewed commit and manifest blob SHA, and the verification date. These identify different objects. Do not advance a pin without reviewing changes.

@@ -16,8 +16,12 @@ class RevisionOutputTests(unittest.TestCase):
             root = Path(directory)
             incoming = root / "incoming.json"
             incoming.write_text(json.dumps(EMPTY), encoding="utf-8")
+            # Empty selection exercises the CLI contract without upstream requests.
+            # Live source resolution is covered separately, not by this offline test.
+            catalog = root / "catalog.json"
+            catalog.write_text(json.dumps({"skills": []}), encoding="utf-8")
             cases = [
-                ("collect_revisions.py", ["--all", "--reuse-reviewed", str(ROOT / "evidence/revisions.json")]),
+                ("collect_revisions.py", ["--all", "--catalog", str(catalog)]),
                 ("merge_revisions.py", ["--incoming", str(incoming)]),
                 ("check_revision_drift.py", ["--all", "--revisions", str(incoming)]),
             ]
