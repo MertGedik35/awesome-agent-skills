@@ -4645,6 +4645,26 @@
       "license": "Apache-2.0",
       "compatibility": "An agent with HTTPS access to the Ace Data Cloud API, an account with service access, and an API key. Examples use curl. Generation, reference imports, and lyrics assistance can incur separate charges.",
       "notes": "Prompts, lyrics, and selected reference URLs are sent to Ace Data Cloud. Confirm rights and costs before importing media. Source and manifest reviewed, service execution untested."
+    },
+    {
+      "id": "lynote-ai/ai-study-agent@ai-tutor",
+      "name": "ai-tutor",
+      "description": "Plan source-grounded study sessions and quizzes with a table-driven permission registry and Python action dispatcher.",
+      "category": "education",
+      "source": {
+        "repository": "lynote-ai/ai-study-agent",
+        "repository_url": "https://github.com/lynote-ai/ai-study-agent",
+        "skill_path": "skills/ai-tutor",
+        "skill_url": "https://github.com/lynote-ai/ai-study-agent/blob/main/skills/ai-tutor/SKILL.md",
+        "ref": "main",
+        "verified_blob_sha": "fb753f184b63f8b68dc25186bacbbd44dfc0dec8",
+        "verified_on": "2026-12-23",
+        "verified_commit_sha": "b3eb53e690e30ce166ef1077a28ebbafeefaebf6"
+      },
+      "publisher_type": "first-party",
+      "license": "MIT",
+      "compatibility": "Python 3 and a host that loads Agent Skills; Claude Code installation is documented. The host supplies model access. The separate chapter-path app requires Docker and a model API key for own-material generation.",
+      "notes": "Writes local learner state through tutor.py; permission registry gates confirmation and restricted actions. Mock benchmark ran without a key; no independent learning-outcome or native-tool-call evaluation is claimed. Optional real-model benchmark/app calls transfer submitted material to the configured endpoint and may incur charges."
     }
   ],
   "sources": [
@@ -4832,6 +4852,11 @@
       "repository": "AceDataCloud/Skills",
       "repository_license": "Apache-2.0",
       "license_url": "https://github.com/AceDataCloud/Skills/blob/main/LICENSE"
+    },
+    {
+      "repository": "lynote-ai/ai-study-agent",
+      "repository_license": "MIT",
+      "license_url": "https://github.com/lynote-ai/ai-study-agent/blob/main/LICENSE"
     }
   ]
 }
