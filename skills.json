@@ -4685,6 +4685,26 @@
       "license": "MIT",
       "compatibility": "Requires a Taskade account, network access and an agent that connects to the remote Taskade MCP server at https://www.taskade.com/mcp with OAuth. The skill has no scripts.",
       "notes": "Publisher self-submission. A build with Taskade EVE spends AI credits of the workspace. A kit copy spends none. The skill asks for a yes before it sends a build. Workspace data and the build request go to the hosted Taskade service. Runtime behavior has not been independently verified."
+    },
+    {
+      "id": "tszones/heroui-editor@heroui-editor",
+      "name": "heroui-editor",
+      "description": "Integrate and troubleshoot the heroui-editor React block editor with HeroUI v3 and Lexical: setup checks, toolbars, custom nodes, and saving JSON.",
+      "category": "frontend",
+      "source": {
+        "repository": "tszones/heroui-editor",
+        "repository_url": "https://github.com/tszones/heroui-editor",
+        "skill_path": "skills/heroui-editor",
+        "skill_url": "https://github.com/tszones/heroui-editor/blob/main/skills/heroui-editor/SKILL.md",
+        "ref": "main",
+        "verified_blob_sha": "b1f0aac0fc4c6437db31b083566bc9b649e2bc3f",
+        "verified_on": "2026-12-23",
+        "verified_commit_sha": "4274d1ea281acb9ee3a0f405834b03c7954edf19"
+      },
+      "publisher_type": "first-party",
+      "license": "MIT",
+      "compatibility": "Target app needs React 19, HeroUI v3, Tailwind CSS v4 and compatible Lexical 0.54 packages. No account, paid service or API key is required for the open-source editor. Steps use the host project's package manager (bun, pnpm, npm or npx) and, when run from a checkout, bun scripts/agent.ts.",
+      "notes": "Author-submitted. MIT. Optional paid Pro components/themes exist but are not required for the steps in the skill."
     }
   ],
   "sources": [
@@ -4882,6 +4902,11 @@
       "repository": "taskade/skills",
       "repository_license": "MIT",
       "license_url": "https://github.com/taskade/skills/blob/main/LICENSE"
+    },
+    {
+      "repository": "tszones/heroui-editor",
+      "repository_license": "MIT",
+      "license_url": "https://github.com/tszones/heroui-editor/blob/main/LICENSE"
     }
   ]
 }
