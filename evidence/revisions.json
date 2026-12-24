@@ -4468,6 +4468,18 @@
         "repository": "ztxtech/aion",
         "skill_path": "skills/ztxtech-aion-forecast-audit"
       }
+    },
+    {
+      "skill_id": "taskade/skills@taskade-api",
+      "commit": "4cc74886f817bec54600aea8824fe449c2ef5ad9",
+      "manifest_blob": "87aa4026040b66e3bb476fe441897f9a86ce93db",
+      "directory_tree": "abd52ed64a7d72a98dfec4322df2aebf28682bae",
+      "declared_version": null,
+      "observed_on": "2026-12-24",
+      "source": {
+        "repository": "taskade/skills",
+        "skill_path": "plugins/taskade/skills/taskade-api"
+      }
     }
   ]
 }
