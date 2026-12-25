@@ -8,6 +8,8 @@ The read-only intake workflow runs trusted base code, reads exact PR Git objects
 
 Eligible non-draft contributor pull requests targeting `main` start **Contributor intake boundary** automatically through `pull_request_target`. The workflow checks out trusted `main` code only, never the contributor head, and never executes contributed files. Drafts and `maintainer/*` heads are skipped. For a PR that predates this workflow, or for a manual re-run, dispatch the same workflow from **main** and supply the open PR number. Intake always re-reads live PR base/head identities with a read-only token, executes current trusted main code, and outputs only an aggregate Actions summary. It creates ephemeral restricted bundles on the runner but does not publish a candidate or contact the contributor. Preparation and publication bind the candidate to authoritative current main, not the PR-reported base; stale candidates require fresh inspection. Non-catalog or unsafe paths cause a failed intake gate, not acceptance.
 
+Public GitHub repositories block `pull_request_target` until a repository Actions policy allows that event. Keep the allowlist scoped to `.github/workflows/contributor-intake.yml` and include `pull_request_target`, `workflow_dispatch` and `workflow_call` for that workflow only. Do not use a repository-wide event allowlist. Without the scoped policy, automatic intake fails at startup and maintainers must dispatch the workflow from `main`.
+
 For a trusted local checkout containing current main and the exact submitted head, reconcile the immutable Git objects and then inspect the resulting candidate:
 
 ```sh

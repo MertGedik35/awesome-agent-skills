@@ -213,6 +213,11 @@ class PolicyTests(unittest.TestCase):
         self.assertNotIn("enablePullRequestAutoMerge", policy)
         self.assertIn("github.actor == 'MertGedik35'", publish)
         self.assertNotIn("contents: write\n      pull-requests: write", publish)
+        runner = (ROOT / "scripts/intake_policy_run.py").read_text(encoding="utf-8")
+        workflow_publish = (ROOT / "scripts/intake_workflow_publish.py").read_text(encoding="utf-8")
+        self.assertIn('env.pop("GITHUB_OUTPUT", None)', runner)
+        self.assertIn('os.environ.get("GITHUB_OUTPUT")', workflow_publish)
+        self.assertNotIn('os.environ["GITHUB_OUTPUT"]', workflow_publish)
 
     def test_malicious_policy_fields_are_rejected(self):
         path = ROOT / "governance/acceptance-policy.json"
