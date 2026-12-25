@@ -24,6 +24,8 @@ class DecisionReportTests(unittest.TestCase):
         self.assertEqual(result["next_action"], "owner_review")
         self.assertFalse(result["candidate_ci_verified"])
         self.assertFalse(result["merge_authorized"])
+        self.assertFalse(result["publication_authorized"])
+        self.assertEqual(result["acceptance_class"], "exceptional")
         self.assertNotIn("private-marker", str(result))
         with self.assertRaises(ValueError):
             decision_report("complete")

@@ -22,6 +22,8 @@ Replace the SHA placeholders with verified full Git object IDs. Keep the output 
 
 Inspect immutable source revisions, complete inventory, license candidates, static signals and requirements. A successful scan is not a safety certification, license determination or functional evaluation. Unknown or unsupported inputs require manual review. Never fabricate adoption metrics.
 
+Trusted receipts now include a public-safe `acceptance_class` (`routine`, `elevated`, `exceptional` or `blocked`) and static rule IDs. Classification reduces review sorting only. It does not authorize publication or merge, and it does not replace the exact decision digest. Maintainers can group receipts with `python -m scripts.intake_review_packet RECEIPT.json ...`. See [Risk-based contributor acceptance](acceptance-policy.md).
+
 ## Local preparation and publication
 
 Use a trusted checkout containing both exact PR commits, authenticated GitHub CLI, Git credentials for the intended destination, and the pinned maintainer dependencies in requirements-dev.txt. These are maintainer tools only.
