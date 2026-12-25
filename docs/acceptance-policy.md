@@ -57,7 +57,7 @@ Owner `workflow_dispatch` publication remains available for elevated and excepti
 
 ## Sequential merges
 
-Publish and verify candidates against one `main` SHA. Merge at most one catalog candidate, wait for `main` CI, then refresh remaining contributions. Do not reuse a digest from the previous base.
+Publish and verify candidates against one `main` SHA. Merge at most one catalog candidate, wait for `main` CI, then refresh remaining contributions. Do not reuse a digest from the previous base. A merge performed with `GITHUB_TOKEN` does not emit a `push` event, so the merge job dispatches **Catalog checks** and **Refresh stale intake decisions** on `main` after a confirmed merge.
 
 ## Human review
 

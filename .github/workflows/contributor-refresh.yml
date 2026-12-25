@@ -11,7 +11,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   plan:
-    if: github.repository == 'MertGedik35/awesome-agent-skills' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || (github.actor == 'MertGedik35' && github.triggering_actor == 'MertGedik35'))
+    if: github.repository == 'MertGedik35/awesome-agent-skills' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && ((github.actor == 'MertGedik35' && github.triggering_actor == 'MertGedik35') || (github.actor == 'github-actions[bot]' && github.triggering_actor == 'github-actions[bot]'))))
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
