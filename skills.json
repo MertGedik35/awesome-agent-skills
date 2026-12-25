@@ -4765,6 +4765,26 @@
       "license": "MIT",
       "compatibility": "Target app needs React 19, HeroUI v3, Tailwind CSS v4 and compatible Lexical 0.54 packages. No account, paid service or API key is required for the open-source editor. Steps use the host package manager and may run bun scripts/agent.ts from a checkout. The documented doctor command uses mutable npx heroui-editor@latest.",
       "notes": "Author-submitted by tszones, who owns tszones/heroui-editor. MIT. Optional paid HeroUI Pro components and themes exist but are not required. Setup uses mutable npx heroui-editor@latest and public guides at heroui-editor.tszones.com/llms.txt; pin package versions and prefer the reviewed commit. doctor --fix can change project files; review diffs before applying. Runtime behavior has not been independently verified."
+    },
+    {
+      "id": "sldgtr/video2skill@video2skill",
+      "name": "video2skill",
+      "description": "Convert a video tutorial, captions or pasted notes into a reusable skill or reviewed runbook.",
+      "category": "agents",
+      "source": {
+        "repository": "sldgtr/video2skill",
+        "repository_url": "https://github.com/sldgtr/video2skill",
+        "skill_path": "skills/video2skill",
+        "skill_url": "https://github.com/sldgtr/video2skill/blob/main/skills/video2skill/SKILL.md",
+        "ref": "main",
+        "verified_blob_sha": "21e1244e36332654060000e0dee6fa224d2b1150",
+        "verified_on": "2026-12-25",
+        "verified_commit_sha": "a998f46a0e0a623556bd2933075071a5f57fcb63"
+      },
+      "publisher_type": "first-party",
+      "license": "MIT",
+      "compatibility": "Requires the local video2skill MCP server from the same repository and Node.js 20+. No API key is required for local captions. Runtime behavior has not been independently verified.",
+      "notes": "Controlled owner-fork intake recovery acceptance case. Conversion treats source text as untrusted and must not execute extracted commands."
     }
   ],
   "sources": [
@@ -4977,6 +4997,11 @@
       "repository": "tszones/heroui-editor",
       "repository_license": "MIT",
       "license_url": "https://github.com/tszones/heroui-editor/blob/main/LICENSE"
+    },
+    {
+      "repository": "sldgtr/video2skill",
+      "repository_license": "MIT",
+      "license_url": "https://github.com/sldgtr/video2skill/blob/main/LICENSE"
     }
   ]
 }
