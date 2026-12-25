@@ -8,7 +8,7 @@ from scripts.intake_approval import approval_payload, digest, verify_approval
 from scripts.intake_bound_approval import bound_approval
 from scripts.intake_candidate_revision import (
     prepare_revision, replay_revision, reject_reused_approval, canonical_request,
-    apply_patch)
+    apply_patch, candidate_diff_base, require_date, pinned_revision_record)
 from scripts.intake_finalize import publish_reviewed
 from scripts.intake_generate import generate_candidate
 from scripts.intake_publication import publication_plan
@@ -58,6 +58,14 @@ class RevisionTests(unittest.TestCase):
             "directory_tree": "f" * 40, "declared_version": None,
             "observed_on": "2026-12-20",
             "source": {"repository": "example/sample", "skill_path": "sample"}}]}
+        self.reviews = [{
+            "skill_id": SKILL_ID,
+            "inventory": [{"path": "SKILL.md", "blob": "e" * 40, "size": 12}],
+            "static": {"files": [{"path": "SKILL.md", "status": "static_review"}],
+                       "absence_of_signals_proves_safety": False, "runtime_verified": False},
+            "licenses": {"status": "human_review_required", "candidates": []},
+            "requirements": {"signals": [], "absence_of_signals_proves_no_requirements": False},
+        }]
         self.previous_files = generate_candidate(
             self.candidate, self.metrics, self.main_revisions, self.new_revisions,
             self.evaluations, self.requirements)
@@ -98,7 +106,7 @@ class RevisionTests(unittest.TestCase):
             evaluations=self.evaluations, requirements=self.requirements,
             changed_paths=b"skills.json\0README.md\0evidence/revisions.json\0",
             previous_report=self.previous_report, previous_approval=self.previous_approval,
-            metadata=self.metadata, observed_on="2026-12-25")
+            metadata=self.metadata, observed_on="2026-12-25", reviews=self.reviews)
         args.update(overrides)
         return prepare_revision(request or self.request(), **args)
 
@@ -138,7 +146,7 @@ class RevisionTests(unittest.TestCase):
                                 changed_paths=b"skills.json\0README.md\0evidence/revisions.json\0",
                                 previous_report=self.previous_report,
                                 previous_approval=self.previous_approval, metadata=self.metadata,
-                                observed_on="2026-12-25")
+                                observed_on="2026-12-25", reviews=self.reviews)
         self.assertEqual(again["files"], first["files"])
         self.assertEqual(again["decision_digest"], first["decision_digest"])
         with self.assertRaises(ValueError):
@@ -272,3 +280,45 @@ class RevisionTests(unittest.TestCase):
         next(item for item in moved["skills"] if item["id"] == SKILL_ID)["notes"] = "Concurrent edit"
         with self.assertRaises(ValueError):
             self.run_revision(candidate_catalog=moved)
+
+    def test_closed_candidate_pr_is_rejected(self):
+        with self.assertRaises(ValueError):
+            self.run_revision(live=dict(self.live, candidate_open=False))
+        missing = dict(self.live)
+        missing.pop("candidate_open")
+        with self.assertRaises(ValueError):
+            self.run_revision(live=missing)
+
+    def test_observation_date_is_bound(self):
+        result = self.run_revision(self.request(observed_on="2026-12-26"),
+                                   observed_on="2026-12-25")
+        self.assertEqual(result["report"]["observed_on"], "2026-12-26")
+        with self.assertRaises(ValueError):
+            require_date("2026-13-40")
+        with self.assertRaises(ValueError):
+            canonical_request(self.request(observed_on="25-12-2026"))
+
+    def test_candidate_diff_base_and_required_inspection(self):
+        self.assertEqual(candidate_diff_base(["c" * 40, "a" * 40]), "a" * 40)
+        self.assertEqual(candidate_diff_base(["c" * 40, "a" * 40, "b" * 40]), "a" * 40)
+        with self.assertRaises(ValueError):
+            candidate_diff_base(["c" * 40])
+        with self.assertRaises(ValueError):
+            candidate_diff_base(["c" * 40, "a" * 40, "b" * 40, "d" * 40])
+        with self.assertRaises(ValueError):
+            self.run_revision(reviews=None)
+        with self.assertRaises(ValueError):
+            self.run_revision(reviews=[{"skill_id": SKILL_ID}])
+        result = self.run_revision()
+        self.assertEqual(result["report"]["reviews"][0]["static"]["files"][0]["status"],
+                         "static_review")
+        self.assertFalse(result["report"]["absence_of_signals_proves_safety"])
+
+    def test_pinned_revision_record_allows_historical_duplicates(self):
+        older = dict(self.new_revisions["records"][0], observed_on="2026-12-19")
+        older.pop("source")
+        current = self.new_revisions["records"][0]
+        selected = pinned_revision_record([older, current], skill_entry())
+        self.assertEqual(selected["observed_on"], "2026-12-20")
+        with self.assertRaises(ValueError):
+            pinned_revision_record([dict(current, commit="1" * 40)], skill_entry())

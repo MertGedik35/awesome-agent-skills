@@ -1,18 +1,22 @@
 """Owner-dispatched revision publication; never merge or reuse prior approval."""
 import argparse
-import datetime
 import json
 import os
 import subprocess
 from pathlib import Path
 
+from .bounded_requests import BoundedRequests
+from .catalog import github_json
 from .contributor_intake import parse_catalog, plan
 from .intake_approval import digest
 from .intake_bound_approval import bind_payload
-from .intake_candidate_revision import canonical_request, prepare_revision, patch_digest
+from .intake_candidate_revision import (
+    canonical_request, prepare_revision, patch_digest, candidate_diff_base,
+    inspect_revised_skills, revised_catalog)
 from .intake_git_backend import GitBackend
 from .intake_git_reconcile import reconcile_git
 from .intake_github import live_metadata, gh_request
+from .intake_quota import SharedQuotaGuard
 from .intake_publication import publication_plan, revision_branch
 from .intake_publish import publish_candidate
 from .intake_workflow_publish import owner_context, require_digest, registry_only, REPO
@@ -46,12 +50,18 @@ def candidate_files(root, sha):
         if name in ("skills.json", "README.md", "evidence/revisions.json") or name.startswith(
                 ("docs/categories/", "evidence/index/")):
             files[name] = git(root, "show", sha + ":" + name).decode("utf-8")
+    if not {"skills.json", "README.md", "evidence/revisions.json"} <= files.keys():
+        raise ValueError("Candidate is missing generated catalog files")
     return files
 
 
 def reconstruct(root, request, metadata, contributor):
     request = canonical_request(request)
-    today = datetime.datetime.now(datetime.timezone.utc).date().isoformat()
+    if "candidate_sha" not in request:
+        raise ValueError("Published candidate SHA required")
+    if "observed_on" not in request:
+        raise ValueError("Observation date required")
+    today = request["observed_on"]
     ancestor, current, _ = reconcile_git(
         root, request["base_sha"], request["original_head_sha"], today)
     original_ids = plan(git_json(root, ancestor, "skills.json"),
@@ -60,10 +70,8 @@ def reconstruct(root, request, metadata, contributor):
                         observed_on=today)["skill_ids"]
     candidate_sha = request["candidate_sha"]
     parents = git(root, "rev-list", "--parents", "-n", "1", candidate_sha).decode("ascii").split()
-    if len(parents) < 2:
-        raise ValueError("Candidate commit has no parent")
     changed = git(root, "diff", "--no-ext-diff", "--no-renames", "--name-only", "-z",
-                  parents[1], candidate_sha)
+                  candidate_diff_base(parents), candidate_sha)
     previous_files = candidate_files(root, candidate_sha)
     candidate_catalog = git_json(root, candidate_sha, "skills.json")
     candidate_revisions = git_json(root, candidate_sha, "evidence/revisions.json")
@@ -75,8 +83,19 @@ def reconstruct(root, request, metadata, contributor):
     live = {"base_sha": metadata["base_sha"], "original_head_sha": metadata["head_sha"],
             "contributor": contributor, "original_open": True, "candidate_sha": candidate_sha}
     if request.get("candidate_pr") is not None:
+        candidate_meta = live_metadata(REPO, request["candidate_pr"])
         live["candidate_pr"] = request["candidate_pr"]
         live["candidate_open"] = True
+        if candidate_meta["head_sha"] != candidate_sha:
+            raise ValueError("Candidate revision changed")
+    quota = SharedQuotaGuard()
+    transport = BoundedRequests(
+        lambda path: quota.request(github_json, path),
+        request_budget=200, time_budget_seconds=120, retries=2)
+    patched, skill_ids = revised_catalog(
+        current, candidate_catalog, request, original_ids)
+    reviews = inspect_revised_skills(
+        patched, skill_ids, candidate_revisions["records"], transport)
     result = prepare_revision(
         request, live=live, base_catalog=current, candidate_catalog=candidate_catalog,
         previous_files=previous_files, metrics=git_json(root, request["base_sha"], "metrics.json"),
@@ -84,7 +103,7 @@ def reconstruct(root, request, metadata, contributor):
         evaluations=git_json(root, request["base_sha"], "evidence/evaluations.json"),
         requirements=git_json(root, request["base_sha"], "evidence/requirements.json"),
         changed_paths=changed, metadata=metadata, observed_on=today,
-        original_skill_ids=original_ids)
+        original_skill_ids=original_ids, reviews=reviews)
     result["revisions"] = registry_only({
         "schema_version": new_revisions["schema_version"],
         "records": new_revisions["records"]})
@@ -123,8 +142,11 @@ def main():
         f"refs/pull/{request['original_pr']}/head")
     if git(root, "rev-parse", "FETCH_HEAD").decode("ascii").strip() != request["original_head_sha"]:
         parser.error("Submitted head moved")
-    if request.get("candidate_pr") is None:
-        parser.error("Published candidate PR required")
+    if request.get("candidate_pr") is None or "candidate_sha" not in request:
+        parser.error("Published candidate PR and SHA required")
+    candidate_meta = live_metadata(REPO, request["candidate_pr"])
+    if candidate_meta["head_sha"] != request["candidate_sha"]:
+        parser.error("Candidate revision changed")
     git(root, "fetch", "--no-tags", "--no-recurse-submodules", "origin",
         f"refs/pull/{request['candidate_pr']}/head")
     if git(root, "rev-parse", "FETCH_HEAD").decode("ascii").strip() != request["candidate_sha"]:

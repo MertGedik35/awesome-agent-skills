@@ -6,10 +6,15 @@ import os
 import subprocess
 from pathlib import Path
 
+from .bounded_requests import BoundedRequests
+from .catalog import github_json
 from .contributor_intake import MAX_BYTES, parse_catalog, plan
-from .intake_candidate_revision import prepare_revision, canonical_request
+from .intake_candidate_revision import (
+    prepare_revision, canonical_request, candidate_diff_base, inspect_revised_skills,
+    revised_catalog)
 from .intake_git_reconcile import reconcile_git
 from .intake_github import live_metadata, current_main, gh_request
+from .intake_quota import SharedQuotaGuard
 from .revision_source import checked_sha
 
 
@@ -82,10 +87,8 @@ def main():
         git(root, "cat-file", "-e", candidate_sha + "^{commit}")
         live["candidate_sha"] = git(root, "rev-parse", candidate_sha).decode("ascii").strip()
         parents = git(root, "rev-list", "--parents", "-n", "1", candidate_sha).decode("ascii").split()
-        if len(parents) < 2:
-            parser.error("Candidate commit has no parent")
         changed = git(root, "diff", "--no-ext-diff", "--no-renames", "--name-only", "-z",
-                      parents[1], candidate_sha)
+                      candidate_diff_base(parents), candidate_sha)
         previous_files = git_files(root, candidate_sha)
         candidate_catalog = git_json(root, candidate_sha, "skills.json")
         candidate_revisions = git_json(root, candidate_sha, "evidence/revisions.json")
@@ -102,7 +105,7 @@ def main():
         live["candidate_open"] = True
         if candidate_sha and candidate_meta["head_sha"] != candidate_sha:
             parser.error("Candidate revision changed")
-    today = datetime.datetime.now(datetime.timezone.utc).date().isoformat()
+    today = request.get("observed_on") or datetime.datetime.now(datetime.timezone.utc).date().isoformat()
     ancestor, _, _ = reconcile_git(
         root, request["base_sha"], request["original_head_sha"], today)
     original_ids = plan(git_json(root, ancestor, "skills.json"),
@@ -122,12 +125,20 @@ def main():
         evaluations=git_json(root, request["base_sha"], "evidence/evaluations.json"),
         requirements=git_json(root, request["base_sha"], "evidence/requirements.json"),
         changed_paths=changed, metadata=metadata,
-        observed_on=datetime.datetime.now(datetime.timezone.utc).date().isoformat(),
+        observed_on=today,
     )
     if previous_bundle is not None:
         kwargs["previous_report"] = previous_bundle["report"]
         kwargs["previous_approval"] = previous_bundle["approval_payload"]
     try:
+        quota = SharedQuotaGuard()
+        transport = BoundedRequests(
+            lambda path: quota.request(github_json, path),
+            request_budget=200, time_budget_seconds=120, retries=2)
+        patched, skill_ids = revised_catalog(
+            base_catalog, candidate_catalog, request, original_ids)
+        kwargs["reviews"] = inspect_revised_skills(
+            patched, skill_ids, candidate_revisions["records"], transport)
         result = prepare_revision(request, **kwargs)
     except Exception as exc:
         parser.error(type(exc).__name__ + ": " + str(exc))

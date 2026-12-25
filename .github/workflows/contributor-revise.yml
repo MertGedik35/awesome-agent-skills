@@ -47,6 +47,7 @@ jobs:
           REVISION_REQUEST: ${{ inputs.revision_request }}
           APPROVED_DIGEST: ${{ inputs.approved_digest }}
           GH_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ github.token }}
         run: python -m scripts.intake_revision_workflow reproduce
   publish:
     needs: reproduce
@@ -78,6 +79,7 @@ jobs:
           REVISION_REQUEST: ${{ inputs.revision_request }}
           APPROVED_DIGEST: ${{ inputs.approved_digest }}
           GH_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           git config --local user.name 'github-actions[bot]'

@@ -5,6 +5,7 @@ skill instructions. Callers supply already loaded catalogs, registries and
 exact live identities.
 """
 from copy import deepcopy
+import datetime
 import json
 import re
 
@@ -14,6 +15,11 @@ from .intake_approval import approval_payload, digest, verify_approval
 from .intake_bound_approval import bound_approval
 from .intake_changed_paths import generated_only_delta
 from .intake_generate import generate_candidate
+from .intake_inventory import inventory
+from .intake_license import license_candidates
+from .intake_pipeline import MAX_INTAKE_ENTRIES, MAX_INTAKE_REVIEW_BYTES
+from .intake_requirements import requirement_signals
+from .intake_review import review_inventory, verified_blob
 from .revision_source import checked_sha, source_location
 
 SCHEMA = "1.0.0"
@@ -26,8 +32,9 @@ REQUEST_KEYS = {
 }
 OPTIONAL_REQUEST_KEYS = {
     "candidate_sha", "candidate_pr", "candidate_sha256",
-    "previous_decision_digest", "previous_report_sha256",
+    "previous_decision_digest", "previous_report_sha256", "observed_on",
 }
+DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
 PATCH_KEYS = {"schema_version", "skill_id", "skill"}
 OPTIONAL_PATCH_KEYS = {"source"}
 LOGIN = re.compile(r"[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?")
@@ -149,7 +156,34 @@ def canonical_request(request):
     if "previous_report_sha256" in request:
         result["previous_report_sha256"] = require_digest(
             request["previous_report_sha256"], "previous report hash")
+    if "observed_on" in request:
+        result["observed_on"] = require_date(request["observed_on"])
     return result
+
+
+def require_date(value):
+    if not isinstance(value, str) or not DATE.fullmatch(value):
+        raise ValueError("Invalid observation date")
+    if datetime.date.fromisoformat(value).isoformat() != value:
+        raise ValueError("Invalid observation date")
+    return value
+
+
+def candidate_diff_base(parents):
+    """Return the Git parent used to bound a candidate delta.
+
+    `parents` is the split output of `git rev-list --parents -n 1`.
+    Merge candidates use the first parent, which is the publication base.
+    Follow-up single-parent commits use that sole parent.
+    """
+    if not isinstance(parents, list) or len(parents) < 2:
+        raise ValueError("Candidate commit has no parent")
+    if len(parents) > 3:
+        raise ValueError("Ambiguous candidate ancestry")
+    return checked_sha(parents[1])
+
+
+REVIEW_KEYS = {"skill_id", "inventory", "static", "licenses", "requirements"}
 
 
 def contribution_ids(base_catalog, candidate_catalog, original_ids=None):
@@ -197,6 +231,14 @@ def rebase_contribution(base_catalog, candidate_catalog, skill_ids):
     return revised
 
 
+def revised_catalog(base_catalog, candidate_catalog, request, original_skill_ids=None):
+    """Return the patched contribution catalog without generating files."""
+    request = canonical_request(request)
+    skill_ids = contribution_ids(base_catalog, candidate_catalog, original_skill_ids)
+    catalog = rebase_contribution(base_catalog, candidate_catalog, skill_ids)
+    return apply_patch(catalog, request["patch"], set(skill_ids)), skill_ids
+
+
 def apply_patch(catalog, patch, allowed_ids):
     patch = canonical_patch(patch)
     skill_id = patch["skill_id"]
@@ -226,8 +268,17 @@ def apply_patch(catalog, patch, allowed_ids):
     return revised
 
 
-def revision_report(request, files, previous_files, skill_ids, observed_on):
+def require_reviews(reviews, skill_ids):
+    if not isinstance(reviews, list) or [item.get("skill_id") for item in reviews] != list(skill_ids):
+        raise ValueError("Revision inspection required")
+    if any(not isinstance(item, dict) or not REVIEW_KEYS <= item.keys() for item in reviews):
+        raise ValueError("Incomplete revision inspection")
+    return reviews
+
+
+def revision_report(request, files, previous_files, skill_ids, observed_on, reviews):
     request = canonical_request(request)
+    reviews = require_reviews(reviews, skill_ids)
     report = {
         "schema_version": SCHEMA,
         "kind": "maintainer_revision",
@@ -245,7 +296,7 @@ def revision_report(request, files, previous_files, skill_ids, observed_on):
         "merge_authorized": False,
         "runtime_verified": False,
         "absence_of_signals_proves_safety": False,
-        "reviews": [{"skill_id": skill_id} for skill_id in skill_ids],
+        "reviews": reviews,
         "warnings": [],
     }
     if "candidate_sha" in request:
@@ -277,9 +328,66 @@ def bind_live(request, live):
     if request.get("candidate_pr") is not None:
         if live.get("candidate_pr") != request["candidate_pr"]:
             raise ValueError("Candidate PR mismatch")
-        if live.get("candidate_open") is False:
+        if live.get("candidate_open") is not True:
             raise ValueError("Candidate PR is not open")
     return request
+
+
+def pinned_revision_record(records, skill):
+    """Select the latest historical observation that matches the catalog pin."""
+    if not isinstance(records, list):
+        raise ValueError("Revision inspection is missing pinned evidence")
+    source = skill["source"]
+    matches = []
+    for record in records:
+        if not isinstance(record, dict) or record.get("skill_id") != skill["id"]:
+            continue
+        if (record.get("commit") != source["verified_commit_sha"]
+                or record.get("manifest_blob") != source["verified_blob_sha"]):
+            continue
+        record_source = record.get("source")
+        if record_source and (record_source.get("repository") != source["repository"]
+                              or record_source.get("skill_path") != source["skill_path"]):
+            continue
+        matches.append(record)
+    if not matches:
+        raise ValueError("Revision inspection is missing pinned evidence")
+    record = matches[-1]
+    checked_sha(record.get("directory_tree", ""))
+    return record
+
+
+def inspect_revised_skills(catalog, skill_ids, revision_records, request):
+    """Re-inspect pinned contribution blobs. Findings are review signals only."""
+    skills = indexed(catalog["skills"], "id")
+    reviews = []
+    total_bytes = total_entries = 0
+    for skill_id in skill_ids:
+        if skill_id not in skills:
+            raise ValueError("Revision inspection is missing pinned evidence")
+        skill = skills[skill_id]
+        record = pinned_revision_record(revision_records, skill)
+        source = skill["source"]
+        files = inventory(source["repository"], record["directory_tree"], request)
+        total_entries += len(files)
+        total_bytes += sum(item["size"] for item in files)
+        if total_entries > MAX_INTAKE_ENTRIES or total_bytes > MAX_INTAKE_REVIEW_BYTES:
+            raise ValueError("Aggregate intake inventory budget exceeded")
+        manifest = next(item for item in files if item["path"] == "SKILL.md")
+        if manifest["blob"] != record["manifest_blob"] or manifest["blob"] != source["verified_blob_sha"]:
+            raise ValueError("Manifest inventory mismatch")
+        static = review_inventory(source["repository"], files, request)
+        licenses = license_candidates(source, request)
+        raw = verified_blob(source["repository"], manifest["blob"], request)
+        requirements = requirement_signals(
+            raw.decode("utf-8"), source_path=source["skill_path"] + "/SKILL.md",
+            source_blob=manifest["blob"])
+        if licenses.get("status") == "license_unknown" or any(
+                item["status"] != "static_review" for item in static["files"]):
+            raise ValueError("Revision inspection is incomplete")
+        reviews.append({"skill_id": skill_id, "inventory": files, "static": static,
+                        "licenses": licenses, "requirements": requirements})
+    return reviews
 
 
 def preserve_history(previous, revised):
@@ -295,9 +403,11 @@ def prepare_revision(request, *, live, base_catalog, candidate_catalog, previous
                      requirements, changed_paths=None, previous_report=None,
                      previous_approval=None, metadata=None, route="maintainer",
                      generate=generate_candidate, observed_on="1970-01-01",
-                     original_skill_ids=None):
+                     original_skill_ids=None, reviews=None):
     """Return regenerated files and a new decision; never reuse prior approval."""
     request = bind_live(request, live)
+    if request.get("observed_on"):
+        observed_on = request["observed_on"]
     if changed_paths is not None:
         if not generated_only_delta(changed_paths):
             raise ValueError("Unrelated candidate path modification")
@@ -328,7 +438,8 @@ def prepare_revision(request, *, live, base_catalog, candidate_catalog, previous
     preserve_history(candidate_revisions, revised_revisions)
     if digest(files) == digest(previous_files):
         raise ValueError("Revision did not change candidate content")
-    report = revision_report(request, files, previous_files, skill_ids, observed_on)
+    report = revision_report(request, files, previous_files, skill_ids, observed_on,
+                             require_reviews(reviews, skill_ids))
     approval = approval_payload(report, files)
     decision = None
     if metadata is not None:

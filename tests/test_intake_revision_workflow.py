@@ -40,4 +40,14 @@ class RevisionWorkflowTests(unittest.TestCase):
         self.assertNotIn("contents: write\n      pull-requests: write", text)
         self.assertNotIn("auto-merge", text)
         self.assertIn("intake-review", text)
+        self.assertIn("GITHUB_TOKEN: ${{ github.token }}", text)
+        self.assertGreaterEqual(text.count("GITHUB_TOKEN: ${{ github.token }}"), 2)
         self.assertIn("Never merge", (ROOT / "scripts/intake_revision_review.py").read_text(encoding="utf-8"))
+        request = load_request(
+            '{"schema_version":"1.0.0","repository":"MertGedik35/awesome-agent-skills",'
+            '"original_pr":59,"contributor":"octocat","original_head_sha":"' + ("a" * 40) +
+            '","base_sha":"' + ("b" * 40) + '","candidate_sha":"' + ("c" * 40) +
+            '","observed_on":"2026-12-25","patch":{"schema_version":"1.0.0",'
+            '"skill_id":"example/sample@sample","skill":{"notes":{"from":"a","to":"b"}}}}')
+        self.assertEqual(request["observed_on"], "2026-12-25")
+        self.assertEqual(request["candidate_sha"], "c" * 40)
