@@ -69,14 +69,25 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install -r requirements-dev.txt
       - name: Reinspect exact submitted data using trusted main
+        id: intake
+        continue-on-error: true
         env:
           PR_NUMBER: ${{ matrix.pr }}
           EXPECTED_HEAD: ${{ matrix.head }}
           GITHUB_TOKEN: ${{ github.token }}
           GH_TOKEN: ${{ github.token }}
         run: bash scripts/run_contributor_intake.sh
+      - name: Record fail-closed blocked inspection
+        if: steps.intake.outcome != 'success'
+        env:
+          PR_NUMBER: ${{ matrix.pr }}
+          GH_TOKEN: ${{ github.token }}
+          INTAKE_POLICY_GATE: publication
+          ACCEPTANCE_AUTOMATION: ${{ vars.ACCEPTANCE_AUTOMATION }}
+        run: python -m scripts.intake_policy_run record-blocked
       - name: Apply the publication gate to a fresh digest
         id: gate
+        if: steps.intake.outcome == 'success'
         env:
           PR_NUMBER: ${{ matrix.pr }}
           GH_TOKEN: ${{ github.token }}
@@ -85,14 +96,14 @@ jobs:
         run: python -m scripts.intake_policy_run authorize-publication
       - name: Identify a unique stale maintainer draft
         id: supersede
-        if: steps.gate.outputs.authorized == 'true'
+        if: steps.intake.outcome == 'success' && steps.gate.outputs.authorized == 'true'
         env:
           PR_NUMBER: ${{ matrix.pr }}
           GH_TOKEN: ${{ github.token }}
         run: python -m scripts.intake_policy_run supersede
       - name: Transfer bounded public registry records only
         id: handoff
-        if: steps.gate.outputs.authorized == 'true'
+        if: steps.intake.outcome == 'success' && steps.gate.outputs.authorized == 'true'
         env:
           PR_NUMBER: ${{ matrix.pr }}
           APPROVED_DIGEST: ${{ steps.gate.outputs.digest }}
@@ -101,7 +112,7 @@ jobs:
           ACCEPTANCE_AUTOMATION: ${{ vars.ACCEPTANCE_AUTOMATION }}
         run: python -m scripts.intake_workflow_publish handoff
       - name: Save bounded publication handoff
-        if: steps.gate.outputs.authorized == 'true'
+        if: steps.intake.outcome == 'success' && steps.gate.outputs.authorized == 'true'
         env:
           PR_NUMBER: ${{ matrix.pr }}
           EXPECTED_HEAD: ${{ matrix.head }}
@@ -118,9 +129,9 @@ jobs:
           name: intake-policy-publication-p${{ matrix.pr }}
           path: ${{ runner.temp }}/intake-policy-receipt.json
           retention-days: 14
-          if-no-files-found: error
+          if-no-files-found: warn
       - name: Save bounded registry handoff
-        if: steps.gate.outputs.authorized == 'true'
+        if: steps.intake.outcome == 'success' && steps.gate.outputs.authorized == 'true'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: intake-policy-handoff-p${{ matrix.pr }}
@@ -129,7 +140,7 @@ jobs:
           if-no-files-found: error
   publish:
     needs: [plan, reproduce]
-    if: needs.plan.outputs.policy_active == 'true' && needs.plan.outputs.count != '0'
+    if: ${{ always() && needs.plan.result == 'success' && needs.plan.outputs.policy_active == 'true' && needs.plan.outputs.count != '0' && needs.reproduce.result != 'cancelled' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:

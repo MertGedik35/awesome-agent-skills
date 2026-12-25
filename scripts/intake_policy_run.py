@@ -10,8 +10,8 @@ from pathlib import Path
 from .intake_github import current_main, live_metadata
 from .intake_policy import (
     REPO, REQUIRED_JOBS, authorize_merge, authorize_publication, load_policy,
-    plan_originals, policy_active, policy_digest,
-    policy_merge_context, publication_context)
+    plan_originals, policy_active, policy_digest, policy_merge_context,
+    publication_context, receipt)
 from .intake_publication import maintainer_branch
 from .intake_refresh import stale
 from .intake_review_candidate import (
@@ -110,6 +110,31 @@ def cmd_authorize_publication():
                  acceptance_class=result["acceptance_class"],
                  policy_sha256=digest,
                  publication_receipt=json.dumps(result, separators=(",", ":"), sort_keys=True))
+    print(json.dumps(result, sort_keys=True))
+    return 0
+
+
+def cmd_record_blocked():
+    if publication_context(os.environ) != "policy":
+        raise ValueError("Policy publication gate required")
+    policy = load_policy()
+    digest = policy_digest()
+    number = int(os.environ["PR_NUMBER"])
+    metadata = live_metadata(REPO, number)
+    decision = {}
+    path = Path(os.environ["RUNNER_TEMP"]) / "intake-decision.json"
+    if path.is_file():
+        decision = json.loads(path.read_text(encoding="utf-8"))
+    klass = decision.get("acceptance_class") if decision.get("acceptance_class") in (
+        "blocked", "exceptional", "elevated", "routine") else "blocked"
+    result = receipt(
+        gate="publication", authorized=False, reasons=["inspection_blocked"],
+        policy=policy, policy_sha256=digest, pr=number,
+        base=metadata["base_sha"], head=metadata["head_sha"],
+        acceptance_class=klass if klass == "blocked" else "blocked")
+    write_receipt(result, "intake-policy-receipt.json")
+    write_output(authorized="false", digest="", acceptance_class="blocked",
+                 policy_sha256=digest)
     print(json.dumps(result, sort_keys=True))
     return 0
 
@@ -407,7 +432,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mode", choices=(
         "plan", "authorize-publication", "authorize-merge", "merge", "supersede",
-        "save-handoff", "publish-batch", "review-batch", "select-merge"))
+        "save-handoff", "publish-batch", "review-batch", "select-merge",
+        "record-blocked"))
     args = parser.parse_args()
     modes = {
         "plan": cmd_plan,
@@ -419,6 +445,7 @@ def main():
         "publish-batch": cmd_publish_batch,
         "review-batch": cmd_review_batch,
         "select-merge": cmd_select_merge,
+        "record-blocked": cmd_record_blocked,
     }
     return modes[args.mode]()
 
