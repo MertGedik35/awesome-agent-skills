@@ -2,6 +2,7 @@
 import json
 import sys
 from pathlib import Path
+from .intake_acceptance import classify_report
 from .revision_source import checked_sha
 
 
@@ -11,6 +12,9 @@ def public_summary(bundle):
     if status not in ("blocked", "human_review_required"):
         status = "blocked"
     reviews = report.get("reviews", [])
+    classified = dict(report)
+    classified["status"] = status
+    classification = classify_report(classified)
     result = {
         "status": status,
         "base_sha": checked_sha(report["base_sha"]),
@@ -20,6 +24,9 @@ def public_summary(bundle):
         "warnings": len(report.get("warnings", [])),
         "runtime_verified": False,
         "publication_authorized": False,
+        "acceptance_class": classification["acceptance_class"],
+        "acceptance_reasons": classification["acceptance_reasons"],
+        "signal_rules": classification["signal_rules"],
     }
     # Never disclose token values, raw response headers or upstream payloads.
     if status == "blocked":
