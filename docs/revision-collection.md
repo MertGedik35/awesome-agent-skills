@@ -61,7 +61,7 @@ A follow-up maintainer-side GitHub connector run resolved the remaining 197 skil
 | Warm replay reused skills | 200 |
 | Warm replay requests / new records | 0 / 0 |
 
-The warm replay rejected any attempted network call. The 400 records are historical observations, not 400 different skills. This establishes pinned source identity for the current catalog, not safety, functional testing, official publisher endorsement, or current availability at moving refs. No third-party skill was executed. The scheduled workflow's live execution and actual rate-limit behavior remain unverified.
+The warm replay rejected any attempted network call. The 400 records are historical observations, not 400 different skills. This establishes pinned source identity for the current catalog, not safety, functional testing, official publisher endorsement, or current availability at moving refs. No third-party skill was executed. A scheduled main run on 2026-12-21 ([50795866489](https://github.com/MertGedik35/awesome-agent-skills/actions/runs/50795866489)) reused all 235 then-current pinned bindings with 0 new GitHub object reads, so live execution is observed while actual rate-limit behavior remains unverified.
 
 See the [performance baseline](discovery-performance.md) for synthetic 1k/10k results.
 
