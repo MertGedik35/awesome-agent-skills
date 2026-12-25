@@ -68,3 +68,17 @@ class AcceptanceTests(unittest.TestCase):
         self.assertEqual(summary["signal_rules"], ["remote-installer"])
         self.assertNotIn("PRIVATE_MARKER", str(summary))
         self.assertFalse(summary["publication_authorized"])
+
+    def test_blocked_summary_exposes_safe_reasons_without_paths(self):
+        report = self.report(status="blocked", reviews=[
+            review(file_status="unreviewed_binary"),
+            {"skill_id": "example/repo@other", "error_type": "TimeoutError",
+             "path": "PRIVATE_MARKER"},
+        ])
+        report["reviews"][0]["static"]["files"][0]["path"] = "PRIVATE_MARKER"
+        summary = public_summary({"report": report, "candidate": "PRIVATE_MARKER"})
+        self.assertEqual(summary["acceptance_class"], "blocked")
+        self.assertEqual(summary["block_reasons"], ["review_error", "unreviewed_binary"])
+        self.assertNotIn("PRIVATE_MARKER", str(summary))
+        self.assertNotIn("TimeoutError", str(summary))
+        self.assertFalse(summary["publication_authorized"])
