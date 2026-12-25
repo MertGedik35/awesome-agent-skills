@@ -15,7 +15,8 @@ from .intake_github import live_metadata, gh_request
 from .intake_publication import maintainer_branch
 from .intake_reconcile import reconcile
 from .intake_refresh import stale
-from .intake_workflow_publish import owner_context, REPO
+from .intake_policy import publication_context
+from .intake_workflow_publish import REPO
 from .revision_source import checked_sha
 from .intake_review_report import START, END, format_report, replace_report, validate
 
@@ -255,8 +256,8 @@ def native_ci(pr, branch, candidate, check, request=api, pause=time.sleep):
 
 
 def main():
-    if not owner_context(os.environ):
-        raise ValueError("Explicit repository owner dispatch required")
+    if publication_context(os.environ) is None:
+        raise ValueError("Explicit owner dispatch or policy publication gate required")
     number = int(os.environ["PR_NUMBER"])
     base = checked_sha(os.environ["GITHUB_SHA"])
     head = checked_sha(os.environ["ORIGINAL_HEAD"])
@@ -286,6 +287,11 @@ def main():
     sync_report(pr, number, base, head, candidate, branch, summary, "passed", run)
     print(json.dumps({"status": "candidate_ci_verified", "pr": pr, "run": run,
                       "candidate": candidate, "merge_authorized": False}), flush=True)
+    output = os.environ.get("GITHUB_OUTPUT")
+    if output:
+        with open(output, "a", encoding="utf-8") as stream:
+            stream.write(f"pr={pr}\n")
+            stream.write(f"candidate={candidate}\n")
 
 
 if __name__ == "__main__":

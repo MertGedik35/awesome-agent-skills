@@ -10,15 +10,17 @@ finish() {
   exit "$rc"
 }
 trap finish EXIT
-[[ "$PR_NUMBER" =~ ^[0-9]+$ ]]
-if [[ "$GITHUB_EVENT_NAME" != "pull_request_target" ]]; then
-  # Read the open PR's exact identities with a read-only token.
-  metadata="$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER")"
-  test "$(jq -r '.state' <<<"$metadata")" = open
-  test "$(jq -r '.base.ref' <<<"$metadata")" = main
-  test "$(jq -r '.base.repo.full_name' <<<"$metadata")" = "$GITHUB_REPOSITORY"
-  HEAD_SHA="$(jq -r '.head.sha' <<<"$metadata")"
-fi
+[[ "$PR_NUMBER" =~ ^[1-9][0-9]{0,9}$ ]]
+# Always re-read live identities. Event payloads and pull_request_target HEAD_SHA
+# are untrusted inputs, including after GitHub's default-branch SHA change.
+metadata="$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER")"
+test "$(jq -r '.state' <<<"$metadata")" = open
+test "$(jq -r '.draft' <<<"$metadata")" = false
+test "$(jq -r '.base.ref' <<<"$metadata")" = main
+test "$(jq -r '.base.repo.full_name' <<<"$metadata")" = "$GITHUB_REPOSITORY"
+head_ref="$(jq -r '.head.ref' <<<"$metadata")"
+[[ "$head_ref" != maintainer/* ]]
+HEAD_SHA="$(jq -r '.head.sha' <<<"$metadata")"
 if [[ -n "${EXPECTED_HEAD:-}" ]]; then
   [[ "$EXPECTED_HEAD" =~ ^[0-9a-f]{40}$ ]]
   test "$HEAD_SHA" = "$EXPECTED_HEAD"

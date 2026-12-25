@@ -1,0 +1,300 @@
+name: Policy-based routine acceptance
+on:
+  workflow_run:
+    workflows:
+      - Contributor intake boundary
+      - Refresh stale intake decisions
+      - Deferred contributor intake
+    types: [completed]
+  workflow_dispatch:
+  schedule:
+    - cron: '23,53 * * * *'
+permissions: {}
+concurrency:
+  group: contributor-policy
+  cancel-in-progress: false
+jobs:
+  plan:
+    if: >-
+      github.repository == 'MertGedik35/awesome-agent-skills'
+      && github.ref == 'refs/heads/main'
+      && vars.ACCEPTANCE_AUTOMATION != 'disabled'
+      && (
+        github.event_name == 'schedule'
+        || (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success')
+        || (github.event_name == 'workflow_dispatch' && github.actor == 'MertGedik35' && github.triggering_actor == 'MertGedik35')
+      )
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      count: ${{ steps.plan.outputs.count }}
+      policy_active: ${{ steps.plan.outputs.policy_active }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ACCEPTANCE_AUTOMATION: ${{ vars.ACCEPTANCE_AUTOMATION }}
+        run: python -m scripts.intake_policy_run plan
+  reproduce:
+    needs: plan
+    if: needs.plan.outputs.policy_active == 'true' && needs.plan.outputs.count != '0' && needs.plan.outputs.count != ''
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements-dev.txt
+      - name: Reinspect exact submitted data using trusted main
+        env:
+          PR_NUMBER: ${{ matrix.pr }}
+          EXPECTED_HEAD: ${{ matrix.head }}
+          GITHUB_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/run_contributor_intake.sh
+      - name: Apply the publication gate to a fresh digest
+        id: gate
+        env:
+          PR_NUMBER: ${{ matrix.pr }}
+          GH_TOKEN: ${{ github.token }}
+          INTAKE_POLICY_GATE: publication
+          ACCEPTANCE_AUTOMATION: ${{ vars.ACCEPTANCE_AUTOMATION }}
+        run: python -m scripts.intake_policy_run authorize-publication
+      - name: Identify a unique stale maintainer draft
+        id: supersede
+        if: steps.gate.outputs.authorized == 'true'
+        env:
+          PR_NUMBER: ${{ matrix.pr }}
+          GH_TOKEN: ${{ github.token }}
+        run: python -m scripts.intake_policy_run supersede
+      - name: Transfer bounded public registry records only
+        id: handoff
+        if: steps.gate.outputs.authorized == 'true'
+        env:
+          PR_NUMBER: ${{ matrix.pr }}
+          APPROVED_DIGEST: ${{ steps.gate.outputs.digest }}
+          GH_TOKEN: ${{ github.token }}
+          INTAKE_POLICY_GATE: publication
+          ACCEPTANCE_AUTOMATION: ${{ vars.ACCEPTANCE_AUTOMATION }}
+        run: python -m scripts.intake_workflow_publish handoff
+      - name: Save bounded publication handoff
+        if: steps.gate.outputs.authorized == 'true'
+        env:
+          PR_NUMBER: ${{ matrix.pr }}
+          EXPECTED_HEAD: ${{ matrix.head }}
+          APPROVED_DIGEST: ${{ steps.gate.outputs.digest }}
+          APPROVED_REGISTRY: ${{ steps.handoff.outputs.registry }}
+          DECISION_SUMMARY: ${{ steps.handoff.outputs.decision }}
+          SUPERSEDE_PR: ${{ steps.supersede.outputs.supersede_pr }}
+          INTAKE_POLICY_GATE: publication
+        run: python -m scripts.intake_policy_run save-handoff
+      - name: Save public-safe publication receipt
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: intake-policy-publication-p${{ matrix.pr }}
+          path: ${{ runner.temp }}/intake-policy-receipt.json
+          retention-days: 14
+          if-no-files-found: error
+      - name: Save bounded registry handoff
+        if: steps.gate.outputs.authorized == 'true'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: intake-policy-handoff-p${{ matrix.pr }}
+          path: ${{ runner.temp }}/policy-handoffs/p${{ matrix.pr }}.json
+          retention-days: 1
+          if-no-files-found: error
+  publish:
+    needs: [plan, reproduce]
+    if: needs.plan.outputs.policy_active == 'true' && needs.plan.outputs.count != '0'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      pull-requests: read
+      actions: read
+    outputs:
+      count: ${{ steps.publish.outputs.count }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements-dev.txt
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        continue-on-error: true
+        with:
+          pattern: intake-policy-handoff-*
+          path: ${{ runner.temp }}/policy-handoffs
+          merge-multiple: true
+      - name: Reconstruct authorized routine candidates offline
+        id: publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INTAKE_POLICY_GATE: publication
+          ACCEPTANCE_AUTOMATION: ${{ vars.ACCEPTANCE_AUTOMATION }}
+        run: |
+          set -euo pipefail
+          git config --local user.name 'github-actions[bot]'
+          git config --local user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git config --local credential.helper ''
+          git config --local --add credential.helper '!gh auth git-credential'
+          python -m scripts.intake_policy_run publish-batch | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: steps.publish.outputs.count != '0' && steps.publish.outputs.count != ''
+        with:
+          name: intake-policy-published
+          path: ${{ runner.temp }}/policy-published.json
+          retention-days: 1
+          if-no-files-found: error
+  review:
+    environment: intake-review
+    needs: publish
+    if: needs.publish.outputs.count != '0' && needs.publish.outputs.count != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: read
+      pull-requests: write
+      actions: write
+    outputs:
+      count: ${{ steps.review.outputs.count }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: intake-policy-published
+          path: ${{ runner.temp }}
+      - name: Create or reuse draft PRs and verify exact candidate CI
+        id: review
+        env:
+          INTAKE_PR_TOKEN: ${{ secrets.INTAKE_PR_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+          INTAKE_POLICY_GATE: publication
+        run: python -m scripts.intake_policy_run review-batch | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: intake-policy-reviewed
+          path: ${{ runner.temp }}/policy-reviewed.json
+          retention-days: 1
+          if-no-files-found: error
+  merge-gate:
+    needs: review
+    if: needs.review.outputs.count != '0' && needs.review.outputs.count != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      pull-requests: read
+      actions: read
+    outputs:
+      authorized: ${{ steps.gate.outputs.authorized }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements-dev.txt
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: intake-policy-reviewed
+          path: ${{ runner.temp }}
+      - name: Select at most one sequential merge candidate
+        id: pick
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INTAKE_POLICY_GATE: merge
+        run: python -m scripts.intake_policy_run select-merge
+      - name: Reinspect before the merge gate
+        if: steps.pick.outputs.selected == 'true'
+        env:
+          PR_NUMBER: ${{ steps.pick.outputs.pr_number }}
+          EXPECTED_HEAD: ${{ steps.pick.outputs.expected_head }}
+          GITHUB_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/run_contributor_intake.sh
+      - name: Apply the separate merge gate
+        id: gate
+        if: steps.pick.outputs.selected == 'true'
+        env:
+          PR_NUMBER: ${{ steps.pick.outputs.pr_number }}
+          CANDIDATE: ${{ steps.pick.outputs.candidate }}
+          CANDIDATE_PR: ${{ steps.pick.outputs.candidate_pr }}
+          PUBLICATION_RECEIPT: ${{ steps.pick.outputs.publication_receipt }}
+          GH_TOKEN: ${{ github.token }}
+          INTAKE_POLICY_GATE: merge
+          ACCEPTANCE_AUTOMATION: ${{ vars.ACCEPTANCE_AUTOMATION }}
+        run: python -m scripts.intake_policy_run authorize-merge
+      - name: Save public-safe merge receipt
+        if: ${{ !cancelled() && steps.gate.outputs.authorized == 'true' }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: intake-policy-merge-receipt
+          path: ${{ runner.temp }}/intake-policy-merge-receipt.json
+          retention-days: 14
+          if-no-files-found: error
+  merge:
+    needs: merge-gate
+    if: needs.merge-gate.outputs.authorized == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: intake-policy-merge-receipt
+          path: ${{ runner.temp }}
+      - name: Merge only the separately authorized candidate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INTAKE_POLICY_GATE: merge
+          ACCEPTANCE_AUTOMATION: ${{ vars.ACCEPTANCE_AUTOMATION }}
+        run: python -m scripts.intake_policy_run merge
