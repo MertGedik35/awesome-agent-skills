@@ -218,9 +218,10 @@ def plan(api, now, *, discover=False):
             live[number] = api(PREFIX + "/pulls/" + str(number))
         pr = live[number]
         if (pr.get("number") != number or pr.get("state") != "open"
-                or pr["base"]["repo"]["full_name"].lower() != REPO
-                or pr["base"]["ref"] != "main" or pr["head"]["sha"] != head):
-            continue
+            or pr["base"]["repo"]["full_name"].lower() != REPO
+                    or pr["base"]["ref"] != "main" or pr["head"]["sha"] != head
+                    or str(pr.get("head", {}).get("ref") or "").startswith("maintainer/")):
+                continue
         chosen.append({"pr": number, "head": head, "attempt": latest["attempt"] + 1})
     if discover and len(chosen) < MAX_BATCH:
         # Rotate across open PR pages; never trust contributor code or titles.
@@ -252,7 +253,8 @@ def plan(api, now, *, discover=False):
             if (type(number) is not int or not 1 <= number <= 9999999999
                     or pr["state"] != "open" or pr["base"]["ref"] != "main"
                     or pr["base"]["repo"]["full_name"].lower() != REPO
-                    or pr.get("draft") is not False):
+                    or pr.get("draft") is not False
+                    or str((pr.get("head") or {}).get("ref") or "").startswith("maintainer/")):
                 continue
             head = checked_sha(pr["head"]["sha"])
             if any(item["pr"] == number for item in chosen):

@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0.0",
+  "policy_id": "routine-acceptance-v1",
+  "enabled": true,
+  "revoked": false,
+  "emergency_disable": false,
+  "automatic_intake": true,
+  "automatic_publication": true,
+  "automatic_merge": true,
+  "eligible_class": "routine",
+  "max_prs_per_run": 4,
+  "max_publications_per_run": 4,
+  "max_merges_per_run": 1,
+  "required_ci_jobs": [
+    "validate (3.10)",
+    "validate (3.12)",
+    "validate-windows"
+  ],
+  "revoked_prs": [],
+  "revoked_digests": []
+}

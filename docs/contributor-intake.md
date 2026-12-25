@@ -6,7 +6,7 @@ Contributors still submit a URL or an add-only skills.json pull request. No new 
 
 The read-only intake workflow runs trusted base code, reads exact PR Git objects and never checks out or executes contributed code. Submissions may change `skills.json` together with the known generated README, category pages, evidence revisions and selective evidence index paths. These generated files are **untrusted and ignored as inputs**; the candidate is regenerated from reviewed catalog data. Any other changed paths require manual review. The changed-path allowlist and original additive delta are checked against the unique Git common ancestor of the current main commit and exact submitted head. The candidate preserves current main records and adds only the reviewed new records; conflicting skill identities or changed referenced source metadata require manual review. The PR-reported base may be stale and is not a publication authority. Current main and submitted head are rechecked before completion and publication. A change requires fresh inspection.
 
-For a PR that predates this workflow, run **Contributor intake boundary** manually from the **main** branch in GitHub Actions and supply the open PR number. The guarded dispatch reads exact PR base/head identities with a read-only token, executes current trusted main code, and outputs only an aggregate Actions summary. It creates ephemeral restricted bundles on the runner but does not publish a candidate or contact the contributor. Preparation and publication bind the candidate to authoritative current main, not the PR-reported base; stale candidates require fresh inspection. Non-catalog or unsafe paths cause a failed intake gate, not acceptance.
+Eligible non-draft contributor pull requests targeting `main` start **Contributor intake boundary** automatically through `pull_request_target`. The workflow checks out trusted `main` code only, never the contributor head, and never executes contributed files. Drafts and `maintainer/*` heads are skipped. For a PR that predates this workflow, or for a manual re-run, dispatch the same workflow from **main** and supply the open PR number. Intake always re-reads live PR base/head identities with a read-only token, executes current trusted main code, and outputs only an aggregate Actions summary. It creates ephemeral restricted bundles on the runner but does not publish a candidate or contact the contributor. Preparation and publication bind the candidate to authoritative current main, not the PR-reported base; stale candidates require fresh inspection. Non-catalog or unsafe paths cause a failed intake gate, not acceptance.
 
 For a trusted local checkout containing current main and the exact submitted head, reconcile the immutable Git objects and then inspect the resulting candidate:
 
@@ -22,7 +22,7 @@ Replace the SHA placeholders with verified full Git object IDs. Keep the output 
 
 Inspect immutable source revisions, complete inventory, license candidates, static signals and requirements. A successful scan is not a safety certification, license determination or functional evaluation. Unknown or unsupported inputs require manual review. Never fabricate adoption metrics.
 
-Trusted receipts now include a public-safe `acceptance_class` (`routine`, `elevated`, `exceptional` or `blocked`) and static rule IDs. Classification reduces review sorting only. It does not authorize publication or merge, and it does not replace the exact decision digest. Maintainers can group receipts with `python -m scripts.intake_review_packet RECEIPT.json ...`. See [Risk-based contributor acceptance](acceptance-policy.md).
+Trusted receipts now include a public-safe `acceptance_class` (`routine`, `elevated`, `exceptional` or `blocked`) and static rule IDs. Classification reduces review sorting only. It does not authorize publication or merge, and it does not replace the exact decision digest. Routine contributions may later pass separate publication and merge gates under the versioned standing policy. Elevated, exceptional and blocked contributions require explicit human review. Maintainers can group receipts with `python -m scripts.intake_review_packet RECEIPT.json ...`. See [Risk-based contributor acceptance](acceptance-policy.md).
 
 ## Local preparation and publication
 
@@ -34,13 +34,13 @@ python -m scripts.intake_maintainer --repository MertGedik35/awesome-agent-skill
 
 Choose fork instead of maintainer only when fork modification is authorized. Review the report and every generated file in approval.json. The candidate must match the independently reconstructed current-main catalog with the submitted additions and newly observed verification dates. The inspection's common ancestor is checked again. The trusted base schema and static metadata scan must pass. Keep both bundles private.
 
-After explicit owner approval of the decision_digest in approval.json:
+After explicit owner approval of the decision_digest in approval.json, or after a current routine publication receipt under the standing policy:
 
 ```sh
 python -m scripts.intake_publish_cli --bundle approval.json --checkout . --approve-digest APPROVED_DIGEST
 ```
 
-This digest binds the report, generated files, PR identities and destination; it is not a digital signature. The authenticated owner must independently review the bundle. Publication does not authorize merging. The Git backend uses a direct-parent check and explicit ref lease for fast-forward updates, or an empty lease for create-only branches. A conflict requires fresh inspection, not a forced overwrite.
+This digest binds the report, generated files, PR identities and destination; it is not a digital signature. Publication does not authorize merging. The Git backend uses a direct-parent check and explicit ref lease for fast-forward updates, or an empty lease for create-only branches. A conflict requires fresh inspection, not a forced overwrite.
 
 For the maintainer route, use the returned commit SHA to inspect fallback reconciliation:
 
@@ -48,13 +48,13 @@ For the maintainer route, use the returned commit SHA to inspect fallback reconc
 python -m scripts.intake_reconcile_cli --pr PR_NUMBER --approved-head ORIGINAL_HEAD_SHA --candidate-commit PUBLISHED_COMMIT_SHA
 ```
 
-Reconciliation is read-only and checks the deterministic fallback branch. Creation, closure and merging of PRs remain separate owner decisions. Check the original PR and any other alternatives before merging to avoid duplicate integration. No contributor messages are sent automatically.
+Reconciliation is read-only and checks the deterministic fallback branch. Publication and merge remain separate gates. Routine merges require the standing-policy merge receipt; elevated and exceptional merges remain explicit owner decisions. Check the original PR and any other alternatives before merging to avoid duplicate integration. No contributor messages are sent automatically.
 
 ## Limits and acceptance
 
 Per-run budgets protect the review process, not catalog size: 200 requests, a cooperative 120-second deadline, 256 KiB per reviewed blob, 2 MiB per skill, 16 MiB aggregate inventory and 16,384 aggregate file entries. Individual requests can exceed the cooperative deadline. Unsupported files or exhausted budgets require manual review. Static scanning cannot establish safety or functional compatibility. License candidates require human interpretation.
 
-Synthetic source tests and disposable local Git repositories do not establish live GitHub fork permissions or credentials. Verify both routes, exact candidate CI and attribution before accepting production operation. Never bypass branch protection. A maintainer must separately approve the final merge.
+Synthetic source tests and disposable local Git repositories do not establish live GitHub fork permissions or credentials. Verify both routes, exact candidate CI and attribution before accepting production operation. Never bypass branch protection. Merge remains a separate gate from publication and candidate CI.
 
 ### Automated read-only candidate preparation
 
@@ -76,6 +76,10 @@ Only validated revision registry records and approval hashes (bounded to 64 KiB)
 
 This workflow does not modify contributor branches, close original PRs, send messages, or merge. Its separate review job creates or reuses a draft maintainer PR and verifies catalog CI on the exact candidate HEAD. A publication success alone still does not imply CI success. The safe fallback still preserves the original submission as its parent. Both workflow permissions and live Git push behavior require live acceptance. The approval digest is not a signature, and an aggregate receipt alone does not prove runtime behavior or licensing.
 
+### Policy-based routine acceptance
+
+**Policy-based routine acceptance** runs after successful intake, refresh or deferred retry, on a bounded schedule, or by owner dispatch on `main`. It uses trusted `main` code, reinspects eligible contributor pull requests, and writes only public-safe receipts. The publication gate may prepare and publish a bounded batch of current `routine` candidates against one `main` SHA. The merge gate is a later job: it reinspects, requires the publication receipt, exact candidate CI, native pull-request CI, provenance and live identities, then merges at most one candidate. Classification alone never authorizes either write. Elevated, exceptional and blocked contributions stay fail-closed for automation. Disable the standing policy with `governance/acceptance-policy.json` or `ACCEPTANCE_AUTOMATION=disabled`. Do not enable GitHub unconditional auto-merge.
+
 
 ### Deferred read-only intake
 
@@ -85,7 +89,7 @@ Only inspection-stage provider reserve/rate-limit/server-retry pauses are eligib
 
 The scanner uses provider quota headers, at most 100 API reads, a maximum 2,000-artifact history, a rotating window of at most 15 due PR/head groups and at most four provenance checks per group. It processes up to four eligible PRs per sweep, two concurrently. Truncated or inconsistent history stops the sweep. This is bounded cooperation, not an unbounded durable queue or atomic distributed reservation. A schedule may be delayed by GitHub; new receipts can arrive while a sweep runs. Each worker rechecks the original head and actual main before inspection. Closed or changed submissions are not retried on an old receipt. Existing per-PR concurrency also prevents the retry from canceling an active review.
 
-All jobs use read-only repository permissions, execute trusted main code only, and never create a candidate branch, PR, message or merge. A successful retry produces a fresh read-only decision receipt and still needs explicit owner approval. Live artifact provenance, scheduled execution and interrupted-run recovery must be verified before declaring production acceptance.
+All jobs use read-only repository permissions, execute trusted main code only, and never create a candidate branch, PR, message or merge. A successful retry produces a fresh read-only decision receipt. Routine receipts may then enter the standing-policy publication gate; other classes still need explicit owner review. Live artifact provenance, scheduled execution and interrupted-run recovery must be verified before declaring production acceptance.
 
 
 ### Unified maintainer decision report and final acceptance
@@ -99,11 +103,11 @@ Before closing #34, capture the following acceptance evidence:
 - Live deferred workflow and allowed artifact provenance; show bounded retries, interrupted-claim recovery and stale-head rejection. Use the existing synthetic 100-submission benchmark for offline capacity, not a requirement to run 100 live jobs. Normal capacity is two concurrent retries, up to four per sweep.
 - Demonstrate writable fork publication with a controlled, owner-authorized test destination and the non-writable fallback on #39; no unsolicited contributor messages or automatic merge.
 - Confirm actual repository permissions allow the authorized draft PR creation and CI dispatch. If not, stop and request an explicit owner decision. Do not weaken permissions or branch protection.
-- Record unsupported/unknown checks rather than mark them passed. Review and approve any candidate against current main and exact original head; a previous digest or legacy candidate does not authorize a new publication or merge.
+- Record unsupported/unknown checks rather than mark them passed. Review any candidate against current main and exact original head; a previous digest or legacy candidate does not authorize a new publication or merge.
 
 ## Refresh after main advances
 
-**Refresh stale intake decisions** inspects open, versioned maintainer drafts after a push to main. An owner dispatch on main also considers the latest closed unmerged draft when no draft is open. Any merged alternative excludes that original. The workflow checks source and candidate identities, skips ambiguous families and runs read-only inspections in pairs (maximum 20 per batch). A changed source head needs ordinary intake. Use the new decision digest only after reviewing the new report.
+**Refresh stale intake decisions** inspects open, versioned maintainer drafts after a push to main. An owner dispatch on main also considers the latest closed unmerged draft when no draft is open. Any merged alternative excludes that original. The workflow checks source and candidate identities, skips ambiguous families and runs read-only inspections in pairs (maximum 20 per batch). A changed source head needs ordinary intake. Refresh itself never publishes. After refresh, the standing policy may reinspect and issue a fresh routine digest; stale digests are discarded.
 
 To replace an open stale draft, enter its number in `supersede_pr` alongside the original number and fresh digest in **Publish approved intake candidate**. Leave it empty for already closed drafts. This explicitly permits closing only the identified stale draft for that original before creating the replacement. No branch is deleted. Do not edit drafts concurrently. GitHub has no atomic close-and-create operation. If creation fails after closure, recheck the original and main before retrying. A merged alternative, unrelated draft or changed identity blocks replacement.
 
@@ -113,7 +117,7 @@ GitHub [requires approval for PR events created with GITHUB_TOKEN](https://docs.
 
 Only the review job receives the secret. Only draft creation substitutes it for the default API credential. The owner appears as the PR author. The publication job still uses the default token for branch creation. With the secret set, review verifies both the dispatched candidate run and the native pull request run, including all three catalog jobs. An existing approval-required run may still need manual intervention. Without the secret, draft creation uses the previous Actions route and the summary calls out manual native CI verification. A passed dispatch alone cannot establish merge readiness.
 
-For live acceptance, check that the new draft starts native Catalog checks without a manual rerun, both runs pass on the intended commit, and the next main update produces fresh inspection receipts without publishing anything. Keep the original PR open and obtain separate owner approval for merge.
+For live acceptance, check that the new draft starts native Catalog checks without a manual rerun, both runs pass on the intended commit, and the next main update produces fresh inspection receipts. Routine candidates may then be republished only with a new digest. Keep the original PR open. Merge remains a separate gate.
 
 ## Maintainer metadata revisions
 
@@ -129,4 +133,4 @@ The command regenerates catalog and evidence indexes with the existing generator
 
 Revision publication is a separate owner dispatch of **Revise approved intake candidate** on main, using the original PR number, the exact request JSON and the new digest. The workflow uses trusted main code, least-privilege jobs and create-only `maintainer/revision-*` branches. It does not close the original PR, send contributor messages, reuse the previous candidate approval or merge. Candidate CI success is not merge authorization. Static inspection findings, including remote installers, mutable instruction URLs, credential transfer, persistent configuration changes, paid operations, third-party processing and external side effects, remain review signals. Zero detected signals are not a safety certification.
 
-After the revision implementation is on main, refresh any outstanding contribution against that exact main SHA before treating a new digest as reviewable. Do not merge a revision candidate without explicit owner approval.
+After the revision implementation is on main, refresh any outstanding contribution against that exact main SHA before treating a new digest as reviewable. Revision candidates are outside the routine standing policy and still need explicit owner approval before merge.
