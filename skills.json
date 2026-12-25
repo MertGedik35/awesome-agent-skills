@@ -4765,6 +4765,26 @@
       "license": "MIT",
       "compatibility": "Target app needs React 19, HeroUI v3, Tailwind CSS v4 and compatible Lexical 0.54 packages. No account, paid service or API key is required for the open-source editor. Steps use the host package manager and may run bun scripts/agent.ts from a checkout. The documented doctor command uses mutable npx heroui-editor@latest.",
       "notes": "Author-submitted by tszones, who owns tszones/heroui-editor. MIT. Optional paid HeroUI Pro components and themes exist but are not required. Setup uses mutable npx heroui-editor@latest and public guides at heroui-editor.tszones.com/llms.txt; pin package versions and prefer the reviewed commit. doctor --fix can change project files; review diffs before applying. Runtime behavior has not been independently verified."
+    },
+    {
+      "id": "benjaminb10/viewlify-mcp@tiktok-outlier-research",
+      "name": "tiktok-outlier-research",
+      "description": "Find the TikTok videos in a niche or on a topic that beat their creator's usual views (views divided by the creator's usual views), and explain what they have in common: hooks, formats, length, sounds and hashtags.",
+      "category": "marketing",
+      "source": {
+        "repository": "benjaminb10/viewlify-mcp",
+        "repository_url": "https://github.com/benjaminb10/viewlify-mcp",
+        "skill_path": "skills/tiktok-outlier-research",
+        "skill_url": "https://github.com/benjaminb10/viewlify-mcp/blob/main/skills/tiktok-outlier-research/SKILL.md",
+        "ref": "main",
+        "verified_blob_sha": "798ca04b3c6c4ef1153bce6d2e66288f94bce29e",
+        "verified_on": "2026-12-25",
+        "verified_commit_sha": "01a0d2e37d5da79eb4a3cef7f9e2c14906c01032"
+      },
+      "publisher_type": "first-party",
+      "license": "MIT",
+      "compatibility": "Requires network access and an agent that connects to the remote Viewlify MCP server at https://viewlify.app/api/mcp (Streamable HTTP, read only). Without a key, three public tools answer with a 5-result preview. An API key (Authorization: Bearer header, created in viewlify.app Settings > API & MCP, free plan included) is optional and unlocks full search. The skill has no scripts.",
+      "notes": "Publisher self-submission (the founder of Viewlify), suggested in issue #73. Entry point of a collection of three skills in the same repository (tiktok-video-ideas, tiktok-trend-watch), also packaged as a Claude Code plugin. Viewlify is freemium: API use is pay as you go at 0.02 USD per video returned with 1 USD of free credit per account; paid plans are Creator 29 USD a month, Pro 69 USD and Agency 299 USD. Search terms (niche, keyword, hashtag or creator) go to the hosted Viewlify service; returned data is public TikTok data. Viewlify is not affiliated with TikTok. Runtime behavior has not been independently verified."
     }
   ],
   "sources": [
@@ -4977,6 +4997,11 @@
       "repository": "tszones/heroui-editor",
       "repository_license": "MIT",
       "license_url": "https://github.com/tszones/heroui-editor/blob/main/LICENSE"
+    },
+    {
+      "repository": "benjaminb10/viewlify-mcp",
+      "repository_license": "MIT",
+      "license_url": "https://github.com/benjaminb10/viewlify-mcp/blob/main/LICENSE"
     }
   ]
 }
