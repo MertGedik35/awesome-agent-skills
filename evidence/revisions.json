@@ -4492,6 +4492,18 @@
         "repository": "AL-Global-Org/martllm",
         "skill_path": "skills/uberllm"
       }
+    },
+    {
+      "skill_id": "bereach-ai/linkedin-prospecting-skills@linkedin-outreach-method",
+      "commit": "2c4a165ec37b5a7c3cbf1d498eedaeb3d7e25045",
+      "manifest_blob": "d9c2c97049fe95d7149f1070b328c915617df07f",
+      "directory_tree": "11547c6369bb05d8fc8558cf0a09efb0770e7967",
+      "declared_version": null,
+      "observed_on": "2026-12-25",
+      "source": {
+        "repository": "bereach-ai/linkedin-prospecting-skills",
+        "skill_path": "skills/linkedin-outreach-method"
+      }
     }
   ]
 }
