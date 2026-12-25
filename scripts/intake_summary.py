@@ -5,6 +5,44 @@ from pathlib import Path
 from .intake_acceptance import classify_report
 from .revision_source import checked_sha
 
+SAFE_FILE_BLOCKS = {
+    "unreviewed_binary": "unreviewed_binary",
+    "unreviewed_budget": "unreviewed_budget",
+}
+
+
+def block_reasons(report, reviews):
+    """Return public-safe blocked-inspection reasons; never copy paths or payloads."""
+    found = set()
+    if isinstance(report, dict) and report.get("error_type"):
+        found.add("inspection_error")
+    if not isinstance(reviews, list):
+        found.add("inspection_blocked")
+        return sorted(found)
+    for review in reviews:
+        if not isinstance(review, dict):
+            found.add("inspection_error")
+            continue
+        if "error_type" in review:
+            found.add("review_error")
+            continue
+        licenses = review.get("licenses")
+        if (not isinstance(licenses, dict) or licenses.get("status") == "license_unknown"
+                or not licenses.get("candidates")):
+            found.add("license_unknown")
+        static = review.get("static")
+        files = static.get("files") if isinstance(static, dict) else None
+        if not isinstance(files, list):
+            found.add("incomplete_static_review")
+            continue
+        for item in files:
+            status = item.get("status") if isinstance(item, dict) else None
+            if status != "static_review":
+                found.add(SAFE_FILE_BLOCKS.get(status, "incomplete_static_review"))
+    if not found:
+        found.add("inspection_blocked")
+    return sorted(found)
+
 
 def public_summary(bundle):
     report = bundle["report"]
@@ -30,6 +68,7 @@ def public_summary(bundle):
     }
     # Never disclose token values, raw response headers or upstream payloads.
     if status == "blocked":
+        result["block_reasons"] = block_reasons(report, reviews)
         reasons = {"shared_quota_reserve", "quota_unknown", "rate_limited",
                    "access_or_rate_limit", "server_retry_after", "request_budget", "time_budget"}
         reason = report.get("pause_reason")

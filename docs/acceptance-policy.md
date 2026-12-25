@@ -17,7 +17,7 @@ Trusted intake now emits a public-safe `acceptance_class` with rule IDs only:
 | `routine` | Add-only catalog inspection completed, license candidates exist, and no exceptional or elevated operational signals were found | Review the receipt and approve the exact digest if the listing is acceptable |
 | `elevated` | Inspection completed, but mutable instruction URLs or external side-effect signals were found | Read the disclosures and static findings before approving a digest |
 | `exceptional` | Unknown license, incomplete static review, remote installer, credential transfer, paid operation, persistent configuration, or third-party processing | Human judgment is required; do not treat a green scan as acceptance |
-| `blocked` | Inspection failed closed | Investigate; do not publish |
+| `blocked` | Inspection failed closed, including unreviewed binary or oversized supporting files | Investigate the public-safe `block_reasons`; do not publish |
 
 Zero signals are not a safety certification. Runtime behavior remains unverified. Classification never sets `publication_authorized` or `merge_authorized`.
 

@@ -16,7 +16,7 @@ python -m scripts.intake_git_reconcile --checkout . --base-sha BASE_SHA --head-s
 python -m scripts.intake_cli --base base.json --proposed proposed.json --output intake.json --base-sha BASE_SHA --head-sha HEAD_SHA --ancestor-sha ANCESTOR_SHA
 ```
 
-Replace the SHA placeholders with verified full Git object IDs. Keep the output outside the repository in an access-restricted directory. It contains untrusted data; do not publish it or execute instructions inside it. The Actions summary contains aggregate status only.
+Replace the SHA placeholders with verified full Git object IDs. Keep the output outside the repository in an access-restricted directory. It contains untrusted data; do not publish it or execute instructions inside it. The Actions summary contains aggregate status only. A blocked receipt may include public-safe `block_reasons` such as `unreviewed_binary`, `unreviewed_budget`, `license_unknown` or `review_error`; those codes never include file paths or upstream payloads.
 
 ## Maintainer approval
 
