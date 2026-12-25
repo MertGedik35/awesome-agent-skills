@@ -1,12 +1,16 @@
 """Owner workflow authorization, exact digest binding and create-only publication."""
 import json
+import os
+import tempfile
 import unittest
+from pathlib import Path
 from unittest.mock import patch, Mock
 from copy import deepcopy
 from scripts.intake_approval import approval_payload
 from scripts.intake_bound_approval import bound_approval
 from scripts.intake_workflow_publish import (
-    REPO, make_handoff, check_transfer, publish_verified, owner_context, reconstruct)
+    REPO, make_handoff, check_transfer, publish_verified, owner_context, reconstruct,
+    write_actions_output)
 
 
 class Backend:
@@ -117,3 +121,15 @@ class WorkflowPublishTests(unittest.TestCase):
         self.assertEqual(git.call_count, 4)
         self.assertTrue(all(call.args[0][3].startswith(self.base + ":")
                             for call in git.call_args_list))
+
+    def test_actions_output_is_optional_for_policy_batch_publication(self):
+        env = dict(os.environ)
+        env.pop("GITHUB_OUTPUT", None)
+        with patch.dict(os.environ, env, clear=True):
+            write_actions_output(candidate="d" * 40)
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "github-output"
+            with patch.dict(os.environ, {"GITHUB_OUTPUT": str(path)}):
+                write_actions_output(candidate="d" * 40, original_head=self.head)
+            self.assertEqual(path.read_text(encoding="utf-8"),
+                             "candidate=" + "d" * 40 + "\noriginal_head=" + self.head + "\n")

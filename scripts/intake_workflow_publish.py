@@ -24,6 +24,16 @@ OWNER = "mertgedik35"
 MAX_HANDOFF = 64 * 1024
 
 
+def write_actions_output(**values):
+    """Policy batch subprocesses omit GITHUB_OUTPUT; owner jobs still record outputs."""
+    path = os.environ.get("GITHUB_OUTPUT")
+    if not path:
+        return
+    with Path(path).open("a", encoding="utf-8") as stream:
+        for key, value in values.items():
+            stream.write(f"{key}={value}\n")
+
+
 def owner_context(env):
     """Only trusted main workflow_dispatch, including owner-only reruns."""
     return (env.get("GITHUB_EVENT_NAME") == "workflow_dispatch"
@@ -170,9 +180,7 @@ def main():
                 parser.error("Policy publication gate refused this contribution")
         encoded = make_handoff(inspection, bundle, approved, number, metadata)
         decision = json.dumps(summarize(inspection, bundle), separators=(",", ":"), sort_keys=True)
-        with Path(os.environ["GITHUB_OUTPUT"]).open("a", encoding="utf-8") as stream:
-            stream.write("registry=" + encoded + "\n")
-            stream.write("decision=" + decision + "\n")
+        write_actions_output(registry=encoded, decision=decision)
         return 0
 
     from .intake_git_backend import GitBackend
@@ -203,10 +211,10 @@ def main():
     backend = GitBackend(root, identities, lambda _: remote, remote)
     result = publish_verified(transfer, approved, number, metadata, files, backend)
     if result["status"] == "candidate_published":
-        with Path(os.environ["GITHUB_OUTPUT"]).open("a", encoding="utf-8") as stream:
-            stream.write("candidate=" + checked_sha(result["commit"]) + "\n")
-            stream.write("original_head=" + checked_sha(metadata["head_sha"]) + "\n")
-            stream.write("report_hash=" + transfer["payload"]["report_sha256"] + "\n")
+        write_actions_output(
+            candidate=checked_sha(result["commit"]),
+            original_head=checked_sha(metadata["head_sha"]),
+            report_hash=transfer["payload"]["report_sha256"])
     print(json.dumps(dict(result, merge_authorized=False), sort_keys=True))
     return 0 if result["status"] == "candidate_published" else 1
 

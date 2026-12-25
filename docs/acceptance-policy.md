@@ -30,7 +30,7 @@ Zero signals are not a safety certification. Runtime behavior remains unverified
 
 ## Separate gates
 
-1. **Read-only intake** inspects eligible pull requests with trusted `main` code. It never checks out or executes contributor code, never publishes, and never merges.
+1. **Read-only intake** inspects eligible pull requests with trusted `main` code. It never checks out or executes contributor code, never publishes, and never merges. Automatic intake uses `pull_request_target` and therefore requires the scoped GitHub Actions event policy described in [Maintainer contribution intake](contributor-intake.md).
 2. **Publication gate** reinspects, recomputes classification from the trusted report, binds a fresh decision digest, and may publish a maintainer candidate only for a current `routine` receipt.
 3. **Merge gate** is independent. It requires the publication receipt, exact candidate CI, native pull-request CI, provenance, generated-file regeneration, evidence-history preservation, live identities and an active merge flag. At most one catalog candidate is merged per run.
 
