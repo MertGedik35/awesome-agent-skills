@@ -8,7 +8,8 @@ from scripts.intake_approval import approval_payload, digest, verify_approval
 from scripts.intake_bound_approval import bound_approval
 from scripts.intake_candidate_revision import (
     prepare_revision, replay_revision, reject_reused_approval, canonical_request,
-    apply_patch, candidate_diff_base, require_date, pinned_revision_record)
+    apply_patch, candidate_diff_base, require_date, pinned_revision_record,
+    require_maintainer_candidate, require_original_pins)
 from scripts.intake_finalize import publish_reviewed
 from scripts.intake_generate import generate_candidate
 from scripts.intake_publication import publication_plan
@@ -322,3 +323,22 @@ class RevisionTests(unittest.TestCase):
         self.assertEqual(selected["observed_on"], "2026-12-20")
         with self.assertRaises(ValueError):
             pinned_revision_record([dict(current, commit="1" * 40)], skill_entry())
+
+    def test_candidate_pr_must_be_bound_maintainer_branch(self):
+        bound = {"fork_repository": REPO, "fork_branch": "maintainer/intake-59-bbbbbbbbbbbb-aaaaaaaaaaaa"}
+        self.assertEqual(require_maintainer_candidate(59, REPO, bound)["fork_branch"],
+                         bound["fork_branch"])
+        revision = dict(bound, fork_branch="maintainer/revision-59-bbbbbbbbbbbb-aaaaaaaaaaaa-cccccccccccc")
+        self.assertEqual(require_maintainer_candidate(59, REPO, revision)["fork_repository"], REPO)
+        with self.assertRaises(ValueError):
+            require_maintainer_candidate(59, REPO, dict(bound, fork_repository="attacker/catalog"))
+        with self.assertRaises(ValueError):
+            require_maintainer_candidate(59, REPO, dict(bound, fork_branch="add-uberllm"))
+        with self.assertRaises(ValueError):
+            require_maintainer_candidate(59, REPO, dict(bound, fork_branch="maintainer/intake-74-bbbbbbbbbbbb"))
+        original = {"skills": [skill_entry()]}
+        candidate = copy.deepcopy(original)
+        self.assertTrue(require_original_pins(original, candidate, [SKILL_ID]))
+        candidate["skills"][0]["source"]["verified_commit_sha"] = "1" * 40
+        with self.assertRaises(ValueError):
+            require_original_pins(original, candidate, [SKILL_ID])
