@@ -7,7 +7,7 @@
 
 **The open discovery index for Agent Skills.**
 
-242 individual skills · 42 upstream repositories · 28 categories
+243 individual skills · 43 upstream repositories · 28 categories
 
 An independent, human- and agent-readable catalog for the open [Agent Skills standard](https://agentskills.io/). No required framework, model, agent host, installer or cloud service. Every listing points to the original publisher; third-party skills are not copied here.
 
