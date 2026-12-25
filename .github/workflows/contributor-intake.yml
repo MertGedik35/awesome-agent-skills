@@ -74,7 +74,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: bash scripts/run_contributor_intake.sh
       - name: Record safe queue outcome
-        if: always()
+        # Cancellation must leave the durable claim without a terminal receipt
+        # so interrupted-claim recovery can consume the attempt after grace.
+        if: ${{ !cancelled() }}
         id: receipt
         env:
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
@@ -83,7 +85,7 @@ jobs:
           PR_NUMBER: ${{ github.event.pull_request.number || inputs.pr_number }}
         run: python -m scripts.intake_retry_queue record
       - name: Save durable queue outcome
-        if: always() && steps.receipt.outputs.name != ''
+        if: ${{ !cancelled() && steps.receipt.outputs.name != '' }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: ${{ steps.receipt.outputs.name }}
