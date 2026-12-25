@@ -10,6 +10,15 @@ def maintainer_branch(number, head, base=None):
     return branch if base is None else branch + "-" + checked_sha(base)[:12]
 
 
+def revision_branch(number, head, base, patch_sha256):
+    if type(number) is not int or number < 1:
+        raise ValueError("Invalid PR number")
+    if not isinstance(patch_sha256, str) or len(patch_sha256) != 64:
+        raise ValueError("Invalid patch digest")
+    return (f"maintainer/revision-{number}-{checked_sha(head)[:12]}-"
+            f"{checked_sha(base)[:12]}-{patch_sha256[:12]}")
+
+
 def publication_plan(*, pr_number, base_sha, head_sha, current_base_sha,
                      current_head_sha, fork_repository, fork_branch,
                      fork_write_authorized, owner_approved, report):
