@@ -112,3 +112,19 @@ GitHub [requires approval for PR events created with GITHUB_TOKEN](https://docs.
 Only the review job receives the secret. Only draft creation substitutes it for the default API credential. The owner appears as the PR author. The publication job still uses the default token for branch creation. With the secret set, review verifies both the dispatched candidate run and the native pull request run, including all three catalog jobs. An existing approval-required run may still need manual intervention. Without the secret, draft creation uses the previous Actions route and the summary calls out manual native CI verification. A passed dispatch alone cannot establish merge readiness.
 
 For live acceptance, check that the new draft starts native Catalog checks without a manual rerun, both runs pass on the intended commit, and the next main update produces fresh inspection receipts without publishing anything. Keep the original PR open and obtain separate owner approval for merge.
+
+## Maintainer metadata revisions
+
+A published or prepared candidate may need catalog metadata corrections after inspection. Do not hand-edit `skills.json` on the candidate branch. Manual source edits leave generated README, category pages and evidence indexes stale, and they invalidate the previous exact-candidate decision.
+
+Use a bound revision request that names the original contribution PR, original contributor, original HEAD, current base, exact candidate revision and an explicit metadata patch. Permitted skill fields are `name`, `description`, `category`, `publisher_type`, `license`, `compatibility` and `notes`. Permitted source fields are `repository_license` and `license_url`. Each field must include the current `from` value and the replacement `to` value. Pins, skill identity, unrelated records and generated files are not patchable here.
+
+```sh
+python -m scripts.intake_revision_cli --checkout . --request revision.json --output revision-approval.json
+```
+
+The command regenerates catalog and evidence indexes with the existing generators, preserves historical revision records, and emits a new decision digest. A patch field may repeat the current value when the authorized metadata is already present and the remaining defect is stale generated output or base drift. Identical retries are deterministic. Stale base or candidate identities, contributor mismatch, unauthorized fields, conflicting `from` values, unrelated path changes and regeneration failure stop without publication. Previous approval cannot be reused for the revised content.
+
+Revision publication is a separate owner dispatch of **Revise approved intake candidate** on main, using the original PR number, the exact request JSON and the new digest. The workflow uses trusted main code, least-privilege jobs and create-only `maintainer/revision-*` branches. It does not close the original PR, send contributor messages, reuse the previous candidate approval or merge. Candidate CI success is not merge authorization. Static inspection findings, including remote installers, mutable instruction URLs, credential transfer, persistent configuration changes, paid operations, third-party processing and external side effects, remain review signals. Zero detected signals are not a safety certification.
+
+After the revision implementation is on main, refresh any outstanding contribution against that exact main SHA before treating a new digest as reviewable. Do not merge a revision candidate without explicit owner approval.

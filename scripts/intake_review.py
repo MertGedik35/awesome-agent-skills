@@ -3,6 +3,7 @@ import base64
 import hashlib
 from .revision_source import checked_sha, source_location
 from .review_public_evidence import review_text
+from .intake_static_signals import operational_signals, inspection_disclaimer
 
 MAX_BLOB_BYTES = 256 * 1024
 MAX_TOTAL_BYTES = 2 * 1024 * 1024
@@ -46,7 +47,8 @@ def review_inventory(repository, files, request):
                 item["status"] = "unreviewed_binary"
             else:
                 item["status"] = "static_review"
-                item["signals"] = review_text(decoded)
+                item["signals"] = review_text(decoded) + operational_signals(decoded)
         results.append(item)
-    return {"status": "human_review_required", "runtime_verified": False,
-            "files": results, "bytes_reviewed": MAX_TOTAL_BYTES - remaining}
+    result = inspection_disclaimer()
+    result.update(files=results, bytes_reviewed=MAX_TOTAL_BYTES - remaining)
+    return result
