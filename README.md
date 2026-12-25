@@ -101,26 +101,26 @@ These are observations, not editorial quality scores. Install figures come from 
 
 | Repository | Stars | Forks | Listed skills | Observed |
 | --- | ---: | ---: | ---: | --- |
-| [mattpocock/skills](https://github.com/mattpocock/skills) | [351,556](https://api.github.com/repos/mattpocock/skills) | [29,807](https://api.github.com/repos/mattpocock/skills) | 14 | 2026-12-18 |
-| [obra/superpowers](https://github.com/obra/superpowers) | [340,162](https://api.github.com/repos/obra/superpowers) | [30,282](https://api.github.com/repos/obra/superpowers) | 9 | 2026-12-18 |
-| [anthropics/skills](https://github.com/anthropics/skills) | [209,263](https://api.github.com/repos/anthropics/skills) | [24,498](https://api.github.com/repos/anthropics/skills) | 17 | 2026-12-18 |
-| [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) | [125,843](https://api.github.com/repos/addyosmani/agent-skills) | [13,123](https://api.github.com/repos/addyosmani/agent-skills) | 26 | 2026-12-20 |
-| [heygen-com/hyperframes](https://github.com/heygen-com/hyperframes) | [109,913](https://api.github.com/repos/heygen-com/hyperframes) | [10,246](https://api.github.com/repos/heygen-com/hyperframes) | 4 | 2026-12-18 |
-| [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills) | [66,996](https://api.github.com/repos/coreyhaines31/marketingskills) | [10,022](https://api.github.com/repos/coreyhaines31/marketingskills) | 15 | 2026-12-18 |
-| [K-Dense-AI/scientific-agent-skills](https://github.com/K-Dense-AI/scientific-agent-skills) | [60,912](https://api.github.com/repos/K-Dense-AI/scientific-agent-skills) | [5,301](https://api.github.com/repos/K-Dense-AI/scientific-agent-skills) | 22 | 2026-12-18 |
-| [vercel-labs/agent-browser](https://github.com/vercel-labs/agent-browser) | [56,486](https://api.github.com/repos/vercel-labs/agent-browser) | [3,959](https://api.github.com/repos/vercel-labs/agent-browser) | 1 | 2026-12-18 |
-| [vercel-labs/skills](https://github.com/vercel-labs/skills) | [44,143](https://api.github.com/repos/vercel-labs/skills) | [3,980](https://api.github.com/repos/vercel-labs/skills) | 1 | 2026-12-18 |
-| [wshobson/agents](https://github.com/wshobson/agents) | [43,912](https://api.github.com/repos/wshobson/agents) | [4,643](https://api.github.com/repos/wshobson/agents) | 23 | 2026-12-18 |
-| [github/awesome-copilot](https://github.com/github/awesome-copilot) | [42,246](https://api.github.com/repos/github/awesome-copilot) | [5,607](https://api.github.com/repos/github/awesome-copilot) | 13 | 2026-12-18 |
-| [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills) | [36,077](https://api.github.com/repos/vercel-labs/agent-skills) | [3,166](https://api.github.com/repos/vercel-labs/agent-skills) | 6 | 2026-12-18 |
-| [googleworkspace/cli](https://github.com/googleworkspace/cli) | [32,815](https://api.github.com/repos/googleworkspace/cli) | [2,050](https://api.github.com/repos/googleworkspace/cli) | 7 | 2026-12-18 |
-| [GoogleChrome/modern-web-guidance](https://github.com/GoogleChrome/modern-web-guidance) | [31.2k](https://github.com/GoogleChrome/modern-web-guidance) | [1.4k](https://github.com/GoogleChrome/modern-web-guidance) | 1 | 2026-12-20 |
-| [openai/skills](https://github.com/openai/skills) | [30,458](https://api.github.com/repos/openai/skills) | [2,180](https://api.github.com/repos/openai/skills) | 5 | 2026-12-18 |
-| [huggingface/skills](https://github.com/huggingface/skills) | [11,528](https://api.github.com/repos/huggingface/skills) | [834](https://api.github.com/repos/huggingface/skills) | 9 | 2026-12-18 |
-| [remotion-dev/skills](https://github.com/remotion-dev/skills) | [9,682](https://api.github.com/repos/remotion-dev/skills) | [1,110](https://api.github.com/repos/remotion-dev/skills) | 1 | 2026-12-18 |
-| [trailofbits/skills](https://github.com/trailofbits/skills) | [9,029](https://api.github.com/repos/trailofbits/skills) | [802](https://api.github.com/repos/trailofbits/skills) | 8 | 2026-12-18 |
-| [expo/skills](https://github.com/expo/skills) | [4,423](https://api.github.com/repos/expo/skills) | [304](https://api.github.com/repos/expo/skills) | 4 | 2026-12-18 |
-| [cloudflare/skills](https://github.com/cloudflare/skills) | [3,733](https://api.github.com/repos/cloudflare/skills) | [397](https://api.github.com/repos/cloudflare/skills) | 2 | 2026-12-18 |
+| [mattpocock/skills](https://github.com/mattpocock/skills) | [357,453](https://api.github.com/repos/mattpocock/skills) | [30,261](https://api.github.com/repos/mattpocock/skills) | 14 | 2026-12-25 |
+| [obra/superpowers](https://github.com/obra/superpowers) | [343,693](https://api.github.com/repos/obra/superpowers) | [30,431](https://api.github.com/repos/obra/superpowers) | 9 | 2026-12-25 |
+| [anthropics/skills](https://github.com/anthropics/skills) | [212,216](https://api.github.com/repos/anthropics/skills) | [24,743](https://api.github.com/repos/anthropics/skills) | 17 | 2026-12-25 |
+| [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) | [126,750](https://api.github.com/repos/addyosmani/agent-skills) | [13,182](https://api.github.com/repos/addyosmani/agent-skills) | 26 | 2026-12-25 |
+| [heygen-com/hyperframes](https://github.com/heygen-com/hyperframes) | [113,808](https://api.github.com/repos/heygen-com/hyperframes) | [10,777](https://api.github.com/repos/heygen-com/hyperframes) | 4 | 2026-12-25 |
+| [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills) | [68,452](https://api.github.com/repos/coreyhaines31/marketingskills) | [10,259](https://api.github.com/repos/coreyhaines31/marketingskills) | 15 | 2026-12-25 |
+| [K-Dense-AI/scientific-agent-skills](https://github.com/K-Dense-AI/scientific-agent-skills) | [61,724](https://api.github.com/repos/K-Dense-AI/scientific-agent-skills) | [5,375](https://api.github.com/repos/K-Dense-AI/scientific-agent-skills) | 22 | 2026-12-25 |
+| [vercel-labs/agent-browser](https://github.com/vercel-labs/agent-browser) | [56,833](https://api.github.com/repos/vercel-labs/agent-browser) | [3,921](https://api.github.com/repos/vercel-labs/agent-browser) | 1 | 2026-12-25 |
+| [vercel-labs/skills](https://github.com/vercel-labs/skills) | [45,070](https://api.github.com/repos/vercel-labs/skills) | [4,098](https://api.github.com/repos/vercel-labs/skills) | 1 | 2026-12-25 |
+| [wshobson/agents](https://github.com/wshobson/agents) | [44,116](https://api.github.com/repos/wshobson/agents) | [4,663](https://api.github.com/repos/wshobson/agents) | 23 | 2026-12-25 |
+| [github/awesome-copilot](https://github.com/github/awesome-copilot) | [42,434](https://api.github.com/repos/github/awesome-copilot) | [5,640](https://api.github.com/repos/github/awesome-copilot) | 13 | 2026-12-25 |
+| [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills) | [36,369](https://api.github.com/repos/vercel-labs/agent-skills) | [3,200](https://api.github.com/repos/vercel-labs/agent-skills) | 6 | 2026-12-25 |
+| [googleworkspace/cli](https://github.com/googleworkspace/cli) | [32,932](https://api.github.com/repos/googleworkspace/cli) | [2,065](https://api.github.com/repos/googleworkspace/cli) | 7 | 2026-12-25 |
+| [GoogleChrome/modern-web-guidance](https://github.com/GoogleChrome/modern-web-guidance) | [31,735](https://api.github.com/repos/GoogleChrome/modern-web-guidance) | [1,423](https://api.github.com/repos/GoogleChrome/modern-web-guidance) | 1 | 2026-12-25 |
+| [openai/skills](https://github.com/openai/skills) | [30,792](https://api.github.com/repos/openai/skills) | [2,216](https://api.github.com/repos/openai/skills) | 5 | 2026-12-25 |
+| [huggingface/skills](https://github.com/huggingface/skills) | [11,564](https://api.github.com/repos/huggingface/skills) | [838](https://api.github.com/repos/huggingface/skills) | 9 | 2026-12-25 |
+| [remotion-dev/skills](https://github.com/remotion-dev/skills) | [10,244](https://api.github.com/repos/remotion-dev/skills) | [1,173](https://api.github.com/repos/remotion-dev/skills) | 1 | 2026-12-25 |
+| [trailofbits/skills](https://github.com/trailofbits/skills) | [9,156](https://api.github.com/repos/trailofbits/skills) | [813](https://api.github.com/repos/trailofbits/skills) | 8 | 2026-12-25 |
+| [expo/skills](https://github.com/expo/skills) | [4,462](https://api.github.com/repos/expo/skills) | [305](https://api.github.com/repos/expo/skills) | 4 | 2026-12-25 |
+| [cloudflare/skills](https://github.com/cloudflare/skills) | [3,784](https://api.github.com/repos/cloudflare/skills) | [402](https://api.github.com/repos/cloudflare/skills) | 2 | 2026-12-25 |
 
 </details>
 
