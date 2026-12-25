@@ -1,7 +1,10 @@
 import unittest
 from datetime import datetime, timezone
+from pathlib import Path
 from scripts.intake_retry_queue import (MAX_BATCH, MAX_RETRIES, PREFIX, REPO,
                                         artifacts, plan, receipt, parse_artifact)
+
+ROOT = Path(__file__).resolve().parents[1]
 
 HEAD = "b" * 40
 BASE = "a" * 40
@@ -205,3 +208,9 @@ class QueueTests(unittest.TestCase):
         batch = plan(read, NOW, discover=True)
         self.assertEqual(len(batch), MAX_BATCH)
         self.assertIn({"pr": 50, "head": HEAD, "attempt": 0}, batch)
+
+    def test_cancelled_intake_leaves_claim_without_terminal_receipt(self):
+        text = (ROOT / ".github/workflows/contributor-intake.yml").read_text(encoding="utf-8")
+        self.assertIn("if: ${{ !cancelled() }}", text)
+        self.assertIn("if: ${{ !cancelled() && steps.receipt.outputs.name != '' }}", text)
+        self.assertNotIn("Record safe queue outcome\n        if: always()", text)
