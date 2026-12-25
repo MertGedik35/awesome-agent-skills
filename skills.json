@@ -4785,6 +4785,26 @@
       "license": "MIT",
       "compatibility": "Requires a BeReach account, network access and an agent that connects to the remote BeReach MCP server at https://mcp.bereach.ai/mcp (Streamable HTTP, OAuth, no API key to paste). The skill has no scripts.",
       "notes": "Publisher self-submission (a cofounder of BeReach), suggested in issue #72. Entry point of a collection of six skills in the same repository (linkedin-messages, linkedin-personas, linkedin-voice, cold-email, bereach-setup). BeReach is a paid service with a 14-day free trial, then pay as you go from 20 EUR or Pro at 99 EUR a month. Search descriptions and approved messages go to the hosted BeReach service. Nothing is sent without an explicit yes for each batch. Runtime behavior has not been independently verified."
+    },
+    {
+      "id": "al-global-org/martllm-claude-plugin@martllm-generate-image",
+      "name": "martllm-generate-image",
+      "description": "Generate an image from a text prompt through MartLLM, one API key across a catalog of image models, with a price quote before the call and an optional per-call cost ceiling.",
+      "category": "media",
+      "source": {
+        "repository": "AL-Global-Org/martllm-claude-plugin",
+        "repository_url": "https://github.com/AL-Global-Org/martllm-claude-plugin",
+        "skill_path": "plugins/martllm/skills/martllm-generate-image",
+        "skill_url": "https://github.com/AL-Global-Org/martllm-claude-plugin/blob/main/plugins/martllm/skills/martllm-generate-image/SKILL.md",
+        "ref": "main",
+        "verified_blob_sha": "2dda4f32391bde591f4d1540457b6eb7edc19492",
+        "verified_on": "2026-12-25",
+        "verified_commit_sha": "6cebdcf198e48f0b6da057dbe3cf1ae9d5d97301"
+      },
+      "publisher_type": "first-party",
+      "license": "MIT",
+      "compatibility": "Requires network access, a MartLLM account and an API key; generation is metered and prepaid, there is no free credit and the smallest top-up is $5. No runtime beyond curl. Model choice, price quote and job polling all happen over HTTPS against api.martllm.com.",
+      "notes": "Static review only, not independently run. The skill spends money: it quotes first and states the price, and the API accepts a max_cost ceiling so a call cannot bill above it. The catalog spans 287 image and 572 video output models counted on 2026-12-25, so a model id may disappear as offers change; list_models is the authority, not the doc examples. Note on overlap: this repo's umbrella `uberllm` skill (from AL-Global-Org/martllm) is already listed in this category. This entry is the narrow single-capability skill instead of the umbrella: one job, one manifest, so an agent can pick it without loading the whole product surface. If you would rather have one row per product, drop this one rather than the umbrella."
     }
   ],
   "sources": [
@@ -5002,6 +5022,11 @@
       "repository": "bereach-ai/linkedin-prospecting-skills",
       "repository_license": "MIT",
       "license_url": "https://github.com/bereach-ai/linkedin-prospecting-skills/blob/main/LICENSE"
+    },
+    {
+      "repository": "AL-Global-Org/martllm-claude-plugin",
+      "repository_license": "MIT",
+      "license_url": "https://github.com/AL-Global-Org/martllm-claude-plugin/blob/main/LICENSE"
     }
   ]
 }
