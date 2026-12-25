@@ -4504,6 +4504,18 @@
         "repository": "tszones/heroui-editor",
         "skill_path": "skills/heroui-editor"
       }
+    },
+    {
+      "skill_id": "sldgtr/video2skill@video2skill",
+      "commit": "a998f46a0e0a623556bd2933075071a5f57fcb63",
+      "manifest_blob": "21e1244e36332654060000e0dee6fa224d2b1150",
+      "directory_tree": "e5910be3762e21223d176d76eac67c9abc40a7f3",
+      "declared_version": null,
+      "observed_on": "2026-12-25",
+      "source": {
+        "repository": "sldgtr/video2skill",
+        "skill_path": "skills/video2skill"
+      }
     }
   ]
 }
