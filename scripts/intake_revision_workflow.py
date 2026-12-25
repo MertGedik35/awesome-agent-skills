@@ -12,7 +12,8 @@ from .intake_approval import digest
 from .intake_bound_approval import bind_payload
 from .intake_candidate_revision import (
     canonical_request, prepare_revision, patch_digest, candidate_diff_base,
-    inspect_revised_skills, revised_catalog)
+    inspect_revised_skills, revised_catalog, require_maintainer_candidate,
+    require_original_pins)
 from .intake_git_backend import GitBackend
 from .intake_git_reconcile import reconcile_git
 from .intake_github import live_metadata, gh_request
@@ -59,13 +60,16 @@ def reconstruct(root, request, metadata, contributor):
     request = canonical_request(request)
     if "candidate_sha" not in request:
         raise ValueError("Published candidate SHA required")
+    if request.get("candidate_pr") is None:
+        raise ValueError("Published candidate PR required")
     if "observed_on" not in request:
         raise ValueError("Observation date required")
     today = request["observed_on"]
     ancestor, current, _ = reconcile_git(
         root, request["base_sha"], request["original_head_sha"], today)
+    original_catalog = git_json(root, request["original_head_sha"], "skills.json")
     original_ids = plan(git_json(root, ancestor, "skills.json"),
-                        git_json(root, request["original_head_sha"], "skills.json"),
+                        original_catalog,
                         base_sha=ancestor, head_sha=request["original_head_sha"],
                         observed_on=today)["skill_ids"]
     candidate_sha = request["candidate_sha"]
@@ -74,6 +78,7 @@ def reconstruct(root, request, metadata, contributor):
                   candidate_diff_base(parents), candidate_sha)
     previous_files = candidate_files(root, candidate_sha)
     candidate_catalog = git_json(root, candidate_sha, "skills.json")
+    require_original_pins(original_catalog, candidate_catalog, original_ids)
     candidate_revisions = git_json(root, candidate_sha, "evidence/revisions.json")
     main_revisions = git_json(root, request["base_sha"], "evidence/revisions.json")
     known = {record["skill_id"] for record in main_revisions["records"]}
@@ -84,6 +89,7 @@ def reconstruct(root, request, metadata, contributor):
             "contributor": contributor, "original_open": True, "candidate_sha": candidate_sha}
     if request.get("candidate_pr") is not None:
         candidate_meta = live_metadata(REPO, request["candidate_pr"])
+        require_maintainer_candidate(request["original_pr"], REPO, candidate_meta)
         live["candidate_pr"] = request["candidate_pr"]
         live["candidate_open"] = True
         if candidate_meta["head_sha"] != candidate_sha:
@@ -145,12 +151,19 @@ def main():
     if request.get("candidate_pr") is None or "candidate_sha" not in request:
         parser.error("Published candidate PR and SHA required")
     candidate_meta = live_metadata(REPO, request["candidate_pr"])
+    require_maintainer_candidate(request["original_pr"], REPO, candidate_meta)
     if candidate_meta["head_sha"] != request["candidate_sha"]:
         parser.error("Candidate revision changed")
     git(root, "fetch", "--no-tags", "--no-recurse-submodules", "origin",
         f"refs/pull/{request['candidate_pr']}/head")
     if git(root, "rev-parse", "FETCH_HEAD").decode("ascii").strip() != request["candidate_sha"]:
         parser.error("Candidate revision changed")
+    ancestry = subprocess.run(
+        ["git", "--no-replace-objects", "merge-base", "--is-ancestor",
+         request["original_head_sha"], request["candidate_sha"]],
+        cwd=root, capture_output=True, timeout=60)
+    if ancestry.returncode != 0:
+        parser.error("Candidate is not descended from the original contribution")
     contributor = contributor_login(REPO, request["original_pr"])
     result = reconstruct(root, request, metadata, contributor)
     if result["decision_digest"] != approved:

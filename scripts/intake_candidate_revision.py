@@ -169,6 +169,41 @@ def require_date(value):
     return value
 
 
+def require_maintainer_candidate(original_pr, repository, metadata):
+    """Bind a revision source to this repository's maintainer candidate branch."""
+    if type(original_pr) is not int or original_pr < 1:
+        raise ValueError("Invalid original PR")
+    repo, _ = source_location(repository, "metadata")
+    if not isinstance(metadata, dict):
+        raise ValueError("Candidate PR is not bound to this contribution")
+    fork, _ = source_location(metadata.get("fork_repository", ""), "metadata")
+    if fork != repo:
+        raise ValueError("Candidate PR must use a maintainer branch in this repository")
+    branch = metadata.get("fork_branch")
+    prefixes = (f"maintainer/intake-{original_pr}-", f"maintainer/revision-{original_pr}-")
+    if (not isinstance(branch, str) or not branch.startswith(prefixes)
+            or not re.fullmatch(r"[A-Za-z0-9_./-]+", branch)
+            or any(part in ("", ".", "..") for part in branch.split("/"))):
+        raise ValueError("Candidate PR is not bound to this contribution")
+    return metadata
+
+
+def require_original_pins(original_catalog, candidate_catalog, skill_ids):
+    """Revision may change metadata, never the original contribution pins."""
+    original = indexed(original_catalog["skills"], "id")
+    candidate = indexed(candidate_catalog["skills"], "id")
+    for skill_id in skill_ids:
+        if skill_id not in original or skill_id not in candidate:
+            raise ValueError("Candidate is missing the original contribution")
+        before, after = original[skill_id]["source"], candidate[skill_id]["source"]
+        if (before.get("verified_commit_sha") != after.get("verified_commit_sha")
+                or before.get("verified_blob_sha") != after.get("verified_blob_sha")
+                or before.get("repository") != after.get("repository")
+                or before.get("skill_path") != after.get("skill_path")):
+            raise ValueError("Candidate pins differ from the original contribution")
+    return True
+
+
 def candidate_diff_base(parents):
     """Return the Git parent used to bound a candidate delta.
 

@@ -11,7 +11,7 @@ from .catalog import github_json
 from .contributor_intake import MAX_BYTES, parse_catalog, plan
 from .intake_candidate_revision import (
     prepare_revision, canonical_request, candidate_diff_base, inspect_revised_skills,
-    revised_catalog)
+    revised_catalog, require_maintainer_candidate, require_original_pins)
 from .intake_git_reconcile import reconcile_git
 from .intake_github import live_metadata, current_main, gh_request
 from .intake_quota import SharedQuotaGuard
@@ -101,17 +101,27 @@ def main():
         parser.error("Published candidate SHA or previous bundle required")
     if request.get("candidate_pr") is not None:
         candidate_meta = live_metadata(repository, request["candidate_pr"])
+        require_maintainer_candidate(request["original_pr"], repository, candidate_meta)
         live["candidate_pr"] = request["candidate_pr"]
         live["candidate_open"] = True
         if candidate_sha and candidate_meta["head_sha"] != candidate_sha:
             parser.error("Candidate revision changed")
+        if candidate_sha:
+            ancestor_check = subprocess.run(
+                ["git", "--no-replace-objects", "merge-base", "--is-ancestor",
+                 request["original_head_sha"], candidate_sha],
+                cwd=root, capture_output=True, timeout=60)
+            if ancestor_check.returncode != 0:
+                parser.error("Candidate is not descended from the original contribution")
     today = request.get("observed_on") or datetime.datetime.now(datetime.timezone.utc).date().isoformat()
     ancestor, _, _ = reconcile_git(
         root, request["base_sha"], request["original_head_sha"], today)
+    original_catalog = git_json(root, request["original_head_sha"], "skills.json")
     original_ids = plan(git_json(root, ancestor, "skills.json"),
-                        git_json(root, request["original_head_sha"], "skills.json"),
+                        original_catalog,
                         base_sha=ancestor, head_sha=request["original_head_sha"],
                         observed_on=today)["skill_ids"]
+    require_original_pins(original_catalog, candidate_catalog, original_ids)
     base_catalog = git_json(root, request["base_sha"], "skills.json")
     kwargs = dict(original_skill_ids=original_ids,
         live=live, base_catalog=base_catalog, candidate_catalog=candidate_catalog,
