@@ -4765,6 +4765,46 @@
       "license": "MIT",
       "compatibility": "Target app needs React 19, HeroUI v3, Tailwind CSS v4 and compatible Lexical 0.54 packages. No account, paid service or API key is required for the open-source editor. Steps use the host package manager and may run bun scripts/agent.ts from a checkout. The documented doctor command uses mutable npx heroui-editor@latest.",
       "notes": "Author-submitted by tszones, who owns tszones/heroui-editor. MIT. Optional paid HeroUI Pro components and themes exist but are not required. Setup uses mutable npx heroui-editor@latest and public guides at heroui-editor.tszones.com/llms.txt; pin package versions and prefer the reviewed commit. doctor --fix can change project files; review diffs before applying. Runtime behavior has not been independently verified."
+    },
+    {
+      "id": "tehygh-hue/anti-slop-agent-skills@saas-landing-anti-slop",
+      "name": "saas-landing-anti-slop",
+      "category": "design",
+      "description": "Rewrites or builds SaaS landing pages and hero sections without AI filler: removes buzzword headlines, gradient heroes and fabricated social proof, replacing them with one concrete promise, verifiable proof and restrained editorial design.",
+      "source": {
+        "repository": "tehygh-hue/anti-slop-agent-skills",
+        "repository_url": "https://github.com/tehygh-hue/anti-slop-agent-skills",
+        "skill_path": "skills/free/saas-landing-anti-slop",
+        "skill_url": "https://github.com/tehygh-hue/anti-slop-agent-skills/blob/main/skills/free/saas-landing-anti-slop/SKILL.md",
+        "ref": "main",
+        "verified_blob_sha": "874412eb3bf5f3b2aa2a51033dca06e83e6f2f25",
+        "verified_on": "2026-12-25",
+        "verified_commit_sha": "1fcaf35c5401d758d25f25d970d9588fcc489ee6"
+      },
+      "publisher_type": "first-party",
+      "license": "MIT",
+      "compatibility": "No external services or credentials; edits HTML, JSX or copy in the user's project.",
+      "notes": "Author submission. Static source review only; runtime behavior not independently verified."
+    },
+    {
+      "id": "tehygh-hue/anti-slop-agent-skills@show-hn-draft",
+      "name": "show-hn-draft",
+      "category": "marketing",
+      "description": "Drafts a Show HN title and maker-voice body that follow Hacker News norms: three title options, what it does, how it works, honest limitations and the feedback wanted.",
+      "source": {
+        "repository": "tehygh-hue/anti-slop-agent-skills",
+        "repository_url": "https://github.com/tehygh-hue/anti-slop-agent-skills",
+        "skill_path": "skills/free/show-hn-draft",
+        "skill_url": "https://github.com/tehygh-hue/anti-slop-agent-skills/blob/main/skills/free/show-hn-draft/SKILL.md",
+        "ref": "main",
+        "verified_blob_sha": "89c9dc3b5fbf67c1d3193983e6ea7f898d58e2d6",
+        "verified_on": "2026-12-25",
+        "verified_commit_sha": "1fcaf35c5401d758d25f25d970d9588fcc489ee6"
+      },
+      "publisher_type": "first-party",
+      "license": "MIT",
+      "compatibility": "No external services or credentials; plain Markdown output.",
+      "notes": "Author submission. Static source review only; runtime behavior not independently verified."
     }
   ],
   "sources": [
@@ -4977,6 +5017,11 @@
       "repository": "tszones/heroui-editor",
       "repository_license": "MIT",
       "license_url": "https://github.com/tszones/heroui-editor/blob/main/LICENSE"
+    },
+    {
+      "repository": "tehygh-hue/anti-slop-agent-skills",
+      "repository_license": "MIT",
+      "license_url": "https://github.com/tehygh-hue/anti-slop-agent-skills/blob/main/LICENSE"
     }
   ]
 }
