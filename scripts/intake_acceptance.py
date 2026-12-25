@@ -1,4 +1,8 @@
 """Risk-based intake classification. Never authorizes publication or merge."""
+import argparse
+import json
+from pathlib import Path
+
 from .intake_static_signals import RULES
 
 EXCEPTIONAL_RULES = frozenset({
@@ -105,10 +109,6 @@ def classify_report(report):
 
 
 def main():
-    import argparse
-    import json
-    from pathlib import Path
-
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--report", type=Path, required=True)
     args = parser.parse_args()

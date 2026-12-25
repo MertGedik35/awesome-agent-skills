@@ -24,7 +24,7 @@ Zero signals are not a safety certification. Runtime behavior remains unverified
 ## What automation may do
 
 - Inspect, regenerate, classify, refresh after base drift, retry provider pauses, and verify exact candidate CI
-- Prepare a review packet that groups receipts by class
+- Group public-safe receipts with `python -m scripts.intake_review_packet` so routine, elevated, exceptional and blocked items can be reviewed separately
 - Keep original contributor pull requests, attribution and evidence history
 
 ## What automation may not do
