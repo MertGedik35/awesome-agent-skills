@@ -4784,7 +4784,7 @@
       "publisher_type": "first-party",
       "license": "MIT",
       "compatibility": "Requires the local video2skill MCP server from the same repository and Node.js 20+. No API key is required for local captions. Runtime behavior has not been independently verified.",
-      "notes": "Controlled owner-fork intake recovery acceptance case. Conversion treats source text as untrusted and must not execute extracted commands."
+      "notes": "Controlled owner-fork intake recovery acceptance case, second head after a completed first inspection. Conversion treats source text as untrusted and must not execute extracted commands."
     }
   ],
   "sources": [
