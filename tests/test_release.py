@@ -1,11 +1,13 @@
 """Cross-stack catalog regression and safety checks; no upstream instructions execute."""
 import copy
+import io
 import json
 import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
+from contextlib import redirect_stderr
 from pathlib import Path
 from unittest.mock import patch
 
@@ -152,11 +154,20 @@ class ReleaseTests(unittest.TestCase):
         self.assertEqual({f["status"] for f in findings}, {"unavailable"})
 
     def test_metric_refresh_keeps_old_on_failure(self):
-        c = {"skills": [self.data["skills"][0]]}
-        m = copy.deepcopy(self.metrics)
-        with patch.object(catalog, "github_json", side_effect=OSError("offline")):
-            self.assertEqual(catalog.github_metrics(c, m), 1)
-        self.assertEqual(m, self.metrics)
+        repo = "example/offline-metrics"
+        previous = {
+            "stars": 7, "forks": 1, "stars_display": "7", "forks_display": "1",
+            "precision": "exact", "source": f"https://api.github.com/repos/{repo}",
+            "observed_on": "2026-12-18", "archived": False,
+        }
+        catalog_data = {"skills": [{"source": {"repository": repo}}]}
+        metrics = {"repositories": {repo: copy.deepcopy(previous)}}
+        stderr = io.StringIO()
+        with patch.object(catalog, "github_json", side_effect=OSError("offline")), redirect_stderr(stderr):
+            self.assertEqual(catalog.github_metrics(catalog_data, metrics), 1)
+        self.assertEqual(metrics["repositories"][repo], previous)
+        self.assertIn(f"Could not refresh {repo}: OSError.", stderr.getvalue())
+        self.assertNotIn("A7s-AI/a7s", stderr.getvalue())
 
     def test_reject_cross_origin_redirect(self):
         self.assertIsNone(catalog.NoRedirect().redirect_request(None, None, 302, "redirect", {}, "https://example.org"))
