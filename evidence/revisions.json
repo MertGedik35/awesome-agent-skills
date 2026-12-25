@@ -4480,6 +4480,18 @@
         "repository": "taskade/skills",
         "skill_path": "plugins/taskade/skills/taskade-api"
       }
+    },
+    {
+      "skill_id": "tszones/heroui-editor@heroui-editor",
+      "commit": "4274d1ea281acb9ee3a0f405834b03c7954edf19",
+      "manifest_blob": "b1f0aac0fc4c6437db31b083566bc9b649e2bc3f",
+      "directory_tree": "c5a2660e36e8bc050c49017367d005f3e29db52d",
+      "declared_version": null,
+      "observed_on": "2026-12-25",
+      "source": {
+        "repository": "tszones/heroui-editor",
+        "skill_path": "skills/heroui-editor"
+      }
     }
   ]
 }
