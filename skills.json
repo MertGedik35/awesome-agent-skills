@@ -4725,6 +4725,26 @@
       "license": "MIT",
       "compatibility": "Requires a Taskade account, network access and a personal access token or an OAuth application. The skill uses no MCP server and has no scripts.",
       "notes": "Publisher self-submission. Test calls go to www.taskade.com over HTTPS with the token of the user. The skill asks for a yes before a test call that writes. A promptAgent call spends AI credits of the workspace. Signed webhooks need the Pro plan or higher. On a workspace of the Free plan, the calls of a personal access token have a daily limit. Runtime behavior has not been independently verified."
+    },
+    {
+      "id": "bereach-ai/linkedin-prospecting-skills@linkedin-outreach-method",
+      "name": "linkedin-outreach-method",
+      "description": "Run LinkedIn prospecting with an agent: pick who is worth inviting now, write invitations, first messages, follow-ups and replies in the user's voice, and measure acceptance and replies at 7 days, with one approval per batch before anything is sent.",
+      "category": "marketing",
+      "source": {
+        "repository": "bereach-ai/linkedin-prospecting-skills",
+        "repository_url": "https://github.com/bereach-ai/linkedin-prospecting-skills",
+        "skill_path": "skills/linkedin-outreach-method",
+        "skill_url": "https://github.com/bereach-ai/linkedin-prospecting-skills/blob/main/skills/linkedin-outreach-method/SKILL.md",
+        "ref": "main",
+        "verified_blob_sha": "d9c2c97049fe95d7149f1070b328c915617df07f",
+        "verified_on": "2026-12-25",
+        "verified_commit_sha": "2c4a165ec37b5a7c3cbf1d498eedaeb3d7e25045"
+      },
+      "publisher_type": "first-party",
+      "license": "MIT",
+      "compatibility": "Requires a BeReach account, network access and an agent that connects to the remote BeReach MCP server at https://mcp.bereach.ai/mcp (Streamable HTTP, OAuth, no API key to paste). The skill has no scripts.",
+      "notes": "Publisher self-submission (a cofounder of BeReach), suggested in issue #72. Entry point of a collection of six skills in the same repository (linkedin-messages, linkedin-personas, linkedin-voice, cold-email, bereach-setup). BeReach is a paid service with a 14-day free trial, then pay as you go from 20 EUR or Pro at 99 EUR a month. Search descriptions and approved messages go to the hosted BeReach service. Nothing is sent without an explicit yes for each batch. Runtime behavior has not been independently verified."
     }
   ],
   "sources": [
@@ -4927,6 +4947,11 @@
       "repository": "ztxtech/aion",
       "repository_license": "MIT",
       "license_url": "https://github.com/ztxtech/aion/blob/Orca/LICENSE"
+    },
+    {
+      "repository": "bereach-ai/linkedin-prospecting-skills",
+      "repository_license": "MIT",
+      "license_url": "https://github.com/bereach-ai/linkedin-prospecting-skills/blob/main/LICENSE"
     }
   ]
 }
