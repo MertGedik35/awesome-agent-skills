@@ -4516,6 +4516,186 @@
         "repository": "bereach-ai/linkedin-prospecting-skills",
         "skill_path": "skills/linkedin-outreach-method"
       }
+    },
+    {
+      "skill_id": "addyosmani/agent-skills@api-and-interface-design",
+      "commit": "702dac3bb2282d8c88c003acb15070e21331cd08",
+      "manifest_blob": "570ab9b81946b77ec6946d0793cf79174a93fd1f",
+      "directory_tree": "b41ea7cda97cfc5bb61ef427291749d6eb5600e3",
+      "declared_version": null,
+      "observed_on": "2026-12-25",
+      "source": {
+        "repository": "addyosmani/agent-skills",
+        "skill_path": "skills/api-and-interface-design"
+      }
+    },
+    {
+      "skill_id": "addyosmani/agent-skills@deprecation-and-migration",
+      "commit": "702dac3bb2282d8c88c003acb15070e21331cd08",
+      "manifest_blob": "ac1e80383829f741b2f50b1f643ef799a5cb98f2",
+      "directory_tree": "b19e108d0ba512dbcaa83b32c5249560e3e55a9a",
+      "declared_version": null,
+      "observed_on": "2026-12-25",
+      "source": {
+        "repository": "addyosmani/agent-skills",
+        "skill_path": "skills/deprecation-and-migration"
+      }
+    },
+    {
+      "skill_id": "addyosmani/agent-skills@performance-optimization",
+      "commit": "702dac3bb2282d8c88c003acb15070e21331cd08",
+      "manifest_blob": "f0f266ca3f07f012718876d7575adecedd10de44",
+      "directory_tree": "55c34ac83fbc856356106a639495c408cfba2da2",
+      "declared_version": null,
+      "observed_on": "2026-12-25",
+      "source": {
+        "repository": "addyosmani/agent-skills",
+        "skill_path": "skills/performance-optimization"
+      }
+    },
+    {
+      "skill_id": "addyosmani/agent-skills@security-and-hardening",
+      "commit": "702dac3bb2282d8c88c003acb15070e21331cd08",
+      "manifest_blob": "03e427de05f2780d7b4618542be9ed1c03ea84a9",
+      "directory_tree": "a15aacb706c53726989d400277d6d68e803fa980",
+      "declared_version": null,
+      "observed_on": "2026-12-25",
+      "source": {
+        "repository": "addyosmani/agent-skills",
+        "skill_path": "skills/security-and-hardening"
+      }
+    },
+    {
+      "skill_id": "addyosmani/agent-skills@spec-driven-development",
+      "commit": "702dac3bb2282d8c88c003acb15070e21331cd08",
+      "manifest_blob": "f2388adb6343a5fce6d634510b4d7d1190f6ac8c",
+      "directory_tree": "04dedb0f128b2839f0224a784769f9804de406dd",
+      "declared_version": null,
+      "observed_on": "2026-12-25",
+      "source": {
+        "repository": "addyosmani/agent-skills",
+        "skill_path": "skills/spec-driven-development"
+      }
+    },
+    {
+      "skill_id": "addyosmani/agent-skills@test-driven-development",
+      "commit": "702dac3bb2282d8c88c003acb15070e21331cd08",
+      "manifest_blob": "1c0ff2efc21f4a9bd91c17ae45ee669787235826",
+      "directory_tree": "889bcaa2792aef816671ea4e52bc313a8542c0c4",
+      "declared_version": null,
+      "observed_on": "2026-12-25",
+      "source": {
+        "repository": "addyosmani/agent-skills",
+        "skill_path": "skills/test-driven-development"
+      }
+    },
+    {
+      "skill_id": "heygen-com/hyperframes@figma",
+      "commit": "8639216b151c2ccf8a173b0a13d7c1a5e4d3034c",
+      "manifest_blob": "e08a45ce67d1ae99ffbed32987a7b504d9aca226",
+      "directory_tree": "a3fc04ca5681a0e1d9eb80ce4f99851ff64b550f",
+      "declared_version": null,
+      "observed_on": "2026-12-25",
+      "source": {
+        "repository": "heygen-com/hyperframes",
+        "skill_path": "skills/figma"
+      }
+    },
+    {
+      "skill_id": "heygen-com/hyperframes@slideshow",
+      "commit": "8639216b151c2ccf8a173b0a13d7c1a5e4d3034c",
+      "manifest_blob": "b14607e1ecd0d63e9067a44a790b0faf76bdd3aa",
+      "directory_tree": "b6eff9a7e087a4b6e259cdeebe204dbd6ba2d8fd",
+      "declared_version": null,
+      "observed_on": "2026-12-25",
+      "source": {
+        "repository": "heygen-com/hyperframes",
+        "skill_path": "skills/slideshow"
+      }
+    },
+    {
+      "skill_id": "mattpocock/skills@domain-modeling",
+      "commit": "688f28b1fffc493a91d0d92f4a41ec1a8a853194",
+      "manifest_blob": "bf06c98006c3f43b739b7ae0a16f7a427e789392",
+      "directory_tree": "90d03a77a5adb39531a69455cbf1f9bf7ef4fcd1",
+      "declared_version": null,
+      "observed_on": "2026-12-25",
+      "source": {
+        "repository": "mattpocock/skills",
+        "skill_path": "skills/engineering/domain-modeling"
+      }
+    },
+    {
+      "skill_id": "wshobson/agents@airflow-dag-patterns",
+      "commit": "6bd882757248cbe78282d8625b61fec169bf3045",
+      "manifest_blob": "46f7e4a1fff908832df88ffd6ba95fcd6ba63b8b",
+      "directory_tree": "bde8a3a6cdae1c4f294608e2f8a8b019e13eb127",
+      "declared_version": null,
+      "observed_on": "2026-12-25",
+      "source": {
+        "repository": "wshobson/agents",
+        "skill_path": "plugins/data-engineering/skills/airflow-dag-patterns"
+      }
+    },
+    {
+      "skill_id": "wshobson/agents@dbt-transformation-patterns",
+      "commit": "6bd882757248cbe78282d8625b61fec169bf3045",
+      "manifest_blob": "9ee6a96b947cb260a14ad51ae85fec4da13073f0",
+      "directory_tree": "f4b8e9d138422f1839af689e3d4f1744f5db1184",
+      "declared_version": null,
+      "observed_on": "2026-12-25",
+      "source": {
+        "repository": "wshobson/agents",
+        "skill_path": "plugins/data-engineering/skills/dbt-transformation-patterns"
+      }
+    },
+    {
+      "skill_id": "wshobson/agents@nodejs-backend-patterns",
+      "commit": "6bd882757248cbe78282d8625b61fec169bf3045",
+      "manifest_blob": "516bae620afc0afa257fed08e3def7549e6a33fb",
+      "directory_tree": "866412c7f65d88809db07ca4470c30cc287745ad",
+      "declared_version": null,
+      "observed_on": "2026-12-25",
+      "source": {
+        "repository": "wshobson/agents",
+        "skill_path": "plugins/javascript-typescript/skills/nodejs-backend-patterns"
+      }
+    },
+    {
+      "skill_id": "wshobson/agents@rust-async-patterns",
+      "commit": "6bd882757248cbe78282d8625b61fec169bf3045",
+      "manifest_blob": "2f054a194946a99542efd937a2eaa3ec55b27ff7",
+      "directory_tree": "13ae57c1969eff1d923c9808e1223b88e0cdd8e4",
+      "declared_version": null,
+      "observed_on": "2026-12-25",
+      "source": {
+        "repository": "wshobson/agents",
+        "skill_path": "plugins/systems-programming/skills/rust-async-patterns"
+      }
+    },
+    {
+      "skill_id": "wshobson/agents@screen-reader-testing",
+      "commit": "6bd882757248cbe78282d8625b61fec169bf3045",
+      "manifest_blob": "40995c35fad5fe30d6c118bae06d41c66344ef00",
+      "directory_tree": "4072fa9b2d5ba98b6387976ce7ed8e5d2339bae8",
+      "declared_version": null,
+      "observed_on": "2026-12-25",
+      "source": {
+        "repository": "wshobson/agents",
+        "skill_path": "plugins/accessibility-compliance/skills/screen-reader-testing"
+      }
+    },
+    {
+      "skill_id": "wshobson/agents@spark-optimization",
+      "commit": "6bd882757248cbe78282d8625b61fec169bf3045",
+      "manifest_blob": "40330df7ec5f1197d6b40d1f01e3b58dfa181063",
+      "directory_tree": "84c5fb5be3dc9b75a86c963e32e1a52d65f960a0",
+      "declared_version": null,
+      "observed_on": "2026-12-25",
+      "source": {
+        "repository": "wshobson/agents",
+        "skill_path": "plugins/data-engineering/skills/spark-optimization"
+      }
     }
   ]
 }
