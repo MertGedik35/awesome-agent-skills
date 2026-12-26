@@ -7,6 +7,11 @@ import json
 import re
 from pathlib import Path
 
+if __package__:
+    from .intake_privacy import require_public_metadata
+else:
+    from intake_privacy import require_public_metadata
+
 SHA = re.compile(r"[0-9a-f]{40}")
 MAX_BYTES = 16 * 1024 * 1024
 
@@ -63,6 +68,7 @@ def plan(base, proposed, *, base_sha, head_sha, observed_on):
         if any(new.get(k) != v for k, v in old.items()):
             raise ValueError("Existing records changed or removed")
         additions[collection] = [new[k] for k in sorted(new.keys() - old.keys())]
+    require_public_metadata(additions["skills"] + additions["sources"])
     if not additions["skills"]:
         raise ValueError("No new skills")
     used = {s["source"]["repository"] for s in additions["skills"]}

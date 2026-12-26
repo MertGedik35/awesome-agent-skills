@@ -16,3 +16,12 @@ class HistoryTests(unittest.TestCase):
     def test_schema_migration_rejected(self):
         with self.assertRaises(ValueError):
             check_history(self.doc(),{"schema_version":"2.0.0","records":[]})
+
+    def test_requirements_history_is_append_only(self):
+        original = {"schema_version": "0.1.0", "records": [{"skill_id": "owner/repo@skill",
+                    "requirements": [{"capability": "runtime.example", "necessity": "conditional"}]}]}
+        append = {"schema_version": "0.1.0", "records": original["records"] + [{"skill_id": "other/repo@skill"}]}
+        check_history(original, append)
+        removed = {"schema_version": "0.1.0", "records": []}
+        with self.assertRaises(ValueError):
+            check_history(original, removed)
