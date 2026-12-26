@@ -4797,14 +4797,14 @@
         "skill_path": "skills/itwalks",
         "skill_url": "https://github.com/abdumutalipabay0/itwalks/blob/main/skills/itwalks/SKILL.md",
         "ref": "main",
-        "verified_blob_sha": "45db73a5e9888f35729e9c7370f70499fcd3f716",
-        "verified_on": "2026-12-25",
-        "verified_commit_sha": "21ce6bf6cd87112a52b366c6b6daaebc11c3b523"
+        "verified_blob_sha": "f902bf99c17415c4c1b5cd72540e2e4c50268d1d",
+        "verified_on": "2026-12-26",
+        "verified_commit_sha": "cdd3eca985614877cfb59f0d41da35d06836da11"
       },
       "publisher_type": "first-party",
       "license": "MIT",
-      "compatibility": "Needs uv, or Python 3.11 or newer with mujoco, numpy and pillow. ffmpeg is optional, for the video. No account, API key or GPU.",
-      "notes": "Author-submitted. Runs local Python scripts and writes a result folder. The exam command executes the controller file it is given, so review files from strangers first. Simulation only: no robot has been built from it yet."
+      "compatibility": "Needs uv, or Python 3.11 or newer with the packages of scripts/requirements.txt. ffmpeg is optional, for the video. No account, API key or GPU.",
+      "notes": "Author-submitted. Listed in the MIT CSAIL survey of AI for 3D modeling and robotics (case R171). Runs local Python scripts and writes a result folder. Packages are pinned with hashes. The exam command runs a controller file only with --trust; review files from strangers first. Simulation stage."
     }
   ],
   "sources": [
