@@ -4,6 +4,7 @@ import hashlib
 from .revision_source import checked_sha, source_location
 from .review_public_evidence import review_text
 from .intake_static_signals import operational_signals, inspection_disclaimer
+from .intake_binary_evidence import budget_evidence, inspect_binary_bytes
 
 MAX_BLOB_BYTES = 256 * 1024
 MAX_TOTAL_BYTES = 2 * 1024 * 1024
@@ -33,11 +34,12 @@ def review_inventory(repository, files, request):
     remaining = MAX_TOTAL_BYTES
     for entry in files:
         item = {"path": entry["path"], "blob": entry["blob"]}
-        if entry["size"] > min(MAX_BLOB_BYTES, remaining):
+        limit = min(MAX_BLOB_BYTES, remaining)
+        if entry["size"] > limit:
             item["status"] = "unreviewed_budget"
+            item["binary_evidence"] = budget_evidence(entry["size"], limit)
         else:
-            raw = verified_blob(repository, entry["blob"], request,
-                                limit=min(MAX_BLOB_BYTES, remaining))
+            raw = verified_blob(repository, entry["blob"], request, limit=limit)
             if len(raw) != entry["size"]:
                 raise ValueError("Inventory size mismatch")
             remaining -= len(raw)
@@ -45,9 +47,13 @@ def review_inventory(repository, files, request):
                 decoded = raw.decode("utf-8")
             except UnicodeDecodeError:
                 item["status"] = "unreviewed_binary"
+                item["binary_evidence"] = inspect_binary_bytes(
+                    raw, declared_path=entry["path"])
             else:
                 if "\x00" in decoded:
                     item["status"] = "unreviewed_binary"
+                    item["binary_evidence"] = inspect_binary_bytes(
+                        raw, declared_path=entry["path"])
                 else:
                     privacy = review_text(decoded)
                     item["status"] = "privacy_review_required" if privacy else "static_review"
