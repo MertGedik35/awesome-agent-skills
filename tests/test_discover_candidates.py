@@ -91,9 +91,75 @@ class DiscoveryTests(unittest.TestCase):
 
     def test_missing_license_blocks(self):
         self.data["/repos/"+self.repo+"/git/trees/"+"b"*40]["tree"].pop()
-        row = self.run_discovery()["candidates"][0]
+        report = self.run_discovery()
+        row = report["candidates"][0]
         self.assertEqual(row["status"], "blocked")
         self.assertIn("license_unknown", row["reasons"])
+        self.assertTrue(report["complete"])
+        self.assertEqual(report["incomplete"], 0)
+
+    def _failing_blob_request(self, blob, error):
+        attempts = []
+
+        def request(path):
+            self.calls.append(path)
+            if path.endswith("/git/blobs/" + blob):
+                attempts.append(path)
+                raise error
+            return self.data[path]
+
+        return request, attempts
+
+    def test_manifest_timeout_is_incomplete_not_complete(self):
+        request, attempts = self._failing_blob_request(self.blob, TimeoutError("timeout"))
+        report = discover(self.catalog, [self.repo], request, "2026-12-26")
+        row = report["candidates"][0]
+        self.assertEqual(row["status"], "blocked")
+        self.assertEqual(row["reasons"], ["candidate_inspection_incomplete"])
+        self.assertFalse(report["complete"])
+        self.assertEqual(report["incomplete"], 1)
+        self.assertEqual(report["deferred"], 0)
+        self.assertEqual(report["failures"], [])
+        self.assertEqual(len(attempts), 2)
+
+    def test_license_retry_exhaustion_is_incomplete(self):
+        license_blob = next(path.rsplit("/", 1)[1] for path in self.data
+                            if "/git/blobs/" in path and not path.endswith(self.blob))
+        request, attempts = self._failing_blob_request(license_blob, TimeoutError("timeout"))
+        report = discover(self.catalog, [self.repo], request, "2026-12-26")
+        self.assertEqual(report["candidates"][0]["reasons"], ["candidate_inspection_incomplete"])
+        self.assertFalse(report["complete"])
+        self.assertEqual(report["incomplete"], 1)
+        self.assertEqual(len(attempts), 2)
+
+    def test_partial_inspection_keeps_successful_candidate(self):
+        other = b"---\nname: other\ndescription: Second fixture\n---\nUse local text."
+        other_blob = sha_blob(other)
+        other_tree = "d" * 40
+        tree = self.data["/repos/"+self.repo+"/git/trees/"+"b"*40+"?recursive=1"]["tree"]
+        tree.append({"path": "other", "type": "tree", "mode": "040000", "sha": other_tree})
+        tree.append({"path": "other/SKILL.md", "type": "blob", "mode": "100644", "sha": other_blob})
+        self.data["/repos/"+self.repo+"/git/trees/"+other_tree] = {
+            "sha": other_tree, "truncated": False,
+            "tree": [{"path": "SKILL.md", "type": "blob", "mode": "100644", "sha": other_blob}]}
+        self.data["/repos/"+self.repo+"/git/blobs/"+other_blob] = {
+            "sha": other_blob, "size": len(other), "encoding": "base64",
+            "content": base64.b64encode(other).decode()}
+
+        def request(path):
+            self.calls.append(path)
+            if path.endswith("/git/blobs/" + other_blob):
+                raise TimeoutError("timeout")
+            return self.data[path]
+
+        report = discover(self.catalog, [self.repo], request, "2026-12-26")
+        statuses = {(row.get("skill_path"), row["status"], tuple(row["reasons"]))
+                    for row in report["candidates"]}
+        self.assertIn(("skills", "human_review_required", ()), statuses)
+        self.assertTrue(any(row["reasons"] == ["candidate_inspection_incomplete"]
+                            for row in report["candidates"]))
+        self.assertFalse(report["complete"])
+        self.assertEqual(report["incomplete"], 1)
 
     def test_root_and_link_not_admitted(self):
         tree = self.data["/repos/"+self.repo+"/git/trees/"+"b"*40+"?recursive=1"]["tree"]

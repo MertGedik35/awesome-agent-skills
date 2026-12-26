@@ -201,10 +201,14 @@ def discover(catalog, repositories, request, observed_on, *, request_budget=200,
             row["status"] = "blocked"
             if "qualified_id_collision" not in row["reasons"]:
                 row["reasons"].append("qualified_id_collision")
+    incomplete = sum(1 for row in results
+                     if "candidate_inspection_incomplete" in row.get("reasons", []))
     return {"schema_version": "1.0.0", "observed_on": observed_on,
             "authorized_repository_seeds": len(repos), "existing_paths_skipped": skipped,
             "candidates": results, "failures": failures, "deferred": deferred,
-            "complete": not failures and deferred == 0, "requests": transport.requests,
+            "incomplete": incomplete,
+            "complete": not failures and deferred == 0 and incomplete == 0,
+            "requests": transport.requests,
             "cache_hits": transport.cache_hits, "pause_reason": transport.pause.reason if transport.pause else None,
             "runtime_verified": False, "publication_authorized": False, "merge_authorized": False}
 
