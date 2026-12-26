@@ -54,9 +54,10 @@ Clone the catalog, then run `python scripts/catalog.py search --help` with Pytho
 ```bash
 python scripts/catalog.py search --query "go concurrency" --category languages --json
 python scripts/catalog.py compare mattpocock/skills@code-review getsentry/skills@code-review
+python scripts/catalog.py compare --include-requirements tszones/heroui-editor@heroui-editor wshobson/agents@godot-gdscript-patterns
 ```
 
-The comparison returns structured evidence and flags duplicate IDs, same-name installation collisions, overlapping categories, and archived sources. These are review prompts, not a claim that different names cannot conflict. Check the host's existing skill inventory, instruction priority, capability overlap, permissions and dependencies before enabling anything. A category can contain complementary skills.
+The comparison returns structured evidence and flags duplicate IDs, same-name installation collisions, overlapping categories, and archived sources. These are review prompts, not a claim that different names cannot conflict. Check the host's existing skill inventory, instruction priority, capability overlap, permissions and dependencies before enabling anything. A category can contain complementary skills. The optional `--include-requirements` flag reads only selected evidence buckets and exposes exact-pin static observations, including conditions. It leaves host compatibility unknown; missing or historical/unmatched records do not establish that requirements are absent. Existing compare output is unchanged without the flag.
 
 Each entry now records a verified upstream commit SHA in addition to its manifest blob SHA. Compare links to the observed revision for reference; verify the entire selected directory, including symlinks and nested files, before copying or enabling it. A pinned manifest alone cannot attest to the remaining files. Re-check the current source when new versions are needed.
 

@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import collections
 import html
+import hashlib
 import datetime as dt
 import json
 import os
@@ -27,14 +28,18 @@ SHA = re.compile(r"^[a-f0-9]{40}$")
 DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 
-def load(path):
+def decode_json(raw):
     def unique_pairs(pairs):
         result = {}
         for key, value in pairs:
             check(key not in result, f"Duplicate JSON key: {key}")
             result[key] = value
         return result
-    return json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique_pairs)
+    return json.loads(raw, object_pairs_hook=unique_pairs)
+
+
+def load(path):
+    return decode_json(path.read_text(encoding="utf-8"))
 
 
 def save(path, obj):
@@ -53,6 +58,50 @@ def valid_date(value):
         return isinstance(value, str) and bool(DATE.fullmatch(value)) and dt.date.fromisoformat(value) <= dt.datetime.now(dt.timezone.utc).date()
     except ValueError:
         return False
+
+
+def selected_requirements(skills, index_dir):
+    """Read only shortlisted evidence buckets; never infer host compatibility."""
+    routes = load(index_dir / "routes.json")
+    check(routes.get("schema_version") == "1.0.0"
+          and routes.get("partition") == "sha256-utf8-prefix-2", "Unsupported evidence routes")
+    cached = {}
+    results = {}
+    for skill in skills:
+        sid, source = skill["id"], skill["source"]
+        name = hashlib.sha256(sid.encode("utf-8")).hexdigest()[:2] + ".json"
+        check(routes["skills"].get(sid) == name, "Missing or invalid evidence route: " + sid)
+        if name not in cached:
+            raw = (index_dir / name).read_bytes()
+            check(hashlib.sha256(raw).hexdigest() == routes["bucket_sha256"].get(name),
+                  "Evidence bucket digest mismatch: " + name)
+            bucket = decode_json(raw)
+            check(bucket.get("schema_version") == "1.0.0", "Unsupported evidence bucket")
+            cached[name] = bucket["skills"]
+        entry = cached[name][sid]
+        commit = source["verified_commit_sha"]
+        trees = {r["directory_tree"] for r in entry["revisions"]
+                 if r["skill_id"] == sid and r["commit"] == commit
+                 and r["manifest_blob"] == source["verified_blob_sha"]
+                 and r.get("source", {}).get("repository", "").lower() == source["repository"].lower()
+                 and r.get("source", {}).get("skill_path") == source["skill_path"]}
+        check(len(trees) <= 1, "Ambiguous pinned directory tree: " + sid)
+        check(all(isinstance(t, str) and SHA.fullmatch(t) for t in trees), "Invalid pinned directory tree: " + sid)
+        observations = entry.get("requirements", [])
+        current = [r for r in observations if r["skill_id"] == sid and r["commit"] == commit
+                   and r["directory_tree"] in trees]
+        for record in current:
+            check(all(item["source_path"] != "SKILL.md" or item["source_blob"] == source["verified_blob_sha"]
+                      for item in record["requirements"]), "Requirements manifest blob mismatch: " + sid)
+        # Retain all matching observations, including disagreements. Do not use
+        # old or unbound observations as requirements for the selected pin.
+        results[sid] = {
+            "commit": commit, "directory_tree": next(iter(trees), None),
+            "status": "recorded" if current else ("historical-or-unmatched" if observations else "unavailable"),
+            "observations": current, "unmatched_observation_count": len(observations) - len(current),
+            "host_compatibility": "unknown", "runtime_verified": False,
+        }
+    return results
 
 
 def count_metric(obj, field):
@@ -412,6 +461,8 @@ def main():
     sub.add_parser("refresh-github", help="Refresh repository-level stars/forks; retain failed snapshots")
     compare = sub.add_parser("compare", help="Inspect selected skills and flag potential overlap (no installation)")
     compare.add_argument("ids", nargs="+")
+    compare.add_argument("--include-requirements", action="store_true",
+                         help="Read exact-pin source observations from the selective evidence index")
     q = sub.add_parser("search", help="Search by text and filter by category")
     q.add_argument("--query", default="")
     q.add_argument("--category")
@@ -443,8 +494,14 @@ def main():
             skill["verified_manifest_url"] = f"https://github.com/{src['repository']}/blob/{src['verified_commit_sha']}/{src['skill_path']}/SKILL.md"
             if (skill["metrics"]["repository"] or {}).get("archived"):
                 warnings.append(f"Archived source: {skill['id']}")
-        print(json.dumps({"skills": selected, "warnings": warnings,
-                          "status": "review-required", "note": "Compatibility and conflicts require host-specific review; no files installed."}, indent=2, ensure_ascii=False))
+        result = {"skills": selected, "warnings": warnings,
+                  "status": "review-required", "note": "Compatibility and conflicts require host-specific review; no files installed."}
+        if args.include_requirements:
+            result["requirements_evidence"] = selected_requirements(selected, ROOT / "evidence/index")
+            result["requirements_note"] = ("Static observations may be partial. Missing or unmatched records are unknown; "
+                                           "evaluate conditions against actual host capabilities and authorization. "
+                                           "No compatibility or runtime verdict is computed.")
+        print(json.dumps(result, indent=2, ensure_ascii=False))
         return 0
     if args.command == "search":
         check(args.limit > 0, "Limit must be positive")
