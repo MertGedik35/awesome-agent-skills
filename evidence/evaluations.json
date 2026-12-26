@@ -215,6 +215,51 @@
       ],
       "application_mode": "manual",
       "run_id": "adr-001-cursor-20261220-assisted"
+    },
+    {
+      "skill_id": "obra/superpowers@test-driven-development",
+      "commit": "522986dabe61efd8bee711a6ffe30df679cf6195",
+      "directory_tree": "847144cf0824095922c0d4875648b9fa74877e1a",
+      "kind": "functional",
+      "environment": {
+        "host": "ChatGPT",
+        "host_version": null,
+        "model": "GPT-6.2",
+        "model_version": null,
+        "os": "Linux",
+        "tools": [
+          "Python 3.12.16",
+          "unittest",
+          "shell"
+        ],
+        "architecture": "x86_64",
+        "runtime": "Python",
+        "runtime_version": "3.12.16",
+        "permission_profile": "Temporary synthetic fixture directories; no credentials or network during tests"
+      },
+      "method": "TDD-001 manual consultation: predeclared fixture; expected assertion failure against stub, original test passed after implementation, three regression tests passed and replayed in fresh directory.",
+      "outcome": "pass",
+      "observed_on": "2026-12-26",
+      "reporter": "Repository development assistant",
+      "affiliation": "maintainer",
+      "evidence_url": "https://github.com/MertGedik35/awesome-agent-skills/blob/da4f927363805fbb08c974717bfc749e91afdde2/evaluation/reports/tdd-001/report.md",
+      "limitations": [
+        "Maintainer-reported, not independently reproduced",
+        "One assisted model session; deterministic replay is not another model trial",
+        "Fresh unassisted baseline and native activation blocked; no causal improvement claim",
+        "Exact host and model builds unknown",
+        "Three integer assertions only; no general compatibility or quality claim"
+      ],
+      "application_mode": "manual",
+      "run_id": "tdd-001-manual-20261226",
+      "task_fixture": {
+        "url": "https://github.com/MertGedik35/awesome-agent-skills/blob/da4f927363805fbb08c974717bfc749e91afdde2/evaluation/fixtures/tdd-001/task.md",
+        "sha256": "52e5ed6a1bda1f0452003229af12c14eb7f517bd84ab61d9991952432574fa76"
+      },
+      "rubric": {
+        "url": "https://github.com/MertGedik35/awesome-agent-skills/blob/da4f927363805fbb08c974717bfc749e91afdde2/evaluation/fixtures/tdd-001/task.md",
+        "sha256": "52e5ed6a1bda1f0452003229af12c14eb7f517bd84ab61d9991952432574fa76"
+      }
     }
   ]
 }

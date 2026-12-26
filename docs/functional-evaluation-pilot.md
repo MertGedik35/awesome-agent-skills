@@ -1,6 +1,6 @@
 # Functional evaluation pilot
 
-Status: proposed protocol, not executed results. Related: #14.
+Status: protocol with limited executed pilots; see linked reports and limitations. Related: #14.
 
 ## Scope
 
