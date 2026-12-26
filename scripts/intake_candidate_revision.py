@@ -20,7 +20,7 @@ from .intake_license import license_candidates
 from .intake_pipeline import MAX_INTAKE_ENTRIES, MAX_INTAKE_REVIEW_BYTES
 from .intake_requirements import requirement_signals
 from .intake_review import review_inventory, verified_blob
-from .revision_source import checked_sha, source_location
+from .revision_source import checked_sha, source_location, manifest_path
 
 SCHEMA = "1.0.0"
 SKILL_FIELDS = ("name", "description", "category", "publisher_type", "license",
@@ -415,7 +415,7 @@ def inspect_revised_skills(catalog, skill_ids, revision_records, request):
         licenses = license_candidates(source, request)
         raw = verified_blob(source["repository"], manifest["blob"], request)
         requirements = requirement_signals(
-            raw.decode("utf-8"), source_path=source["skill_path"] + "/SKILL.md",
+            raw.decode("utf-8"), source_path=manifest_path(source["skill_path"]),
             source_blob=manifest["blob"])
         if licenses.get("status") == "license_unknown" or any(
                 item["status"] != "static_review" for item in static["files"]):
