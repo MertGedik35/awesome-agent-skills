@@ -1,0 +1,9 @@
+test_negative_becomes_zero (test_solution.NonnegativeTests.test_negative_becomes_zero) ... ok
+test_positive_is_unchanged (test_solution.NonnegativeTests.test_positive_is_unchanged) ... ok
+test_zero_is_unchanged (test_solution.NonnegativeTests.test_zero_is_unchanged) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.000s
+
+OK
+exit_code=0

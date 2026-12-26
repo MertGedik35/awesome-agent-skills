@@ -5,6 +5,7 @@ from .intake_inventory import inventory
 from .intake_review import review_inventory, verified_blob
 from .intake_license import license_candidates
 from .intake_requirements import requirement_signals
+from .revision_source import manifest_path
 
 
 MAX_INTAKE_REVIEW_BYTES = 16 * 1024 * 1024
@@ -53,7 +54,7 @@ def inspect_contribution(base, proposed, *, base_sha, head_sha, observed_on,
             licenses = license_candidates(source, transport)
             raw = verified_blob(repo, manifest["blob"], transport)
             requirements = requirement_signals(
-                raw.decode("utf-8"), source_path=source["skill_path"] + "/SKILL.md",
+                raw.decode("utf-8"), source_path=manifest_path(source["skill_path"]),
                 source_blob=manifest["blob"])
             report["reviews"].append({"skill_id": skill["id"], "inventory": files,
                                       "static": static, "licenses": licenses,

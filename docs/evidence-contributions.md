@@ -36,3 +36,15 @@ Open an issue or comment on #14 with the two JSON documents and supporting evide
 Reviewed records live in `evidence/revisions.json` and `evidence/evaluations.json`. Maintainers append accepted observations through reviewed pull requests; do not overwrite historical records. The initial registry contains revision observations, not functional results. Automatic external execution and regression certification are not provided.
 
 After applying reviewed registry or catalog changes, regenerate the derived public index with `python scripts/evidence_index.py` and verify it with `python scripts/evidence_index.py --check`. Commit the generated files with the corresponding source change in the same PR. Do not edit the routing map or buckets by hand. See [the URL lookup guide](evidence-index.md).
+
+## Trusted-checkout submission preflight
+
+For an evaluation-only submission against a revision already in the trusted registry, copy the submitted JSON as a regular UTF-8 file into a private scratch directory (do not check out contributor code or run its tools). From a reviewed catalog checkout:
+
+```sh
+python scripts/preflight_evaluation.py /scratch/submitted/evaluations.json --root /scratch/submitted
+```
+
+The root is a directory you control, with no concurrent untrusted writers. The preflight scans and parses the same bounded bytes, rejects malformed JSON, known redaction findings, missing run IDs, unregistered revision identities, duplicates/correction conflicts with history and credential-bearing or query-bearing evidence URLs. It never fetches URLs or runs artifacts. New revision identities require separate source/provenance review first; use the existing revision collector/validator for that workflow. It does not import submitted claims or edit registries.
+
+A zero exit and `human-review-required` receipt identify the input SHA-256; they do not attest that claims are true or artifacts safe. Treat all incoming results as submitter-reported, regardless of claimed affiliation. Reviewers must verify source identity, attribution, artifact contents and rubric, then explicitly distinguish a separate reproduction (new run ID, reporter, environment, evidence) from the original report. Retain both records; never relabel a report as independently reproduced. Unknown or blocked outcomes are welcome. Redaction checks detect limited patterns, not every secret or personal datum; review files and links manually before public posting. Never paste an untrusted validation error into a public comment. No publication or merge permissions are granted by this receipt.

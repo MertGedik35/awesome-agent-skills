@@ -10,7 +10,7 @@ Release audit (2026-12-18):
 
 ## Installation and execution
 
-The local tests stage only this repository's own discovery skill in a temporary directory, then verify byte identity and non-overwrite behavior. No external agent runtime or third-party skill was installed, activated or executed. Native agent-specific installation and actual skill execution are unverified. The documented integration flow requires the user/agent to review provenance, licensing, all supporting files, permissions and host requirements. Source verification is not a security audit or a functional test.
+The local regression tests stage only this repository's own discovery skill in a temporary directory, then verify byte identity and non-overwrite behavior; they do not exercise an external agent runtime. A separate [Codex host trial (2026-12-26)](docs/codex-host-dogfooding.md) observed real project-local native recognition on Codex CLI 0.172.0-alpha.2 after an exact-byte copy of the first-party discovery manifest. The explicit invocation and fresh URL-only CLI attempts stopped before model execution due to the read-only host environment. Earlier [Cursor observations](docs/cursor-dogfooding.md) are owner-reported. Native activation, third-party installation in this Codex trial and functional use remain unverified; recognition is not activation. The documented integration flow requires the user/agent to review provenance, licensing, all supporting files, permissions and host requirements. Source verification is not a security audit or a functional test.
 
 ## Research sources
 

@@ -46,7 +46,8 @@
               },
               "skill_path": {
                 "type": "string",
-                "minLength": 1
+                "description": "Case-sensitive directory path; a single dot denotes the repository root.",
+                "pattern": "^(?:\\.|(?!\\.{1,2}(?:/|$))[A-Za-z0-9_.-]+(?:/(?!\\.{1,2}(?:/|$))[A-Za-z0-9_.-]+)*)$(?![\\s\\S])"
               }
             },
             "required": [
