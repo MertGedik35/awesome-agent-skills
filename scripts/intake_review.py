@@ -4,6 +4,7 @@ import hashlib
 from .revision_source import checked_sha, source_location
 from .review_public_evidence import review_text
 from .intake_static_signals import operational_signals, inspection_disclaimer
+from .intake_privacy_context import privacy_finding_context
 
 MAX_BLOB_BYTES = 256 * 1024
 MAX_TOTAL_BYTES = 2 * 1024 * 1024
@@ -52,6 +53,8 @@ def review_inventory(repository, files, request):
                     privacy = review_text(decoded)
                     item["status"] = "privacy_review_required" if privacy else "static_review"
                     item["signals"] = privacy + operational_signals(decoded)
+                    if privacy:
+                        item["privacy_context"] = privacy_finding_context(decoded)
                     if entry.get("executable_bit") is True:
                         item["signals"].append({"rule": "executable-file",
                                                 "channel": "operational",
