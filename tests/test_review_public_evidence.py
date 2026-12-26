@@ -212,6 +212,20 @@ class PublicEvidenceCliTests(unittest.TestCase):
             self.assertEqual(report["inputs"][0]["reason"], "symlink")
             self.assertNotIn("real.json", stdout + stderr)
 
+    def test_symlink_directory_alias_of_root_is_rejected(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            target = self.write(root, "real.json", '{"ok":true}')
+            alias = root / "alias"
+            try:
+                alias.symlink_to(root, target_is_directory=True)
+            except (OSError, NotImplementedError):
+                self.skipTest("symlink creation is unavailable")
+            result, stdout, stderr = self.review(root, alias / target.name)
+            self.assertEqual(result.returncode, 1)
+            self.assertEqual(json.loads(stdout)["inputs"][0]["reason"], "symlink")
+            self.assertNotIn(str(root), stdout + stderr)
+
     def test_output_file_is_exclusive_utf8_lf(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

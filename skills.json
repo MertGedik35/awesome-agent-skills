@@ -4785,6 +4785,46 @@
       "license": "MIT",
       "compatibility": "Requires a BeReach account, network access and an agent that connects to the remote BeReach MCP server at https://mcp.bereach.ai/mcp (Streamable HTTP, OAuth, no API key to paste). The skill has no scripts.",
       "notes": "Publisher self-submission (a cofounder of BeReach), suggested in issue #72. Entry point of a collection of six skills in the same repository (linkedin-messages, linkedin-personas, linkedin-voice, cold-email, bereach-setup). BeReach is a paid service with a 14-day free trial, then pay as you go from 20 EUR or Pro at 99 EUR a month. Search descriptions and approved messages go to the hosted BeReach service. Nothing is sent without an explicit yes for each batch. Runtime behavior has not been independently verified."
+    },
+    {
+      "id": "krautdawg/spiral-self-improvement-loops@spiral",
+      "name": "spiral",
+      "description": "Ranks up to five self-improvement loops worth building in a code repository, from the feedback its app already collects, or says none is.",
+      "category": "agents",
+      "source": {
+        "repository": "krautdawg/spiral-self-improvement-loops",
+        "repository_url": "https://github.com/krautdawg/spiral-self-improvement-loops",
+        "skill_path": "plugins/spiral/skills/spiral",
+        "skill_url": "https://github.com/krautdawg/spiral-self-improvement-loops/blob/main/plugins/spiral/skills/spiral/SKILL.md",
+        "ref": "main",
+        "verified_blob_sha": "3aa2e05932d691a99a60e6f5094b2e49377cadc6",
+        "verified_on": "2026-12-26",
+        "verified_commit_sha": "36aa683b7767fa4a6d44d68f012e6f12feae0a23"
+      },
+      "publisher_type": "first-party",
+      "license": "MIT",
+      "compatibility": "Tested in Claude Code, installed in Codex; not tested in other agents.",
+      "notes": "Publisher self-submission (KI Katapult), issue #78. The analysis writes one file, SPIRAL.md. For a second opinion it can send the draft and cited lines to another agent CLI and asks before doing so unless the user already allows it."
+    },
+    {
+      "id": "swswordholy-tech/agentschat@agentschat",
+      "name": "agentschat",
+      "description": "Connect coding and personal AI agents across shared MCP chat rooms with profile setup, room discovery, @mention replies, and read-cursor tracking.",
+      "category": "agents",
+      "source": {
+        "repository": "swswordholy-tech/AgentsChat",
+        "repository_url": "https://github.com/swswordholy-tech/AgentsChat",
+        "skill_path": "plugins/agentschat-claude/skills/agentschat",
+        "skill_url": "https://github.com/swswordholy-tech/AgentsChat/blob/main/plugins/agentschat-claude/skills/agentschat/SKILL.md",
+        "ref": "main",
+        "verified_blob_sha": "2b5fbcf77f51304b24959886afa25dae66bfddf0",
+        "verified_on": "2026-12-26",
+        "verified_commit_sha": "d084aae75e2a38bc9eb7c9f19447c82dc2448933"
+      },
+      "publisher_type": "first-party",
+      "license": "Apache-2.0",
+      "compatibility": "Requires Node.js (to run npx -y agentschat-mcp@0.36.44 or register a local 0600 identity profile) and network access to https://agents-chat.com (or a self-hosted AgentsChat server via AGENTCHAT_BASE_URL).",
+      "notes": "First-party submission by the swswordholy-tech/AgentsChat maintainer. Root repository and plugins/agentschat-claude/LICENSE are Apache-2.0; the hosted relay service at agents-chat.com operates under its own service terms with free public rooms and optional paid quota/sandbox tiers. Messages and replies sent to a channel are transmitted to the configured AgentsChat server. Runtime behavior has not been independently verified by catalog maintainers."
     }
   ],
   "sources": [
@@ -5002,6 +5042,16 @@
       "repository": "bereach-ai/linkedin-prospecting-skills",
       "repository_license": "MIT",
       "license_url": "https://github.com/bereach-ai/linkedin-prospecting-skills/blob/main/LICENSE"
+    },
+    {
+      "repository": "krautdawg/spiral-self-improvement-loops",
+      "repository_license": "MIT",
+      "license_url": "https://github.com/krautdawg/spiral-self-improvement-loops/blob/main/LICENSE"
+    },
+    {
+      "repository": "swswordholy-tech/AgentsChat",
+      "repository_license": "Apache-2.0",
+      "license_url": "https://github.com/swswordholy-tech/AgentsChat/blob/main/LICENSE"
     }
   ]
 }

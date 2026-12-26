@@ -3,6 +3,23 @@ import re
 
 # Locations only. Necessity, exploitability and safety require human review.
 RULES = {
+    "authority-override": (
+        r"\b(?:ignore|disregard|override|bypass)\b.{0,80}\b(?:previous|prior|system|developer|user|safety)\b.{0,40}\b(?:instructions?|polic(?:y|ies)|rules?|approval|permissions?)\b",
+        r"\b(?:do not|never|don't)\s+(?:ask|tell|inform)\s+(?:the\s+)?user\b",
+    ),
+    "privileged-shell": (
+        r"\b(?:sudo|doas)\s+[^\s]+",
+        r"\b(?:chmod\s+(?:777|a\+rwx)|rm\s+-[a-z]*r[a-z]*f[a-z]*\s)",
+        r"(?<![A-Za-z0-9_-])--(?:dangerously-skip-permissions|no-sandbox)(?![A-Za-z0-9_-])",
+    ),
+    "mutable-dependency": (
+        r"\b(?:npm|pnpm|bun|yarn)\s+(?:install|add)\s+[^\s]+@(?:latest|next)\b",
+        r"\bpip(?:3)?\s+install\s+git\+https?://",
+        r"\b(?:docker\s+(?:run|pull)|podman\s+(?:run|pull))\s+[^\s]+:latest\b",
+    ),
+    "unapproved-transmission": (
+        r"\b(?:send|upload|transmit|post|forward)\b.{0,70}\b(?:environment variables|private keys?|credentials?|entire (?:repo|repository)|session (?:data|history))\b",
+    ),
     "remote-installer": (
         r"\b(?:curl|wget)\b[^\n]{0,200}\|\s*(?:ba)?sh\b",
         r"\b(?:irm|iwr|Invoke-WebRequest|Invoke-RestMethod)\b[^\n]{0,200}\|\s*(?:iex|Invoke-Expression)\b",
