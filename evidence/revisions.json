@@ -4696,6 +4696,42 @@
         "repository": "wshobson/agents",
         "skill_path": "plugins/data-engineering/skills/spark-optimization"
       }
+    },
+    {
+      "skill_id": "krautdawg/spiral-self-improvement-loops@spiral",
+      "commit": "36aa683b7767fa4a6d44d68f012e6f12feae0a23",
+      "manifest_blob": "3aa2e05932d691a99a60e6f5094b2e49377cadc6",
+      "directory_tree": "735eade1c4bd658e2a6686035d60cbe223f942e5",
+      "declared_version": null,
+      "observed_on": "2026-12-26",
+      "source": {
+        "repository": "krautdawg/spiral-self-improvement-loops",
+        "skill_path": "plugins/spiral/skills/spiral"
+      }
+    },
+    {
+      "skill_id": "swswordholy-tech/agentschat@agentschat",
+      "commit": "d084aae75e2a38bc9eb7c9f19447c82dc2448933",
+      "manifest_blob": "2b5fbcf77f51304b24959886afa25dae66bfddf0",
+      "directory_tree": "448177c6759339e319344fe238929d4765f76e6d",
+      "declared_version": null,
+      "observed_on": "2026-12-26",
+      "source": {
+        "repository": "swswordholy-tech/AgentsChat",
+        "skill_path": "plugins/agentschat-claude/skills/agentschat"
+      }
+    },
+    {
+      "skill_id": "sldgtr/video2skill@video2skill",
+      "commit": "fd36e87ac68303a5d6b33e0466623c6a445f2468",
+      "manifest_blob": "21e1244e36332654060000e0dee6fa224d2b1150",
+      "directory_tree": "e5910be3762e21223d176d76eac67c9abc40a7f3",
+      "declared_version": null,
+      "observed_on": "2026-12-26",
+      "source": {
+        "repository": "sldgtr/video2skill",
+        "skill_path": "skills/video2skill"
+      }
     }
   ]
 }

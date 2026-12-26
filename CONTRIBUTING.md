@@ -29,7 +29,7 @@ For a catalog PR, submit the proposed `skills.json` entry. Generated files and r
 
 ## Optional technical workflow
 
-Use the canonical lowercase `owner/repo@manifest-name` ID. Check duplicates and the original manifest and license. Add a source license reference for a new repository; root and skill-specific licenses may differ. Record the actual reviewed commit and manifest blob SHA, and the verification date. These identify different objects. Do not advance a pin without reviewing changes.
+Use the canonical lowercase `owner/repo@manifest-name` ID. Check duplicates and the original manifest and license. Add a source license reference for a new repository; root and skill-specific licenses may differ. Record the actual reviewed commit and manifest blob SHA, and the verification date. These identify different objects. For a repository-root `SKILL.md`, use `"skill_path": "."` and a manifest URL ending in `/blob/<ref>/SKILL.md` (without a dot or extra slash). The revision directory tree is then the entire repository tree, subject to the same bounded static inspection and fail-closed rules; root layout alone does not authorize acceptance. Do not advance a pin without reviewing changes.
 
 If you have adoption data, preserve source, date, granularity and precision; repository stars are not skill installs. Unknown counts are not zero.
 

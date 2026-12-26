@@ -16,6 +16,14 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
+if __package__:
+    from .revision_source import manifest_path
+else:
+    try:
+        from revision_source import manifest_path
+    except ModuleNotFoundError:
+        from scripts.revision_source import manifest_path
+
 ROOT = Path(__file__).resolve().parents[1]
 CATALOG = ROOT / "skills.json"
 METRICS = ROOT / "metrics.json"
@@ -153,9 +161,12 @@ def validate(catalog, metrics):
         check(s["publisher_type"] in {"first-party", "community"}, f"Invalid publisher type: {identity}")
         check(src["repository_url"] == f"https://github.com/{repo}", f"Invalid URL: {identity}")
         path = src["skill_path"]
-        check(isinstance(path, str) and path and not path.startswith("/") and all(re.fullmatch(r"[A-Za-z0-9_.-]+", p) and p not in {".", ".."} for p in path.split("/")), f"Invalid directory: {identity}")
+        try:
+            manifest = manifest_path(path)
+        except ValueError as exc:
+            raise ValueError(f"Invalid directory: {identity}") from exc
         check(isinstance(src["ref"], str) and re.fullmatch(r"[A-Za-z0-9._/-]+", src["ref"]) and ".." not in src["ref"], f"Invalid ref: {identity}")
-        check(uri == f"https://github.com/{repo}/blob/{src['ref']}/{path}/SKILL.md", f"Unexpected skill link: {identity}")
+        check(uri == f"https://github.com/{repo}/blob/{src['ref']}/{manifest}", f"Unexpected skill link: {identity}")
         locator = (repo.lower(), src["ref"], path)
         check(locator not in paths, f"Duplicate source path: {identity}")
         paths.add(locator)
@@ -370,7 +381,7 @@ def render_categories(c, m):
             if s.get("notes"):
                 description += " **Note:** " + esc(s["notes"])
             src = s["source"]
-            pinned = f"https://github.com/{repo}/blob/{src['verified_commit_sha']}/{src['skill_path']}/SKILL.md"
+            pinned = f"https://github.com/{repo}/blob/{src['verified_commit_sha']}/{manifest_path(src['skill_path'])}"
             lines.append(f"| {link_skill(s)} ([verified revision]({pinned})) | {description} | [{repo}](https://github.com/{repo}) · {s['publisher_type']} | {installs} |")
         pages[CATEGORY_DIR / f"{cat['id']}.md"] = "\n".join(lines) + "\n"
     return pages
@@ -491,7 +502,7 @@ def main():
                     warnings.append(f"Same category; review potential redundancy: {a['id']} / {b['id']}")
         for skill in selected:
             src = skill["source"]
-            skill["verified_manifest_url"] = f"https://github.com/{src['repository']}/blob/{src['verified_commit_sha']}/{src['skill_path']}/SKILL.md"
+            skill["verified_manifest_url"] = f"https://github.com/{src['repository']}/blob/{src['verified_commit_sha']}/{manifest_path(src['skill_path'])}"
             if (skill["metrics"]["repository"] or {}).get("archived"):
                 warnings.append(f"Archived source: {skill['id']}")
         result = {"skills": selected, "warnings": warnings,

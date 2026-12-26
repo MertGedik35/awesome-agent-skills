@@ -263,6 +263,12 @@ def plan_originals(rows, policy, *, merged_originals=()):
     for pr in rows:
         if not eligible_original(pr) or pr["number"] in blocked:
             continue
+        # The bounded automatic queue is for fork contributions, not internal
+        # maintainer implementation PRs. Same-repository catalog proposals can
+        # still use the explicit owner intake/publication path.
+        head_repo = pr["head"]["repo"]["full_name"]
+        if head_repo.casefold() == REPO.casefold():
+            continue
         chosen.append({"pr": pr["number"], "head": checked_sha(pr["head"]["sha"])})
         if len(chosen) >= policy["max_prs_per_run"]:
             break

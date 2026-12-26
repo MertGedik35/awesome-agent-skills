@@ -2,6 +2,8 @@
 import hashlib
 import json
 from .revision_source import checked_sha
+from .intake_acceptance import signal_rules, privacy_blocked
+from .review_public_evidence import PATTERNS as PRIVACY_RULES
 
 
 def digest(value):
@@ -10,7 +12,9 @@ def digest(value):
 
 
 def approval_payload(report, files):
-    if report.get("status") != "human_review_required":
+    if (report.get("status") != "human_review_required"
+            or set(signal_rules(report)) & PRIVACY_RULES.keys()
+            or privacy_blocked(report)):
         raise ValueError("Report not eligible for approval")
     if not files:
         raise ValueError("Empty candidate")

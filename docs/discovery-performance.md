@@ -93,3 +93,7 @@ The same 50-skills-per-repository synthetic fixture was used on Linux x86_64, Py
 | 10% repository refs changed: peak Python allocations | 1,034,775 B | 10,978,349 B |
 
 At 10k, 1,240 mock reads exceed the scheduled 800-request budget; the operator can resume the deferred IDs, while automatic cross-run continuation remains pending. This is not a measure of live latency, API quotas, or model token costs. The [actual-object replay](current-ref-audit.md#full-catalog-monitoring-implementation-and-retrieved-object-replay) audited all 200 current catalog entries with 92 connector reads and 298 in-run cache hits.
+
+## Live connector retrieval (2026-12-26)
+
+The [Codex host dogfooding report](codex-host-dogfooding.md#3-live-selective-discovery-via-the-connected-host) records an actual snapshot-consistent connector lookup at the 243-entry catalog: 330,860 decoded file bytes including catalog, metrics, route map and one selected evidence bucket. Evidence-only payload was 27,348 bytes versus 204,583 bytes for the three complete registries at that snapshot (about 86.6% smaller). Individual connector durations and provenance/unknown handling are recorded there. This is not the offline synthetic 1k/10k workload, a fresh URL-only agent trial or a measurement of model tokens. Native CLI model initialization was blocked by the host filesystem; real agent latency and tokens are still unverified.
