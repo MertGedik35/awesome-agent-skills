@@ -25,3 +25,7 @@ These tasks are proposals, not completed experiments. No external skill executio
 ## Regression
 
 Repeat the same task and criteria after a skill revision or environment change. Preserve earlier observations; link both runs in the evidence report. Do not transfer a previous pass to a new revision. The current schema represents each run as a functional observation; paired regression analysis remains in the linked report until a dedicated schema is agreed.
+
+## Executed pilot: TDD-001 (2026-12-26)
+
+See [the manual functional report](../evaluation/reports/tdd-001/report.md) and [predeclared fixture](../evaluation/fixtures/tdd-001/task.md). The assistant observed the expected assertion failure before changing the stub, then the original test passed, then all three fixture tests passed in the original and fresh replay directories. Exact pinned source files were read and hash-checked, not executed. This is one manually assisted trial, one replay, not independent model trials. Fresh baseline and native activation remain blocked. No causal improvement or automatic regression certification follows.

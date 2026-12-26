@@ -1,0 +1,7 @@
+test_negative_becomes_zero (test_solution.NonnegativeTests.test_negative_becomes_zero) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+OK
+exit_code=0
