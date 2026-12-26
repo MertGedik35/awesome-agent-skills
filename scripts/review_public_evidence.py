@@ -27,6 +27,12 @@ PATTERNS = {
         r"(?i)(?<![A-Za-z0-9+.-])(?:[A-Z]:[\\/]+Users[\\/]+|/(?:home|Users)/+)[^\s/\\]+"
     ),
     "credential-url": re.compile(r"https?://[^\s/@:]+:[^\s/@]+@"),
+    "credential-query": re.compile(
+        r"(?i)[?&](?:access_token|api[_-]?key|token|signature|sig)=[a-z0-9_~.%+/-]{12,}"
+    ),
+    "private-host-url": re.compile(
+        r"(?i)https?://(?:[a-z0-9-]+\.)+(?:internal|corp|local)(?![a-z0-9.-])"
+    ),
 }
 
 LIMITS = {
@@ -287,10 +293,10 @@ def chain_has_link(path, root):
         return False
     root_real = real_norm(root_path)
     for _ in range(256):
-        if real_norm(current) == root_real:
-            return False
         if is_link(current):
             return True
+        if real_norm(current) == root_real:
+            return False
         parent = current.parent
         if parent == current:
             return True

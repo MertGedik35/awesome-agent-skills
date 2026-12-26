@@ -1,6 +1,6 @@
 """Collect license candidates from immutable Git trees without inferring legal terms."""
 import re
-from .revision_source import checked_sha, source_location
+from .revision_source import checked_sha, source_location, skill_path_parts
 from .intake_review import verified_blob
 
 LICENSE_NAME = re.compile(r"(?:licen[cs]e|copying|notice)(?:[._-].*)?", re.I)
@@ -15,7 +15,7 @@ def license_candidates(source, request):
         raise ValueError("Commit identity mismatch")
     tree = checked_sha(obj["tree"]["sha"])
     records = []
-    parts = path.split("/")
+    parts = skill_path_parts(path)
     for depth in range(len(parts) + 1):
         data = request(prefix + "/git/trees/" + tree)
         if data.get("sha") != tree or data.get("truncated"):

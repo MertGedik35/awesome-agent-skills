@@ -23,10 +23,10 @@ Trusted intake emits a public-safe `acceptance_class` with rule IDs only:
 |---|---|---|
 | `routine` | Add-only catalog inspection completed, license candidates exist, and no exceptional or elevated operational signals were found | Eligible for the publication gate and, separately, the merge gate after every mandatory check passes |
 | `elevated` | Inspection completed, but mutable instruction URLs or external side-effect signals were found | Explicit human review; automation does not publish or merge |
-| `exceptional` | Unknown license, incomplete static review, remote installer, credential transfer, paid operation, persistent configuration, or third-party processing | Explicit human review; do not treat a green scan as acceptance |
-| `blocked` | Inspection failed closed | Investigate; do not publish |
+| `exceptional` | Unknown license, incomplete static review, remote installer, credential transfer, paid operation, persistent configuration, third-party processing, apparent authority override, privileged shell, mutable dependency, unapproved transmission, or executable file | Explicit human review; do not treat a green scan as acceptance |
+| `blocked` | Inspection failed closed, including recognized privacy signals in source text or new/revised metadata | Investigate; do not publish |
 
-Zero signals are not a safety certification. Runtime behavior remains unverified. License candidates still require interpretation; a routine class means no exceptional or elevated static rule fired and a license candidate was found, not that licensing or runtime behavior was certified.
+A privacy block is not eligible for the owner digest exception; investigate or correct the source/metadata before obtaining a fresh inspection. Operational signals (including educational examples and executable files) may overclassify benign content; a separate human judgment remains required. Zero signals are not a safety certification. Runtime behavior remains unverified. License candidates still require interpretation; a routine class means no exceptional or elevated static rule fired and a license candidate was found, not that licensing or runtime behavior was certified.
 
 ## Separate gates
 

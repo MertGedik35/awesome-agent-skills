@@ -46,8 +46,16 @@ def review_inventory(repository, files, request):
             except UnicodeDecodeError:
                 item["status"] = "unreviewed_binary"
             else:
-                item["status"] = "static_review"
-                item["signals"] = review_text(decoded) + operational_signals(decoded)
+                if "\x00" in decoded:
+                    item["status"] = "unreviewed_binary"
+                else:
+                    privacy = review_text(decoded)
+                    item["status"] = "privacy_review_required" if privacy else "static_review"
+                    item["signals"] = privacy + operational_signals(decoded)
+                    if entry.get("executable_bit") is True:
+                        item["signals"].append({"rule": "executable-file",
+                                                "channel": "operational",
+                                                "line": None, "pointer": None})
         results.append(item)
     result = inspection_disclaimer()
     result.update(files=results, bytes_reviewed=MAX_TOTAL_BYTES - remaining)

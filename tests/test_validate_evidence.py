@@ -103,6 +103,10 @@ class EvidenceSchemaTests(unittest.TestCase):
             self.validate()
 
     def test_path_bound_revision_rejects_traversal(self):
+        from jsonschema.exceptions import ValidationError
+        from scripts.evidence import validate_links
         self.revision["source"] = {"repository": "owner/repo", "skill_path": "../skill"}
-        with self.assertRaises(ValueError):
+        with self.assertRaises(ValidationError):
             self.validate()
+        with self.assertRaises(ValueError):
+            validate_links({self.skill}, [self.revision], [self.evaluation])

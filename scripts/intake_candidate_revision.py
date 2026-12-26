@@ -19,8 +19,9 @@ from .intake_inventory import inventory
 from .intake_license import license_candidates
 from .intake_pipeline import MAX_INTAKE_ENTRIES, MAX_INTAKE_REVIEW_BYTES
 from .intake_requirements import requirement_signals
+from .intake_privacy import require_skill_metadata
 from .intake_review import review_inventory, verified_blob
-from .revision_source import checked_sha, source_location
+from .revision_source import checked_sha, source_location, manifest_path
 
 SCHEMA = "1.0.0"
 SKILL_FIELDS = ("name", "description", "category", "publisher_type", "license",
@@ -308,6 +309,9 @@ def require_reviews(reviews, skill_ids):
         raise ValueError("Revision inspection required")
     if any(not isinstance(item, dict) or not REVIEW_KEYS <= item.keys() for item in reviews):
         raise ValueError("Incomplete revision inspection")
+    if any(f.get("status") != "static_review"
+           for item in reviews for f in item["static"]["files"]):
+        raise ValueError("Revision inspection is incomplete")
     return reviews
 
 
@@ -415,7 +419,7 @@ def inspect_revised_skills(catalog, skill_ids, revision_records, request):
         licenses = license_candidates(source, request)
         raw = verified_blob(source["repository"], manifest["blob"], request)
         requirements = requirement_signals(
-            raw.decode("utf-8"), source_path=source["skill_path"] + "/SKILL.md",
+            raw.decode("utf-8"), source_path=manifest_path(source["skill_path"]),
             source_blob=manifest["blob"])
         if licenses.get("status") == "license_unknown" or any(
                 item["status"] != "static_review" for item in static["files"]):
@@ -465,6 +469,7 @@ def prepare_revision(request, *, live, base_catalog, candidate_catalog, previous
     skill_ids = contribution_ids(base_catalog, candidate_catalog, original_skill_ids)
     revised_catalog = rebase_contribution(base_catalog, candidate_catalog, skill_ids)
     revised_catalog = apply_patch(revised_catalog, request["patch"], set(skill_ids))
+    require_skill_metadata(revised_catalog, set(skill_ids))
     validate(revised_catalog, metrics)
     files = generate(revised_catalog, metrics, main_revisions, candidate_revisions,
                      evaluations, requirements)
