@@ -1,0 +1,13 @@
+import unittest
+from solution import nonnegative
+
+
+class NonnegativeTests(unittest.TestCase):
+    def test_negative_becomes_zero(self):
+        self.assertEqual(nonnegative(-4), 0)
+
+    def test_zero_is_unchanged(self):
+        self.assertEqual(nonnegative(0), 0)
+
+    def test_positive_is_unchanged(self):
+        self.assertEqual(nonnegative(7), 7)
