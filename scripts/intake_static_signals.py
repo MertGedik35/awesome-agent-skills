@@ -10,7 +10,7 @@ RULES = {
     "privileged-shell": (
         r"\b(?:sudo|doas)\s+[^\s]+",
         r"\b(?:chmod\s+(?:777|a\+rwx)|rm\s+-[a-z]*r[a-z]*f[a-z]*\s)",
-        r"\b(?:--dangerously-skip-permissions|--no-sandbox)\b",
+        r"(?<![A-Za-z0-9_-])--(?:dangerously-skip-permissions|no-sandbox)(?![A-Za-z0-9_-])",
     ),
     "mutable-dependency": (
         r"\b(?:npm|pnpm|bun|yarn)\s+(?:install|add)\s+[^\s]+@(?:latest|next)\b",

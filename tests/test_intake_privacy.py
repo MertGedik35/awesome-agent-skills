@@ -9,6 +9,7 @@ from scripts.intake_acceptance import classify_report
 from scripts.intake_approval import approval_payload
 from scripts.intake_privacy import MetadataPrivacyReview, require_public_metadata
 from scripts.intake_review import review_inventory
+from scripts.intake_static_signals import operational_signals
 from scripts.intake_summary import public_summary
 from scripts.review_public_evidence import review_text
 
@@ -91,6 +92,30 @@ class IntakePrivacyTests(unittest.TestCase):
                 self.assertEqual(result["acceptance_class"], "exceptional")
                 self.assertFalse(result["publication_authorized"])
                 self.assertFalse(result["merge_authorized"])
+
+    def test_privileged_cli_flags_match_token_boundaries(self):
+        samples = (
+            "--no-sandbox",
+            "  --no-sandbox",
+            "tool --no-sandbox",
+            "--dangerously-skip-permissions",
+            "\t--dangerously-skip-permissions",
+            "cli --dangerously-skip-permissions --yes",
+        )
+        for text in samples:
+            with self.subTest(text=text):
+                self.assertIn("privileged-shell",
+                              {item["rule"] for item in operational_signals(text)})
+                result = classify_report(report(reviewed(text.encode())))
+                self.assertEqual(result["acceptance_class"], "exceptional")
+                self.assertIn("privileged-shell", result["signal_rules"])
+                self.assertFalse(result["publication_authorized"])
+                self.assertFalse(result["merge_authorized"])
+        for text in ("--no-sandbox-extra", "prefix--no-sandbox",
+                     "--dangerously-skip-permissions-extra"):
+            with self.subTest(negative=text):
+                self.assertNotIn("privileged-shell",
+                                 {item["rule"] for item in operational_signals(text)})
 
     def test_executable_bit_is_exceptional_even_for_benign_text(self):
         self.assertEqual(classify_report(report(reviewed(b"local text", True)))["acceptance_class"],
