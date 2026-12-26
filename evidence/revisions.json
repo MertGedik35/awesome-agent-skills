@@ -4732,6 +4732,18 @@
         "repository": "sldgtr/video2skill",
         "skill_path": "skills/video2skill"
       }
+    },
+    {
+      "skill_id": "magichourhq/skills@magic-hour-media",
+      "commit": "39ba5c05944e7333e617924a3a0f924a8f062a5d",
+      "manifest_blob": "3b2f82c3576ff47d4487bf1bf222ca122fcc99bf",
+      "directory_tree": "923e3bb1e724d795e3f27877339d0d13fbb6f2dd",
+      "declared_version": null,
+      "observed_on": "2026-12-26",
+      "source": {
+        "repository": "magichourhq/skills",
+        "skill_path": "skills/magic-hour-media"
+      }
     }
   ]
 }
