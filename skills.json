@@ -4785,6 +4785,26 @@
       "license": "MIT",
       "compatibility": "Requires a BeReach account, network access and an agent that connects to the remote BeReach MCP server at https://mcp.bereach.ai/mcp (Streamable HTTP, OAuth, no API key to paste). The skill has no scripts.",
       "notes": "Publisher self-submission (a cofounder of BeReach), suggested in issue #72. Entry point of a collection of six skills in the same repository (linkedin-messages, linkedin-personas, linkedin-voice, cold-email, bereach-setup). BeReach is a paid service with a 14-day free trial, then pay as you go from 20 EUR or Pro at 99 EUR a month. Search descriptions and approved messages go to the hosted BeReach service. Nothing is sent without an explicit yes for each batch. Runtime behavior has not been independently verified."
+    },
+    {
+      "id": "sldgtr/video2skill@video2skill",
+      "name": "video2skill",
+      "category": "agents",
+      "description": "Turn tutorial captions or pasted notes into a timestamped SKILL.md and a JSON runbook. Flag risky commands without running them.",
+      "source": {
+        "repository": "sldgtr/video2skill",
+        "repository_url": "https://github.com/sldgtr/video2skill",
+        "skill_path": "skills/video2skill",
+        "skill_url": "https://github.com/sldgtr/video2skill/blob/main/skills/video2skill/SKILL.md",
+        "ref": "main",
+        "verified_blob_sha": "21e1244e36332654060000e0dee6fa224d2b1150",
+        "verified_on": "2026-12-26",
+        "verified_commit_sha": "fd36e87ac68303a5d6b33e0466623c6a445f2468"
+      },
+      "publisher_type": "first-party",
+      "license": "MIT",
+      "compatibility": "Node.js 20+ and a local stdio MCP server (node bin/video2skill-mcp.mjs from the repository root) for the agent skill. The standalone CLI processes local transcripts offline without MCP, an account or an API key.",
+      "notes": "URL mode contacts the video platform and may require yt-dlp. Optional frame extraction requires ffmpeg. The MCP client may share supplied text with its model provider. Omit outDir for a preview. Review generated instructions before use."
     }
   ],
   "sources": [
@@ -5002,6 +5022,11 @@
       "repository": "bereach-ai/linkedin-prospecting-skills",
       "repository_license": "MIT",
       "license_url": "https://github.com/bereach-ai/linkedin-prospecting-skills/blob/main/LICENSE"
+    },
+    {
+      "repository": "sldgtr/video2skill",
+      "repository_license": "MIT",
+      "license_url": "https://github.com/sldgtr/video2skill/blob/main/LICENSE"
     }
   ]
 }
