@@ -1,0 +1,259 @@
+{
+  "schema_version": "1.0.0",
+  "observed_on": "2026-12-26",
+  "authorized_repository_seeds": 5,
+  "existing_paths_skipped": 0,
+  "candidates": [
+    {
+      "repository": "dietrichgebert/ponytail",
+      "skill_path": ".openclaw/skills/ponytail",
+      "commit": "c01848810e995f356b91dfcf5d1d24fa8c5dda67",
+      "status": "human_review_required",
+      "reasons": [],
+      "skill_id": "dietrichgebert/ponytail@ponytail",
+      "manifest_blob": "df5996b4953af9f8c67bb7a13bfe77659003ce4c",
+      "directory_tree": "ca648cc21c16aeeea58035ddc1455f5bd63de5b5",
+      "license_candidates": [
+        {
+          "path": "LICENSE",
+          "blob": "715d483338cea4365f0d91a27799cf61226d6bcf",
+          "size": 1071,
+          "scope": "candidate",
+          "status": "human_review_required"
+        }
+      ],
+      "static_signal_rules": [],
+      "manifest_only_review": true,
+      "repository_stars": 219874,
+      "repository_fork": false
+    },
+    {
+      "repository": "dietrichgebert/ponytail",
+      "skill_path": ".openclaw/skills/ponytail-audit",
+      "commit": "c01848810e995f356b91dfcf5d1d24fa8c5dda67",
+      "status": "human_review_required",
+      "reasons": [],
+      "skill_id": "dietrichgebert/ponytail@ponytail-audit",
+      "manifest_blob": "7df228535a39685bb120f9ebdff62a7fafba9fa5",
+      "directory_tree": "68d199c84ac60ce64ed0cde909c84d4b13604901",
+      "license_candidates": [
+        {
+          "path": "LICENSE",
+          "blob": "715d483338cea4365f0d91a27799cf61226d6bcf",
+          "size": 1071,
+          "scope": "candidate",
+          "status": "human_review_required"
+        }
+      ],
+      "static_signal_rules": [
+        "paid-operation"
+      ],
+      "manifest_only_review": true,
+      "repository_stars": 219874,
+      "repository_fork": false
+    },
+    {
+      "repository": "leonxlnx/taste-skill",
+      "skill_path": "skills/taste-copywriting",
+      "commit": "033b4aa63209158a6a8dd90c8a20bc2e782efbca",
+      "status": "human_review_required",
+      "reasons": [],
+      "skill_id": "leonxlnx/taste-skill@taste-copywriting",
+      "manifest_blob": "a58eb576c3fdbbbc4e00be518e1ee9751dfd1df7",
+      "directory_tree": "0223012a47aa699cc7d97edeae5a1ce76165f476",
+      "license_candidates": [
+        {
+          "path": "LICENSE",
+          "blob": "48a2f6640b81ff8eca9ce7f6a96337692713ef5b",
+          "size": 1065,
+          "scope": "candidate",
+          "status": "human_review_required"
+        }
+      ],
+      "static_signal_rules": [
+        "paid-operation"
+      ],
+      "manifest_only_review": true,
+      "repository_stars": 133707,
+      "repository_fork": false
+    },
+    {
+      "repository": "leonxlnx/taste-skill",
+      "skill_path": "skills/taste-skill",
+      "commit": "033b4aa63209158a6a8dd90c8a20bc2e782efbca",
+      "status": "human_review_required",
+      "reasons": [],
+      "skill_id": "leonxlnx/taste-skill@design-taste-frontend",
+      "manifest_blob": "8d88f6903b6d34ff9f8dcfe7e21e1475b59b76b8",
+      "directory_tree": "de5b177299737cfe1239e655fc0f38251b01bd3e",
+      "license_candidates": [
+        {
+          "path": "LICENSE",
+          "blob": "48a2f6640b81ff8eca9ce7f6a96337692713ef5b",
+          "size": 1065,
+          "scope": "candidate",
+          "status": "human_review_required"
+        }
+      ],
+      "static_signal_rules": [
+        "paid-operation"
+      ],
+      "manifest_only_review": true,
+      "repository_stars": 133707,
+      "repository_fork": false
+    },
+    {
+      "repository": "buddy/buddy-plugin",
+      "skill_path": "skills/buddy",
+      "commit": "39a5199d20c4850ead88763842245c95c6ebdada",
+      "status": "human_review_required",
+      "reasons": [],
+      "skill_id": "buddy/buddy-plugin@buddy",
+      "manifest_blob": "6711c31edefad53df7427cc4ef10685cf53f495c",
+      "directory_tree": "e70eec2aaf940396e77105bf17faaa779e8bb641",
+      "license_candidates": [
+        {
+          "path": "LICENSE",
+          "blob": "79227752c11abe4c53977a03326fa9d6fb3f7aaf",
+          "size": 1073,
+          "scope": "candidate",
+          "status": "human_review_required"
+        }
+      ],
+      "static_signal_rules": [
+        "external-side-effect"
+      ],
+      "manifest_only_review": true,
+      "repository_stars": 20,
+      "repository_fork": false
+    },
+    {
+      "repository": "buddy/buddy-plugin",
+      "skill_path": "skills/pr-author",
+      "commit": "39a5199d20c4850ead88763842245c95c6ebdada",
+      "status": "human_review_required",
+      "reasons": [],
+      "skill_id": "buddy/buddy-plugin@pr-author",
+      "manifest_blob": "00915d38edf7fa1177450c8333580faa70a46190",
+      "directory_tree": "40c2fb2412ea4fc9b7e7bc9f59358b6935197618",
+      "license_candidates": [
+        {
+          "path": "LICENSE",
+          "blob": "79227752c11abe4c53977a03326fa9d6fb3f7aaf",
+          "size": 1073,
+          "scope": "candidate",
+          "status": "human_review_required"
+        }
+      ],
+      "static_signal_rules": [],
+      "manifest_only_review": true,
+      "repository_stars": 20,
+      "repository_fork": false
+    },
+    {
+      "repository": "devanshupardeshi/understanding-rattle",
+      "skill_path": "skills/build-rattle",
+      "commit": "dfc8a823211c2d68c08a460b8662bf168ce534cc",
+      "status": "human_review_required",
+      "reasons": [],
+      "skill_id": "devanshupardeshi/understanding-rattle@build-rattle",
+      "manifest_blob": "a8b2f846dd7bc44f95066a353121d0e47b33db5b",
+      "directory_tree": "340b1b25f94ee709e8df699223584f2391336457",
+      "license_candidates": [
+        {
+          "path": "LICENSE",
+          "blob": "c1a0746f8a3b0c19aabff80ca7d3cdeaedc50215",
+          "size": 1111,
+          "scope": "candidate",
+          "status": "human_review_required"
+        },
+        {
+          "path": "skills/build-rattle/LICENSE",
+          "blob": "c1a0746f8a3b0c19aabff80ca7d3cdeaedc50215",
+          "size": 1111,
+          "scope": "candidate",
+          "status": "human_review_required"
+        }
+      ],
+      "static_signal_rules": [],
+      "manifest_only_review": true,
+      "repository_stars": 4,
+      "repository_fork": false
+    },
+    {
+      "repository": "dmae97/adaptorch-skills",
+      "skill_path": "skills/adaptorch-dag-plan",
+      "commit": "9de810c8934c4b7d36c5bd77f7b1f120fab4db00",
+      "status": "human_review_required",
+      "reasons": [],
+      "skill_id": "dmae97/adaptorch-skills@adaptorch-dag-plan",
+      "manifest_blob": "fd5d23ff218ca4f6e425f7fc87e26433371e35ba",
+      "directory_tree": "71032ee92c3a7765806f16a2d4a3631570e596c6",
+      "license_candidates": [
+        {
+          "path": "LICENSE",
+          "blob": "1b168721461e3e29b2d335ca0fdfb6776cf9de3b",
+          "size": 2210,
+          "scope": "candidate",
+          "status": "human_review_required"
+        },
+        {
+          "path": "skills/adaptorch-dag-plan/LICENSE.txt",
+          "blob": "1b168721461e3e29b2d335ca0fdfb6776cf9de3b",
+          "size": 2210,
+          "scope": "candidate",
+          "status": "human_review_required"
+        }
+      ],
+      "static_signal_rules": [
+        "external-side-effect",
+        "paid-operation"
+      ],
+      "manifest_only_review": true,
+      "repository_stars": 0,
+      "repository_fork": false
+    },
+    {
+      "repository": "dmae97/adaptorch-skills",
+      "skill_path": "skills/adaptorch-pr-guard",
+      "commit": "9de810c8934c4b7d36c5bd77f7b1f120fab4db00",
+      "status": "human_review_required",
+      "reasons": [],
+      "skill_id": "dmae97/adaptorch-skills@adaptorch-pr-guard",
+      "manifest_blob": "5bc7258b72ea3442a46e2f3662f8119d4a9f4167",
+      "directory_tree": "f25e8740ea03589162ef7f22dd29fa503dd37088",
+      "license_candidates": [
+        {
+          "path": "LICENSE",
+          "blob": "1b168721461e3e29b2d335ca0fdfb6776cf9de3b",
+          "size": 2210,
+          "scope": "candidate",
+          "status": "human_review_required"
+        },
+        {
+          "path": "skills/adaptorch-pr-guard/LICENSE.txt",
+          "blob": "1b168721461e3e29b2d335ca0fdfb6776cf9de3b",
+          "size": 2210,
+          "scope": "candidate",
+          "status": "human_review_required"
+        }
+      ],
+      "static_signal_rules": [
+        "mutable-instruction-url",
+        "paid-operation"
+      ],
+      "manifest_only_review": true,
+      "repository_stars": 0,
+      "repository_fork": false
+    }
+  ],
+  "failures": [],
+  "deferred": 31,
+  "complete": false,
+  "requests": 54,
+  "cache_hits": 63,
+  "pause_reason": null,
+  "runtime_verified": false,
+  "publication_authorized": false,
+  "merge_authorized": false
+}
