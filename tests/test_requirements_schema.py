@@ -39,7 +39,9 @@ class RequirementsSchemaTests(unittest.TestCase):
         self.assertFalse(self.valid(self.record))
 
     def test_invalid_source_paths(self):
-        for path in ("../SKILL.md", "nested/../SKILL.md", "/SKILL.md", "nested\\SKILL.md"):
+        for path in ("../SKILL.md", "nested/../SKILL.md", "/SKILL.md", "nested\\SKILL.md",
+                     "./SKILL.md", "nested/./SKILL.md", "nested//SKILL.md", "SKILL.md/",
+                     "C:/SKILL.md", "SKILL.md:stream", "%2e/SKILL.md", "SKILL.md\n"):
             with self.subTest(path=path):
                 record = copy.deepcopy(self.record)
                 record["requirements"][0]["source_path"] = path

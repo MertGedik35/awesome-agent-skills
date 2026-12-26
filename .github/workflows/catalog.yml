@@ -51,7 +51,7 @@ jobs:
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
-          for file in revisions evaluations; do
+          for file in revisions evaluations requirements; do
             path="evidence/$file.json"
             if git cat-file -e "$BASE_SHA:$path" 2>/dev/null; then
               git show "$BASE_SHA:$path" > "$RUNNER_TEMP/base-$file.json"
