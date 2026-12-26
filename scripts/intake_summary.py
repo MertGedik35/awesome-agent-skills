@@ -8,6 +8,7 @@ from .revision_source import checked_sha
 SAFE_FILE_BLOCKS = {
     "unreviewed_binary": "unreviewed_binary",
     "unreviewed_budget": "unreviewed_budget",
+    "privacy_review_required": "privacy_review_required",
 }
 
 
@@ -15,7 +16,8 @@ def block_reasons(report, reviews):
     """Return public-safe blocked-inspection reasons; never copy paths or payloads."""
     found = set()
     if isinstance(report, dict) and report.get("error_type"):
-        found.add("inspection_error")
+        found.add("metadata_privacy_review" if report.get("error_type") == "MetadataPrivacyReview"
+                  else "inspection_error")
     if not isinstance(reviews, list):
         found.add("inspection_blocked")
         return sorted(found)
@@ -53,6 +55,8 @@ def public_summary(bundle):
     classified = dict(report)
     classified["status"] = status
     classification = classify_report(classified)
+    if classification["acceptance_class"] == "blocked":
+        status = "blocked"
     result = {
         "status": status,
         "base_sha": checked_sha(report["base_sha"]),
@@ -69,6 +73,8 @@ def public_summary(bundle):
     # Never disclose token values, raw response headers or upstream payloads.
     if status == "blocked":
         result["block_reasons"] = block_reasons(report, reviews)
+        if "privacy_review_required" in classification["acceptance_reasons"]:
+            result["block_reasons"] = sorted(set(result["block_reasons"]) | {"privacy_review_required"})
         reasons = {"shared_quota_reserve", "quota_unknown", "rate_limited",
                    "access_or_rate_limit", "server_retry_after", "request_budget", "time_budget"}
         reason = report.get("pause_reason")

@@ -1,6 +1,7 @@
 """Explicit maintainer orchestration of generation, approval and publication."""
 from .intake_approval import approval_payload, verify_approval
 from .intake_generate import generate_candidate
+from .intake_privacy import require_skill_metadata
 from .intake_publication import publication_plan
 from .intake_publish import publish_candidate
 from .intake_identity import authenticate_owner
@@ -15,6 +16,7 @@ def prepare_candidate(report, candidate, metrics, previous_revisions,
     reviewed = {r["skill_id"] for r in report["reviews"] if "error_type" not in r}
     if expected != observed or expected != reviewed:
         raise ValueError("Incomplete candidate evidence")
+    require_skill_metadata(candidate, expected)
     files = generate_candidate(candidate, metrics, previous_revisions,
                                new_revisions, evaluations, requirements)
     return files, approval_payload(report, files)
