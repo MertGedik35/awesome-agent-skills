@@ -125,6 +125,16 @@ class RevisionTests(unittest.TestCase):
         self.assertEqual(result["report"]["original_pr"], 59)
         self.assertTrue(reject_reused_approval(self.previous_digest, result))
 
+    def test_privacy_metadata_revision_does_not_generate_candidate(self):
+        from scripts.intake_privacy import MetadataPrivacyReview
+        from unittest.mock import Mock
+        generate = Mock()
+        request = self.request(patch=self.patch(notes={
+            "from": "Original notes", "to": "ghp_" + "X" * 36}))
+        with self.assertRaises(MetadataPrivacyReview):
+            self.run_revision(request, generate=generate)
+        generate.assert_not_called()
+
     def test_stale_base_sha(self):
         with self.assertRaises(ValueError):
             self.run_revision(live=dict(self.live, base_sha="1" * 40))

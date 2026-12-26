@@ -33,3 +33,12 @@ Static signals are incomplete. They do not prove that evidence is public, that a
 ## Product constraints
 
 Review is a maintainer responsibility. Contributors may submit a URL and purpose without running tools, creating accounts or paying. Discovery remains provider-neutral and URL-only; optional maintenance tooling must not become a user prerequisite. No catalog-size cap is introduced.
+
+
+## Intake privacy and authority guard
+
+The trusted intake now scans new skill/source metadata before upstream requests, selected metadata again at candidate generation, and revised metadata before regeneration. Catalog CI scans all committed skill/source records individually and both the evidence and evaluation directories. No global catalog-size limit is introduced by the new metadata check. Recognized credential, personal path, token-bearing URL, and internal-host URL indicators are privacy blocks; reports expose only stable rule or reason IDs. Unexpected, malformed or oversized metadata fails closed. A matching upstream privacy signal blocks even when an older report claims review eligibility; explicit owner digest publication cannot override a privacy block. Correct the upstream revision or submitted metadata and obtain new evidence rather than suppressing the result. NUL-bearing UTF-8 is considered unreviewed binary. Directory aliases through links are rejected by the evidence scanner.
+
+The operational scan identifies apparent authority overrides, privileged shell commands, mutable dependency references, unapproved data-transmission instructions and executable file mode, in addition to existing operational rules. These signals are exceptional, not findings of malicious intent. Syntax examples, safety instructions, and benign executable scripts can trigger review. Review dependency and supporting-file diffs at each pinned revision; no automatic permission to execute, transmit data, install or change pins follows.
+
+Limitations: heuristic text matching cannot determine arbitrary private project identifiers, every credential format, encoding, split strings, runtime data flows or whether instructions are malicious. A maintainer who recognizes private identifiers must withhold the evidence even when automated scans pass; do not place private identifiers or allowlists in public commits. Use sanitized synthetic evidence and an independent reviewer where possible. The static scanner is not a safe sandbox and no universal security certification is asserted.

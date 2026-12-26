@@ -136,6 +136,23 @@ class PolicyTests(unittest.TestCase):
         self.assertEqual(plan_originals([injected], self.policy,
                                         merged_originals=merged_originals(merged)), [])
 
+    def test_automatic_queue_reserves_slots_for_fork_contributions(self):
+        def row(number, repo, ref="add-skill", draft=False):
+            return {"number": number, "state": "open", "draft": draft,
+                    "base": {"ref": "main", "repo": {"full_name": REPO}},
+                    "head": {"sha": HEAD, "ref": ref,
+                             "repo": {"full_name": repo}}}
+        internal = [row(n, REPO.upper(), "fix/maintenance") for n in range(123, 119, -1)]
+        fork = row(110, "contributor/catalog")
+        draft = row(113, "another/catalog", draft=True)
+        candidate = row(111, REPO, "maintainer/intake-110-abc")
+        # Four newer implementation PRs used to consume every queue slot.
+        self.assertEqual(plan_originals(internal + [draft, candidate, fork], self.policy),
+                         [{"pr": 110, "head": HEAD}])
+        self.assertTrue(eligible_original(internal[0]))
+        self.assertEqual(plan_originals(internal + [fork], self.policy,
+                                        merged_originals={110}), [])
+
     def test_disabled_revoked_and_kill_switch_fail_closed(self):
         disabled = dict(self.policy, emergency_disable=True)
         self.assertFalse(self.publication(policy=disabled)["authorized"])
