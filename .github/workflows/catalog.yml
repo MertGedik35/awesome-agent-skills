@@ -41,6 +41,9 @@ jobs:
       - name: Offline requirements scale benchmark
         if: matrix.python == '3.12'
         run: python scripts/benchmark_requirements_index.py
+      - name: Offline incremental candidate discovery benchmark
+        if: matrix.python == '3.12'
+        run: python -m scripts.benchmark_candidate_discovery
       - name: Offline concurrent intake benchmark
         if: matrix.python == '3.12'
         run: python -m scripts.benchmark_intake
