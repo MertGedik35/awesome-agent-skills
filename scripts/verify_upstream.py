@@ -8,7 +8,7 @@ import json
 import sys
 import urllib.parse
 
-from catalog import CATALOG, METRICS, github_json, load, validate
+from catalog import CATALOG, METRICS, github_json, load, validate, manifest_path
 
 
 def verify(catalog, fetch=github_json):
@@ -32,7 +32,7 @@ def verify(catalog, fetch=github_json):
                     trees[ref] = None
                     issues.append({"repository": repo, "ref": ref, "status": "unavailable",
                                    "detail": type(exc).__name__})
-            path = src["skill_path"] + "/SKILL.md"
+            path = manifest_path(src["skill_path"])
             for ref in sorted({src["ref"], src["verified_commit_sha"]}):
                 if trees[ref] is None:
                     continue

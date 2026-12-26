@@ -12,13 +12,27 @@ def checked_sha(value):
     return value
 
 
+def skill_path_parts(skill_path):
+    """Return canonical directory components; only "." denotes the repository root."""
+    if skill_path == ".":
+        return []
+    if (not isinstance(skill_path, str)
+            or any(part in ("", ".", "..") or not re.fullmatch(r"[A-Za-z0-9_.-]+", part)
+                   for part in skill_path.split("/"))):
+        raise ValueError("Invalid skill path")
+    return skill_path.split("/")
+
+
+def manifest_path(skill_path):
+    return "/".join(skill_path_parts(skill_path) + ["SKILL.md"])
+
+
 def source_location(repository, skill_path):
     """Validate coordinates; GitHub repository names are case-insensitive, paths are not."""
     if (not isinstance(repository, str) or not REPO.fullmatch(repository)
-            or any(part in (".", "..") for part in repository.split("/"))
-            or not isinstance(skill_path, str) or any(c in skill_path for c in "\r\n\x00\\")
-            or any(part in ("", ".", "..") for part in skill_path.split("/"))):
+            or any(part in (".", "..") for part in repository.split("/"))):
         raise ValueError("Invalid repository or skill path")
+    skill_path_parts(skill_path)
     return repository.lower(), skill_path
 
 
@@ -46,7 +60,7 @@ def resolve_current(source, github_json):
 
 def _resolve(source, github_json, commit, expected_blob):
     repo, skill_path = source_location(source["repository"], source["skill_path"])
-    path = skill_path.split("/")
+    path = skill_path_parts(skill_path)
     commit = checked_sha(commit)
     base = "/repos/" + repo
     obj = github_json(base + "/git/commits/" + commit)
