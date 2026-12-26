@@ -4785,6 +4785,26 @@
       "license": "MIT",
       "compatibility": "Requires a BeReach account, network access and an agent that connects to the remote BeReach MCP server at https://mcp.bereach.ai/mcp (Streamable HTTP, OAuth, no API key to paste). The skill has no scripts.",
       "notes": "Publisher self-submission (a cofounder of BeReach), suggested in issue #72. Entry point of a collection of six skills in the same repository (linkedin-messages, linkedin-personas, linkedin-voice, cold-email, bereach-setup). BeReach is a paid service with a 14-day free trial, then pay as you go from 20 EUR or Pro at 99 EUR a month. Search descriptions and approved messages go to the hosted BeReach service. Nothing is sent without an explicit yes for each batch. Runtime behavior has not been independently verified."
+    },
+    {
+      "id": "magichourhq/skills@magic-hour-media",
+      "name": "magic-hour-media",
+      "description": "Create and edit video, images and audio with Magic Hour: image to video, face swap, lip sync, dubbing, character replacement, voices and music. The skill picks the tool, waits for the job and returns the finished file.",
+      "category": "media",
+      "source": {
+        "repository": "magichourhq/skills",
+        "repository_url": "https://github.com/magichourhq/skills",
+        "skill_path": "skills/magic-hour-media",
+        "skill_url": "https://github.com/magichourhq/skills/blob/main/skills/magic-hour-media/SKILL.md",
+        "ref": "main",
+        "verified_blob_sha": "3b2f82c3576ff47d4487bf1bf222ca122fcc99bf",
+        "verified_on": "2026-12-26",
+        "verified_commit_sha": "39ba5c05944e7333e617924a3a0f924a8f062a5d"
+      },
+      "publisher_type": "first-party",
+      "license": "MIT",
+      "compatibility": "Requires a Magic Hour account, network access, and either the hosted MCP server at https://mcp.magichour.ai/ (OAuth sign-in) or a Magic Hour API key in MAGIC_HOUR_API_KEY. The skill has no scripts.",
+      "notes": "Publisher self-submission. Setup: https://magichour.ai/mcp. Generating media spends Magic Hour credits. Photos, video and audio supplied to the skill are uploaded to Magic Hour for processing; obtain permission before using another person's face or voice. Runtime behavior has not been independently verified."
     }
   ],
   "sources": [
@@ -5002,6 +5022,11 @@
       "repository": "bereach-ai/linkedin-prospecting-skills",
       "repository_license": "MIT",
       "license_url": "https://github.com/bereach-ai/linkedin-prospecting-skills/blob/main/LICENSE"
+    },
+    {
+      "repository": "magichourhq/skills",
+      "repository_license": "MIT",
+      "license_url": "https://github.com/magichourhq/skills/blob/main/LICENSE"
     }
   ]
 }
