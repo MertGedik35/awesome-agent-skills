@@ -124,7 +124,7 @@ jobs:
         run: python -m scripts.intake_policy_run save-handoff
       - name: Save public-safe publication receipt
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: intake-policy-publication-p${{ matrix.pr }}
           path: ${{ runner.temp }}/intake-policy-receipt.json
@@ -132,7 +132,7 @@ jobs:
           if-no-files-found: warn
       - name: Save bounded registry handoff
         if: steps.intake.outcome == 'success' && steps.gate.outputs.authorized == 'true'
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: intake-policy-handoff-p${{ matrix.pr }}
           path: ${{ runner.temp }}/policy-handoffs/p${{ matrix.pr }}.json
@@ -178,7 +178,7 @@ jobs:
           git config --local credential.helper ''
           git config --local --add credential.helper '!gh auth git-credential'
           python -m scripts.intake_policy_run publish-batch | tee -a "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: steps.publish.outputs.count != '0' && steps.publish.outputs.count != ''
         with:
           name: intake-policy-published
@@ -217,7 +217,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           INTAKE_POLICY_GATE: publication
         run: python -m scripts.intake_policy_run review-batch | tee -a "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: intake-policy-reviewed
           path: ${{ runner.temp }}/policy-reviewed.json
@@ -276,7 +276,7 @@ jobs:
         run: python -m scripts.intake_policy_run authorize-merge
       - name: Save public-safe merge receipt
         if: ${{ !cancelled() && steps.gate.outputs.authorized == 'true' }}
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: intake-policy-merge-receipt
           path: ${{ runner.temp }}/intake-policy-merge-receipt.json
